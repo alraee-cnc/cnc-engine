@@ -1,0 +1,18 @@
+{
+  "name": "الراعي ل CNC",
+  "short_name": "الراعي CNC",
+  "description": "تحويل صورة أو DXF إلى ملف R12 جاهز للمقص، مع تحرير الخطوط وتقرير البنطة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12161c",
+  "theme_color": "#12161c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

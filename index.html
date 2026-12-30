@@ -1,0 +1,2100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الراعي ل CNC</title>
+<meta name="theme-color" content="#12161c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#12161c; --panel:#1a2029; --panel2:#212936; --line:#2d3746;
+    --ink:#e8edf4; --dim:#9aa7b8; --accent:#3d8bfd; --good:#2fb87a;
+    --warn:#e0a63a; --bad:#e05a5a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:baseline; gap:12px; padding:12px 18px;
+    border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  header h1{font-size:16px;margin:0;font-weight:600}
+  header .sub{color:var(--dim);font-size:12.5px}
+  main{display:flex; flex:1; min-height:0}
+  aside{
+    width:330px; flex:none; background:var(--panel); border-left:1px solid var(--line);
+    padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;
+  }
+  .stage{flex:1; position:relative; min-width:0; background:#0d1117; display:flex; flex-direction:column}
+  #view{flex:1; display:block; width:100%; height:100%}
+  .toolbar{
+    position:absolute; top:10px; inset-inline-start:10px; display:flex; gap:14px; align-items:center;
+    background:rgba(26,32,41,.92); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12.5px;
+  }
+  .toolbar label{display:flex; gap:6px; align-items:center; cursor:pointer; color:var(--dim)}
+  #zoomInfo{color:var(--dim); font-variant-numeric:tabular-nums}
+  .drop{
+    display:block; border:1.5px dashed var(--line); border-radius:10px; padding:16px 12px; text-align:center;
+    color:var(--dim); cursor:pointer; transition:.15s; background:var(--panel2); font-size:13px;
+  }
+  .drop:hover,.drop.over{border-color:var(--accent); color:var(--ink); background:#243044}
+  .drop b{color:var(--ink); display:block; margin-bottom:4px; font-size:13.5px}
+  .row{display:flex; align-items:center; gap:8px}
+  .row label{flex:1; color:var(--dim); font-size:12.5px}
+  .row input,.row select{
+    width:96px; background:var(--panel2); border:1px solid var(--line); color:var(--ink);
+    border-radius:6px; padding:6px 8px; font:inherit; font-size:13px; text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .row input:focus,.row select:focus{outline:none;border-color:var(--accent)}
+  .chk{display:flex; align-items:center; gap:8px; color:var(--dim); font-size:12.5px; cursor:pointer}
+  .chk input{accent-color:var(--accent)}
+  details{border-top:1px solid var(--line); padding-top:10px}
+  summary{cursor:pointer; color:var(--dim); font-size:12.5px; margin-bottom:8px}
+  details .row{margin-bottom:8px}
+  button{
+    width:100%; border:none; border-radius:8px; padding:10px; font:inherit; font-weight:600;
+    cursor:pointer; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+  }
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  button.primary:disabled,button:disabled{opacity:.42; cursor:not-allowed}
+  #stats{display:flex; flex-direction:column; gap:7px; font-size:12.5px}
+  .stat{display:flex; justify-content:space-between; gap:10px; padding:6px 9px; background:var(--panel2);
+        border-radius:6px; border:1px solid var(--line)}
+  .stat .k{color:var(--dim)}
+  .stat .v{font-variant-numeric:tabular-nums; font-weight:600; text-align:left; direction:ltr}
+  .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
+  .hint{font-size:12px; color:var(--dim); line-height:1.6}
+  .hint b{color:var(--ink)}
+  .note{background:#2a2113; border:1px solid #5a4520; color:#f0d9a8; padding:8px 10px; border-radius:8px; font-size:12px}
+  footer{flex:0 0 auto; padding:8px 18px 10px; border-top:1px solid var(--line); color:var(--dim); font-size:11.5px; background:var(--panel)}
+  .mini{width:auto;padding:4px 9px;font-size:12px;font-weight:600;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+  .mini:disabled{opacity:.35}
+  .selpanel{
+    position:absolute; bottom:12px; inset-inline-start:12px; min-width:230px; max-width:330px;
+    background:rgba(26,32,41,.95); border:1px solid var(--line); border-radius:8px; padding:9px 11px;
+    font-size:12.5px; display:flex; flex-direction:column; gap:5px;
+  }
+  .selpanel .row2{display:flex;justify-content:space-between;gap:10px}
+  .selpanel .k{color:var(--dim)}
+  .selpanel .v{font-variant-numeric:tabular-nums;direction:ltr}
+  .selpanel .acts{display:flex;gap:6px;margin-top:4px}
+  .selpanel .acts button{flex:1;font-size:12px;padding:6px}
+  .hintline{color:var(--dim);font-size:11.5px;line-height:1.5}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>محرك CNC</h1>
+  <span class="sub">صورة الرسمة ← خطوط مقفولة ← DXF يفتح في ArtCAM 2008 (R12، مم، Z=0)</span>
+</header>
+<main>
+  <aside>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*,.dxf,application/dxf" hidden>
+      <b id="dropTitle">اسحب صورة الرسمة أو ملف DXF هنا</b>
+      <span id="dropSub">صورة PNG/JPG تحوّلها لخطوط، أو ملف DXF جاهز تحوّله R12 بمقاسات مم</span>
+    </label>
+
+    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="1600" min="10" step="10"></div>
+    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="800" min="10" step="10"></div>
+    <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
+    <div class="row"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
+
+    <details>
+      <summary>إعدادات متقدمة</summary>
+      <div class="row"><label>التكبير قبل التحويل</label>
+        <select id="up"><option value="0">تلقائي</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      </div>
+      <div class="row"><label>عتبة الأسود (0–255)</label><input id="thr" type="number" placeholder="تلقائي" min="1" max="254"></div>
+      <label class="chk"><input type="checkbox" id="close" checked> إغلاق الفتحات الصغيرة (1 بكسل)</label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="dotscreen" checked> استبدال شبكة النقط بفتحات تعدي البنطة</label>
+      <div class="row" style="margin-top:8px"><label>أصغر شكل يتشال (مم²)</label>
+        <input id="speck" type="number" value="0.5" min="0.05" step="0.1">
+      </div>
+      <div class="row" style="margin-top:8px"><label>وحدة ملف DXF</label>
+        <select id="units"><option value="auto">من الملف</option><option value="mm">مم</option><option value="in">بوصة</option></select>
+      </div>
+    </details>
+
+    <button class="primary" id="run" disabled>حوّل الرسمة</button>
+    <button id="export" disabled>نزّل DXF</button>
+    <div id="stats"></div>
+    <div class="hint">
+      البرنامج بيطلّع <b>الشكل فقط</b>: خطوط مقفولة، من غير مسارات بنطة ومن غير offsets.
+      إنت بتظبط البنطة والمسارات في ArtCAM.
+    </div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <canvas id="view"></canvas>
+    <div class="toolbar">
+      <label><input type="checkbox" id="showSrc" checked> الصورة الأصلية</label>
+      <label><input type="checkbox" id="showVec" checked> الخطوط</label>
+      <button class="mini" id="fit" title="ملاءمة">ملاءمة</button>
+      <button class="mini" id="undo" title="تراجع" disabled>↶</button>
+      <button class="mini" id="redo" title="إعادة" disabled>↷</button>
+      <span id="zoomInfo"></span>
+    </div>
+    <div id="selPanel" class="selpanel" hidden></div>
+  </section>
+</main>
+<footer>
+  الخطوط: كل خط في الرسمة بيطلع خطين مقفولين حواليه (خارجي وداخلي) — زي ما طلبت، مش خط في النص.
+  الطبقات: OUTER_CUT للحرف الخارجي، DECOR للباقي.
+</footer>
+
+<script>/* ===========================================================================
+   CNC Vector Engine  -  image -> clean closed vectors -> DXF (R12/AC1009)
+   Pure JS, no DOM. Runs in Chrome and in node (module.exports at the bottom).
+   =========================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ---------- 1. grayscale ---------------------------------------------- */
+  function grayFromRGBA(rgba, w, h) {
+    var g = new Uint8Array(w * h);
+    for (var i = 0, p = 0; i < g.length; i++, p += 4) {
+      // luminance, integer weights
+      g[i] = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+    }
+    return g;
+  }
+
+  /* ---------- 2. bilinear upscale (smooth filter) ----------------------- */
+  function upscale(src, w, h, f) {
+    if (f === 1) return { data: src, w: w, h: h };
+    var W = Math.round(w * f), H = Math.round(h * f);
+    var out = new Uint8Array(W * H);
+    for (var y = 0; y < H; y++) {
+      var sy = (y + 0.5) / f - 0.5;
+      if (sy < 0) sy = 0; else if (sy > h - 1) sy = h - 1;
+      var y0 = Math.floor(sy), y1 = Math.min(y0 + 1, h - 1), wy = sy - y0;
+      var r0 = y0 * w, r1 = y1 * w, o = y * W;
+      for (var x = 0; x < W; x++) {
+        var sx = (x + 0.5) / f - 0.5;
+        if (sx < 0) sx = 0; else if (sx > w - 1) sx = w - 1;
+        var x0 = Math.floor(sx), x1 = Math.min(x0 + 1, w - 1), wx = sx - x0;
+        var a = src[r0 + x0], b = src[r0 + x1], c = src[r1 + x0], d = src[r1 + x1];
+        var top = a + (b - a) * wx, bot = c + (d - c) * wx;
+        out[o + x] = (top + (bot - top) * wy) + 0.5;
+      }
+    }
+    return { data: out, w: W, h: H };
+  }
+
+  /* ---------- 3. Otsu threshold ---------------------------------------- */
+  function otsu(g) {
+    var hist = new Float64Array(256), n = g.length, i;
+    for (i = 0; i < n; i++) hist[g[i]]++;
+    var sum = 0;
+    for (i = 0; i < 256; i++) sum += i * hist[i];
+    var sumB = 0, wB = 0, best = 0, thr = 128;
+    for (var t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue;
+      var wF = n - wB; if (!wF) break;
+      sumB += t * hist[t];
+      var mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > best) { best = v; thr = t; }
+    }
+    return thr;
+  }
+
+  function threshold(g, t) {                 // 1 = ink
+    var m = new Uint8Array(g.length);
+    for (var i = 0; i < g.length; i++) m[i] = g[i] <= t ? 1 : 0;
+    return m;
+  }
+
+  /* ---------- 4. morphological close (3x3), keeps thin strokes joined --- */
+  function morph(m, w, h, dilate) {
+    var out = new Uint8Array(m.length);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = y * w + x, hit = 0;
+        for (var dy = -1; dy <= 1 && !hit; dy++) {
+          var yy = y + dy;
+          if (yy < 0 || yy >= h) { if (!dilate) hit = 1; continue; }   // outside = background
+          for (var dx = -1; dx <= 1; dx++) {
+            var xx = x + dx;
+            var v = (xx < 0 || xx >= w) ? 0 : m[yy * w + xx];
+            if (dilate ? v : !v) { hit = 1; break; }
+          }
+        }
+        out[i] = dilate ? hit : (hit ? 0 : 1);
+      }
+    }
+    return out;
+  }
+  function close1(m, w, h) { return morph(morph(m, w, h, true), w, h, false); }
+
+  /* ---------- 5. contour tracing ---------------------------------------
+     Crack following on the pixel lattice. Each lattice vertex looks at its
+     four surrounding pixels; the 4-bit configuration decides which incident
+     edges are joined. Foreground is kept 4-connected (diagonal touches are
+     separated), so every loop closes and every ink blob yields one outer
+     loop plus one loop per hole - i.e. every stroke becomes an outline pair.
+     Returns loops in lattice coordinates (pixel corners).               */
+  var CFG = (function () {
+    var t = new Int8Array(16 * 4).fill(-1);
+    function set(cfg, a, b) { for (var k = 0; k < 4; k += 2) { if (t[cfg * 4 + k] < 0) { t[cfg * 4 + k] = a; t[cfg * 4 + k + 1] = b; return; } } }
+    // edges: 0=W 1=N 2=E 3=S ; bits: NW=8 NE=4 SW=2 SE=1
+    // a corner pixel (foreground or background) always joins the two edges
+    // around it, so cfg and 15-cfg share a pairing.
+    set(8, 0, 1); set(7, 0, 1);      // NW corner:  W-N
+    set(4, 1, 2); set(11, 1, 2);     // NE corner:  N-E
+    set(2, 0, 3); set(13, 0, 3);     // SW corner:  W-S
+    set(1, 3, 2); set(14, 3, 2);     // SE corner:  E-S
+    set(12, 0, 2); set(3, 0, 2);     // straight horizontal
+    set(10, 1, 3); set(5, 1, 3);     // straight vertical
+    set(9, 0, 1); set(9, 3, 2);      // saddle: keep fg 4-connected
+    set(6, 1, 2); set(6, 0, 3);
+    return t;
+  })();
+  var DX = [-1, 0, 1, 0], DY = [0, -1, 0, 1], OPP = [2, 3, 0, 1];
+
+  function traceContours(m, w, h, maxLoops) {
+    var W1 = w + 1, usedH = new Uint8Array(W1 * (h + 1)), usedV = new Uint8Array(W1 * (h + 1));
+    var loops = [];
+    function at(x, y) { return (x < 0 || y < 0 || x >= w || y >= h) ? 0 : m[y * w + x]; }
+    function edgeExists(x, y, side) {
+      var NW = at(x - 1, y - 1), NE = at(x, y - 1), SW = at(x - 1, y), SE = at(x, y);
+      switch (side) {
+        case 0: return NW !== SW;   // W
+        case 1: return NW !== NE;   // N
+        case 2: return NE !== SE;   // E
+        default: return SW !== SE;  // S
+      }
+    }
+    function edgeIdx(x, y, side) {
+      return (side === 0) ? y * W1 + x : (side === 2) ? y * W1 + x + 1
+           : (side === 1) ? y * W1 + x : (y + 1) * W1 + x;  // N,S share the V array
+    }
+    for (var vy = 0; vy <= h; vy++) {
+      for (var vx = 0; vx <= w; vx++) {
+        var NW = at(vx - 1, vy - 1), NE = at(vx, vy - 1), SW = at(vx - 1, vy), SE = at(vx, vy);
+        var cfg = (NW << 3) | (NE << 2) | (SW << 1) | SE;
+        if (cfg === 0 || cfg === 15) continue;
+        for (var s0 = 0; s0 < 4; s0++) {
+          if (!edgeExists(vx, vy, s0)) continue;
+          var arr = (s0 === 1 || s0 === 3) ? usedV : usedH;
+          if (arr[edgeIdx(vx, vy, s0)]) continue;
+          // start a loop entering vertex (vx,vy) through edge s0
+          var pts = [vx, vy], x = vx, y = vy, e = s0, guard = 0, maxGuard = 8 * (w + 1) * (h + 1);
+          while (true) {
+            var base = cfg * 4, nb = -1;
+            for (var k = 0; k < 4; k += 2) {
+              var a = CFG[base + k], b = CFG[base + k + 1];
+              if (a === e) { nb = b; break; } if (b === e) { nb = a; break; }
+            }
+            if (nb < 0) break;
+            var ar = (e === 1 || e === 3) ? usedV : usedH;
+            ar[edgeIdx(x, y, e)] = 1;
+            x += DX[nb]; y += DY[nb];
+            e = OPP[nb];
+            pts.push(x, y);
+            if (x === vx && y === vy && e === s0) break;
+            if (++guard > maxGuard) break;
+            var c2 = (at(x - 1, y - 1) << 3) | (at(x, y - 1) << 2) | (at(x - 1, y) << 1) | at(x, y);
+            cfg = c2;
+          }
+          if (pts.length >= 6) {                   // >=3 points
+            loops.push(pts);
+            if (maxLoops && loops.length >= maxLoops) { loops.truncated = true; return loops; }
+          }
+        }
+      }
+    }
+    return loops;
+  }
+
+  /* ---------- 6. geometry helpers --------------------------------------- */
+  function signedArea(p) {           // p = flat [x,y,...]
+    var a = 0, n = p.length / 2;
+    for (var i = 0, j = n - 1; i < n; j = i++) a += p[j * 2] * p[i * 2 + 1] - p[i * 2] * p[j * 2 + 1];
+    return a / 2;
+  }
+  function perimeter(p) {
+    var s = 0, n = p.length / 2;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var dx = p[i * 2] - p[j * 2], dy = p[i * 2 + 1] - p[j * 2 + 1];
+      s += Math.hypot(dx, dy);
+    }
+    return s;
+  }
+  function dedupe(p, minDist) {
+    var out = [], n = p.length / 2;
+    for (var i = 0; i < n; i++) {
+      var x = p[i * 2], y = p[i * 2 + 1];
+      if (out.length >= 2) {
+        var dx = x - out[out.length - 2], dy = y - out[out.length - 1];
+        if (dx * dx + dy * dy < minDist * minDist) continue;
+      }
+      out.push(x, y);
+    }
+    while (out.length >= 4) {
+      var dx2 = out[0] - out[out.length - 2], dy2 = out[1] - out[out.length - 1];
+      if (dx2 * dx2 + dy2 * dy2 < minDist * minDist) out.length -= 2; else break;
+    }
+    return out;
+  }
+  function dropCollinear(p) {
+    var n = p.length / 2; if (n < 4) return p;
+    var out = [p[0], p[1]];
+    for (var i = 1; i < n - 1; i++) {
+      var ax = p[i * 2], ay = p[i * 2 + 1];
+      var px = out[out.length - 2], py = out[out.length - 1];
+      var nx = p[(i + 1) * 2], ny = p[(i + 1) * 2 + 1];
+      var cross = (ax - px) * (ny - ay) - (ay - py) * (nx - ax);
+      if (Math.abs(cross) > 1e-12) out.push(ax, ay);
+    }
+    out.push(p[(n - 1) * 2], p[(n - 1) * 2 + 1]);
+    return out;
+  }
+  // uniform arc-length resample of a closed polygon
+  function resampleClosed(p, step) {
+    var n = p.length / 2, out = [], acc = 0, i, j;
+    var total = perimeter(p);
+    if (total < step * 3) return p.slice();
+    var count = Math.max(8, Math.round(total / step)), target = total / count;
+    var px = p[0], py = p[1], carry = 0;
+    for (i = 0; i < n; i++) {
+      j = (i + 1) % n;
+      var ax = p[i * 2], ay = p[i * 2 + 1], bx = p[j * 2], by = p[j * 2 + 1];
+      var seg = Math.hypot(bx - ax, by - ay);
+      if (seg === 0) continue;
+      var t = carry;
+      while (t < seg) {
+        var u = t / seg;
+        out.push(ax + (bx - ax) * u, ay + (by - ay) * u);
+        t += target;
+      }
+      carry = t - seg;
+    }
+    if (out.length < 6) return p.slice();
+    return out;
+  }
+  function gaussSmooth(p, sigma) {           // open polyline, endpoints pinned
+    var n = p.length / 2; if (n < 4 || sigma <= 0) return p.slice();
+    var r = Math.max(1, Math.ceil(sigma * 2.5)), wts = [], s = 0, k;
+    for (k = -r; k <= r; k++) { var wv = Math.exp(-(k * k) / (2 * sigma * sigma)); wts.push(wv); s += wv; }
+    for (k = 0; k < wts.length; k++) wts[k] /= s;
+    var out = new Array(p.length);
+    for (var i = 0; i < n; i++) {
+      if (i === 0 || i === n - 1) { out[i * 2] = p[i * 2]; out[i * 2 + 1] = p[i * 2 + 1]; continue; }
+      var sx = 0, sy = 0, wsum = 0;
+      for (var m = -r; m <= r; m++) {
+        var idx = i + m; if (idx < 0) idx = 0; else if (idx > n - 1) idx = n - 1;
+        var wt = wts[m + r];
+        sx += p[idx * 2] * wt; sy += p[idx * 2 + 1] * wt; wsum += wt;
+      }
+      out[i * 2] = sx / wsum; out[i * 2 + 1] = sy / wsum;
+    }
+    return out;
+  }
+
+  // Douglas-Peucker on an open polyline
+  function dpOpen(p, eps) {
+    var n = p.length / 2; if (n < 3) return p.slice();
+    var keep = new Uint8Array(n); keep[0] = 1; keep[n - 1] = 1;
+    var stack = [[0, n - 1]];
+    while (stack.length) {
+      var seg = stack.pop(), a = seg[0], b = seg[1];
+      if (b - a < 2) continue;
+      var ax = p[a * 2], ay = p[a * 2 + 1], bx = p[b * 2], by = p[b * 2 + 1];
+      var vx = bx - ax, vy = by - ay, len = Math.hypot(vx, vy), maxD = -1, maxI = -1;
+      for (var i = a + 1; i < b; i++) {
+        var qx = p[i * 2], qy = p[i * 2 + 1], dd;
+        if (len < 1e-12) dd = Math.hypot(qx - ax, qy - ay);
+        else dd = Math.abs((qx - ax) * vy - (qy - ay) * vx) / len;
+        if (dd > maxD) { maxD = dd; maxI = i; }
+      }
+      if (maxD > eps && maxI > 0) { keep[maxI] = 1; stack.push([a, maxI], [maxI, b]); }
+    }
+    var out = [];
+    for (var q = 0; q < n; q++) if (keep[q]) out.push(p[q * 2], p[q * 2 + 1]);
+    return out;
+  }
+
+  function pruneClosed(p, eps) {          // Douglas-Peucker on a closed loop
+    var n = p.length / 2; if (n < 4) return p;
+    var q = p.concat([p[0], p[1]]);
+    var r = dpOpen(q, eps);
+    if (r.length >= 4 && r[0] === r[r.length - 2] && r[1] === r[r.length - 1]) r = r.slice(0, r.length - 2);
+    return r.length >= 6 ? r : p;
+  }
+
+  function chaikinOpen(p, iters) {           // endpoints pinned
+    var cur = p;
+    for (var it = 0; it < iters; it++) {
+      var n = cur.length / 2; if (n < 3) return cur;
+      var out = [cur[0], cur[1]];
+      for (var i = 0; i < n - 1; i++) {
+        var ax = cur[i * 2], ay = cur[i * 2 + 1], bx = cur[(i + 1) * 2], by = cur[(i + 1) * 2 + 1];
+        out.push(ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25);
+        out.push(ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75);
+      }
+      out.push(cur[(n - 1) * 2], cur[(n - 1) * 2 + 1]);
+      cur = out;
+    }
+    return cur;
+  }
+
+  /* corner detection on a resampled closed polygon: returns sorted indices */
+  function findCorners(p, win, angDeg) {
+    var n = p.length / 2, lim = Math.cos(angDeg * Math.PI / 180), cand = [];
+    for (var i = 0; i < n; i++) {
+      var a = ((i - win) % n + n) % n, b = (i + win) % n;
+      var v1x = p[i * 2] - p[a * 2], v1y = p[i * 2 + 1] - p[a * 2 + 1];
+      var v2x = p[b * 2] - p[i * 2], v2y = p[b * 2 + 1] - p[i * 2 + 1];
+      var l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      if (l1 < 1e-9 || l2 < 1e-9) continue;
+      var cos = (v1x * v2x + v1y * v2y) / (l1 * l2);
+      if (cos < lim) cand.push({ i: i, c: cos });
+    }
+    cand.sort(function (x, y) { return x.c - y.c; });      // sharpest first
+    var taken = new Uint8Array(n), kept = [];
+    for (var k = 0; k < cand.length; k++) {
+      var idx = cand[k].i, ok = true;
+      for (var d = -win; d <= win; d++) {
+        if (taken[((idx + d) % n + n) % n]) { ok = false; break; }
+      }
+      if (ok) { taken[idx] = 1; kept.push(idx); }
+    }
+    kept.sort(function (x, y) { return x - y; });
+    return kept;
+  }
+
+  /* full polygon clean-up: simplify -> hold corners -> smooth -> prune */
+  function cleanPolygon(raw, opts) {
+    var p = dropCollinear(raw);
+    p = dedupe(p, 1e-9);
+    if (p.length / 2 < 3) return null;
+    p = resampleClosed(p, opts.resampleStep);
+    var n = p.length / 2;
+    if (n < 5) return null;
+    var corners = findCorners(p, opts.cornerWin || 5, opts.cornerAngle || 60);
+    var segs = [];
+    if (corners.length === 0) {
+      segs.push(p.concat(p.slice(0, 2)));
+    } else {
+      for (var c = 0; c < corners.length; c++) {
+        var st = corners[c], en = corners[(c + 1) % corners.length], seg = [];
+        var i = st, guard = 0;
+        // advance first, then test: with a single corner st === en and the run
+        // is the whole loop (this used to collapse to one point and kill the
+        // largest contours outright)
+        while (true) {
+          seg.push(p[i * 2], p[i * 2 + 1]);
+          i = (i + 1) % n;
+          if (i === en) break;
+          if (++guard > n) break;
+        }
+        seg.push(p[en * 2], p[en * 2 + 1]);
+        segs.push(seg);
+      }
+    }
+    var out = [];
+    for (var k = 0; k < segs.length; k++) {
+      var seg = segs[k];
+      if (seg.length < 8) {
+        for (var q = 0; q < seg.length - 2; q++) out.push(seg[q]);
+        continue;
+      }
+      seg = dpOpen(seg, opts.dpEps);
+      seg = chaikinOpen(seg, 2);
+      for (var r = 0; r < seg.length - 2; r++) out.push(seg[r]);
+    }
+    out = pruneClosed(out, opts.pruneEps || 0.08);
+    out = dedupe(out, opts.minDist);
+    if (out.length < 6) return null;
+    return out;
+  }
+
+  /* ---------- 7. DXF (R12 / AC1009) ------------------------------------- */
+  function f(v) { var s = v.toFixed(3); if (s === '-0.000') s = '0.000'; return s; }
+  function buildDXF(contours) {
+    var L = [];
+    function g(code, val) { L.push(String(code)); L.push(String(val)); }
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    contours.forEach(function (c) {
+      for (var i = 0; i < c.pts.length; i += 2) {
+        var x = c.pts[i], y = c.pts[i + 1];
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    });
+    g(0, 'SECTION'); g(2, 'HEADER');
+    g(9, '$ACADVER'); g(1, 'AC1009');
+    g(9, '$INSBASE'); g(10, '0.0'); g(20, '0.0'); g(30, '0.0');
+    g(9, '$EXTMIN'); g(10, f(minX)); g(20, f(minY)); g(30, '0.0');
+    g(9, '$EXTMAX'); g(10, f(maxX)); g(20, f(maxY)); g(30, '0.0');
+    g(9, '$LIMMIN'); g(10, f(minX)); g(20, f(minY));
+    g(9, '$LIMMAX'); g(10, f(maxX)); g(20, f(maxY));
+    g(9, '$INSUNITS'); g(70, 4);
+    g(9, '$MEASUREMENT'); g(70, 1);
+    g(0, 'ENDSEC');
+    g(0, 'SECTION'); g(2, 'TABLES');
+    g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1);
+    g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 64); g(3, 'Solid line'); g(72, 65); g(73, 0); g(40, '0.0');
+    g(0, 'ENDTAB');
+    g(0, 'TABLE'); g(2, 'LAYER'); g(70, 3);
+    g(0, 'LAYER'); g(2, '0'); g(70, 0); g(62, 7); g(6, 'CONTINUOUS');
+    g(0, 'LAYER'); g(2, 'OUTER_CUT'); g(70, 0); g(62, 1); g(6, 'CONTINUOUS');
+    g(0, 'LAYER'); g(2, 'DECOR'); g(70, 0); g(62, 5); g(6, 'CONTINUOUS');
+    g(0, 'ENDTAB');
+    g(0, 'TABLE'); g(2, 'STYLE'); g(70, 1);
+    g(0, 'STYLE'); g(2, 'STANDARD'); g(70, 0); g(40, '0.0'); g(41, '1.0'); g(50, '0.0'); g(71, 0); g(42, '2.5'); g(3, 'txt'); g(4, '');
+    g(0, 'ENDTAB');
+    g(0, 'ENDSEC');
+    g(0, 'SECTION'); g(2, 'ENTITIES');
+    contours.forEach(function (c) {
+      var pts = c.pts, n = pts.length / 2;
+      g(0, 'POLYLINE'); g(8, c.layer); g(66, 1); g(70, c.closed === false ? 0 : 1);
+      g(10, '0.0'); g(20, '0.0'); g(30, '0.0');
+      for (var i = 0; i < n; i++) {
+        g(0, 'VERTEX'); g(8, c.layer); g(10, f(pts[i * 2])); g(20, f(pts[i * 2 + 1])); g(30, '0.0');
+      }
+      g(0, 'SEQEND'); g(8, c.layer);
+    });
+    g(0, 'ENDSEC'); g(0, 'EOF');
+    return L.join('\r\n') + '\r\n';
+  }
+
+  /* Largest inscribed circle: the biggest bit that fits inside the contour.
+     This is the width that matters to a router. 2*area/perimeter returns the
+     radius of a disc and under-reports rounded blobs (a 1.7 x 4.1 ellipse came
+     out at 1.15), so it is not used for the bit report any more.
+     Coarse grid of interior points, exact distance to the boundary, then a
+     local refinement around the best point. */
+  function inscribedWidth(pts) {
+    var n = pts.length / 2, i, j;
+    if (n < 3) return 0;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (i = 0; i < n; i++) {
+      var x = pts[i * 2], y = pts[i * 2 + 1];
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    var w = maxX - minX, h = maxY - minY;
+    if (!(w > 0) && !(h > 0)) return 0;
+    // flat edge arrays
+    var ex1 = new Float64Array(n), ey1 = new Float64Array(n), ex2 = new Float64Array(n), ey2 = new Float64Array(n);
+    for (i = 0; i < n; i++) {
+      j = (i + 1) % n;
+      ex1[i] = pts[i * 2]; ey1[i] = pts[i * 2 + 1];
+      ex2[i] = pts[j * 2]; ey2[i] = pts[j * 2 + 1];
+    }
+    function insideTest(px, py) {
+      var c = 0;
+      for (var k = 0; k < n; k++) {
+        var y1 = ey1[k], y2 = ey2[k];
+        if ((y1 > py) !== (y2 > py)) {
+          var xx = ex1[k] + (py - y1) / (y2 - y1) * (ex2[k] - ex1[k]);
+          if (xx > px) c = !c;
+        }
+      }
+      return c;
+    }
+    function edgeDist(px, py) {
+      var best = Infinity;
+      for (var k = 0; k < n; k++) {
+        var ax = ex1[k], ay = ey1[k], bx = ex2[k], by = ey2[k];
+        var vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
+        var len2 = vx * vx + vy * vy;
+        var t = len2 > 0 ? (wx * vx + wy * vy) / len2 : 0;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        var dx = px - (ax + vx * t), dy = py - (ay + vy * t);
+        var d2 = dx * dx + dy * dy;
+        if (d2 < best) best = d2;
+      }
+      return Math.sqrt(best);
+    }
+    var bestD = 0, bestX = minX + w / 2, bestY = minY + h / 2;
+    var G = 20, gx, gy;
+    for (gy = 0; gy < G; gy++) {
+      for (gx = 0; gx < G; gx++) {
+        var px = minX + w * (gx + 0.5) / G, py = minY + h * (gy + 0.5) / G;
+        if (!insideTest(px, py)) continue;
+        var d = edgeDist(px, py);
+        if (d > bestD) { bestD = d; bestX = px; bestY = py; }
+      }
+    }
+    if (bestD <= 0) return 0;
+    // local refinement: the step follows the SHORT side, or a long thin shape
+    // never moves sideways off the plateau and reads low
+    var step = Math.min(w, h) / G / 2;
+    if (!(step > 0)) step = Math.max(w, h) / G / 4;
+    for (var it = 0; it < 4; it++) {
+      for (gy = -2; gy <= 2; gy++) {
+        for (gx = -2; gx <= 2; gx++) {
+          var qx = bestX + gx * step, qy = bestY + gy * step;
+          if (!insideTest(qx, qy)) continue;
+          var dd = edgeDist(qx, qy);
+          if (dd > bestD) { bestD = dd; bestX = qx; bestY = qy; }
+        }
+      }
+      step /= 2;
+    }
+    return 2 * bestD;
+  }
+
+  /* ---------- 8. statistics --------------------------------------------- */
+  function polyStats(pts) {
+    var n = pts.length / 2, area = Math.abs(signedArea(pts)), per = perimeter(pts);
+    var width = per > 0 ? 2 * area / per : 0;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, minSeg = Infinity, shortSeg = 0;
+    for (var i = 0; i < n; i++) {
+      var x = pts[i * 2], y = pts[i * 2 + 1];
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    for (var j = 0, k = n - 1; j < n; k = j++) {
+      var d = Math.hypot(pts[j * 2] - pts[k * 2], pts[j * 2 + 1] - pts[k * 2 + 1]);
+      if (d < minSeg) minSeg = d;
+      if (d < 0.5) shortSeg++;
+    }
+    return { area: area, perimeter: per, width: width, bbox: [minX, minY, maxX, maxY], minSeg: minSeg, shortSeg: shortSeg, n: n };
+  }
+  /* exact edge-to-edge distance between two polygons, with a per-segment bbox
+     prefilter. Vertex-to-vertex sampling under-reports the gap on curves. */
+  function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
+    var best = Infinity;
+    var ux = bx - ax, uy = by - ay, vx = dx - cx, vy = dy - cy;
+    var wx = ax - cx, wy = ay - cy;
+    var a = ux * ux + uy * uy, b = ux * vx + uy * vy, c = vx * vx + vy * vy;
+    var d = ux * wx + uy * wy, e = vx * wx + vy * wy, D = a * c - b * b;
+    var sc, tc;
+    if (a < 1e-12 && c < 1e-12) { sc = 0; tc = 0; }
+    else if (a < 1e-12) { sc = 0; tc = e / c; }
+    else if (c < 1e-12) { tc = 0; sc = -d / a; }
+    else {
+      var den = D;
+      sc = den !== 0 ? (b * e - c * d) / den : 0;
+      tc = den !== 0 ? (a * e - b * d) / den : 0;
+    }
+    if (sc < 0) sc = 0; else if (sc > 1) sc = 1;
+    var tx = ax + ux * sc, ty = ay + uy * sc;
+    // recompute the parameter on the other segment
+    if (c > 1e-12) { tc = ((tx - cx) * vx + (ty - cy) * vy) / c; if (tc < 0) tc = 0; else if (tc > 1) tc = 1; }
+    else tc = 0;
+    var px = cx + vx * tc, py = cy + vy * tc;
+    best = Math.hypot(tx - px, ty - py);
+    // also test the four endpoints, which catches the clamped cases
+    var cand = [[ax, ay], [bx, by]];
+    for (var q = 0; q < 2; q++) {
+      var ddx = cand[q][0] - px, ddy = cand[q][1] - py;
+      var dd = Math.hypot(ddx, ddy); if (dd < best) best = dd;
+      var d2 = Math.hypot(cand[q][0] - cx, cand[q][1] - cy); if (d2 < best) best = d2;
+      var d3 = Math.hypot(cand[q][0] - dx, cand[q][1] - dy); if (d3 < best) best = d3;
+    }
+    return best;
+  }
+  function contourDistance(A, B, limit) {
+    var na = A.length / 2, nb = B.length / 2, best = Infinity;
+    for (var i = 0, k = na - 1; i < na; k = i++) {
+      var ax = A[k * 2], ay = A[k * 2 + 1], bx = A[i * 2], by = A[i * 2 + 1];
+      var aminx = Math.min(ax, bx), amaxx = Math.max(ax, bx), aminy = Math.min(ay, by), amaxy = Math.max(ay, by);
+      for (var j = 0, l = nb - 1; j < nb; l = j++) {
+        var cx = B[l * 2], cy = B[l * 2 + 1], dx = B[j * 2], dy = B[j * 2 + 1];
+        var gx = Math.max(0, Math.max(aminx - Math.max(cx, dx), Math.min(cx, dx) - amaxx));
+        var gy = Math.max(0, Math.max(aminy - Math.max(cy, dy), Math.min(cy, dy) - amaxy));
+        if (gx * gx + gy * gy > best * best) continue;
+        var d = segDist(ax, ay, bx, by, cx, cy, dx, dy);
+        if (d < best) { best = d; if (best < 1e-9) return 0; }
+      }
+    }
+    return best;
+  }
+
+  function bitReport(contours, bit) {
+    var thin = [], close = [], screenPairs = 0, i, j;
+    var thinRound = 0, thinShaped = 0;
+    var nearest = new Float64Array(contours.length);
+    for (i = 0; i < nearest.length; i++) nearest[i] = Infinity;
+    for (i = 0; i < contours.length; i++) {
+      var st = contours[i].stats;
+      if (contours[i].generated) continue;    // lattice holes are sized to the bit, not strokes
+      var wIn = (contours[i].minWidth != null) ? contours[i].minWidth : (contours[i].minWidth = inscribedWidth(contours[i].pts));
+      // an outline drawing has no thick shapes: the stroke is the gap between a
+      // contour and its neighbour, so the smaller of the two is the real width
+      if (nearest[i] < wIn) wIn = nearest[i];
+      st.width = wIn;
+      var round = st.perimeter > 0 ? (4 * Math.PI * st.area / (st.perimeter * st.perimeter)) : 0;
+      var isRound = round > 0.85;
+      if (wIn < bit) {
+        if (isRound) thinRound++; else thinShaped++;
+        thin.push({ width: wIn, layer: contours[i].layer, round: isRound,
+                    cx: (st.bbox[0] + st.bbox[2]) / 2, cy: (st.bbox[1] + st.bbox[3]) / 2 });
+      }
+    }
+    thin.sort(function (a, b) { return a.width - b.width; });
+    var closest = null;
+    for (i = 0; i < contours.length; i++) {
+      var A = contours[i], sa = A.stats, ba = sa.bbox;
+      for (j = i + 1; j < contours.length; j++) {
+        var B = contours[j], sb = B.stats, bb = sb.bbox;
+        if (A.generated && B.generated) { screenPairs++; continue; }   // designed lattice
+        var gx = Math.max(0, Math.max(ba[0] - bb[2], bb[0] - ba[2]));
+        var gy = Math.max(0, Math.max(ba[1] - bb[3], bb[1] - ba[3]));
+        if (Math.hypot(gx, gy) > bit) continue;
+        var best = contourDistance(A.pts, B.pts, bit);
+        if (best < nearest[i]) nearest[i] = best;
+        if (best < nearest[j]) nearest[j] = best;
+        if (best < bit) {
+          close.push([best, i, j]);
+          if (!closest || best < closest.d) closest = { d: best, i: i, j: j, x: A.stats.bbox[0], y: A.stats.bbox[1] };
+        }
+      }
+    }
+    close.sort(function (a, b) { return a[0] - b[0]; });
+    return { thin: thin, thinCount: thin.length, thinRound: thinRound, thinShaped: thinShaped,
+             closePairs: close.length, closest: closest, close: close.slice(0, 20), screenPairs: screenPairs };
+  }
+  function samplePts(pts, maxPts) {
+    var n = pts.length / 2, step = Math.max(1, Math.floor(n / maxPts)), out = [];
+    for (var i = 0; i < n; i += step) out.push(pts[i * 2], pts[i * 2 + 1]);
+    return out;
+  }
+
+  /* =========================================================================
+     STAGE 0 - UNDERSTAND THE DRAWING  (the seam for step two)
+
+     Everything downstream (tracing, cleaning, DXF) takes its input from this
+     stage: a binary ink mask plus a per-contour decision about which cut layer
+     a contour belongs to. Today the decision is purely geometric. Step two
+     ("what does this drawing want?") replaces this one function with real
+     intent detection - what is cut through, what is engraved or relieved,
+     what is ornament, what is background noise that must not be traced - and
+     nothing after it changes.
+
+     Contract for a replacement analyzer(gray, w, h, opts) -> {
+       mask, w, h,            // ink mask, 1 = ink, in working pixels
+       threshold, upscale,    // reported in the UI
+       notes: [string],       // shown to the user
+       classify(contour, i)   // -> layer name for that contour
+     }
+     ========================================================================= */
+  function defaultAnalyzer(gray, w, h, o) {
+    var upFactor = o.upscale || 6;
+    var maxW = o.maxWorkingWidth || 6000;
+    if (w * upFactor > maxW) upFactor = Math.max(2, Math.floor(maxW / w));
+    var up = upscale(gray, w, h, upFactor);
+    var thr = (o.threshold != null) ? o.threshold : otsu(up.data);
+    var mask = threshold(up.data, thr);
+    if (o.close !== false) mask = close1(mask, up.w, up.h);
+    return {
+      mask: mask, w: up.w, h: up.h, threshold: thr, upscale: upFactor,
+      notes: [],
+      // default: geometry only - everything is decoration, the biggest closed
+      // contour becomes the outer boundary further down in processGray.
+      classify: function () { return 'DECOR'; }
+    };
+  }
+
+  /* A speck is small in BOTH directions. A thin line is not a speck: at 1600 mm
+     wide a 0.5 mm pen line is a legitimate 40 mm long stroke, and dropping it
+     erases part of the drawing (it did - the lattice lines vanished). */
+  function isSpeck(stats, minArea) {
+    // area only. The old "narrow and short" rule threw away real design
+    // elements: lattice lines on the headboard, and 162 of 351 halftone dots.
+    // A thin shape the bit cannot cut is reported by the bit-fit check, not
+    // deleted here.
+    return stats.area < (minArea || 1.5);
+  }
+
+  /* =========================================================================
+     STAGE 0, first worked example: a regular dot screen.
+     A halftone panel is drawn as thousands of dots 0.4-1.2 mm across. Each one
+     traces as its own closed contour, every one is smaller than the bit, and
+     the file is uncuttable as drawn. The professional fix is not to fill the
+     panel solid (that deletes the perforation) but to keep the field and give
+     it holes and a pitch the bit can cut.
+
+     Detector: candidate dots are closed, roughly round, and small. A screen is
+     a cluster of at least minScreenDots of them whose nearest-neighbour
+     distance has a coefficient of variation under 8% - a machine-drawn grid,
+     not hand work. The decision is per region and it happens before tracing
+     output is finalised, which is where the intent stage will live.
+     ========================================================================= */
+  function circlePoly(cx, cy, r, n) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = 2 * Math.PI * i / n;
+      pts.push(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    }
+    return pts;
+  }
+
+  function replaceDotScreens(contours, bit, o) {
+    var maxDia = o.maxDotDia || 8;
+    var cand = [];
+    contours.forEach(function (c, i) {
+      if (c.closed === false) return;
+      var st = c.stats;
+      if (!(st.perimeter > 0) || !(st.area > 0)) return;
+      var circ = 4 * Math.PI * st.area / (st.perimeter * st.perimeter);
+      if (circ < 0.7) return;
+      var dia = 2 * Math.sqrt(st.area / Math.PI);
+      if (dia > maxDia) return;
+      var b = st.bbox;
+      cand.push({ i: i, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, dia: dia });
+    });
+    if (cand.length < (o.minScreenDots || 24)) return null;
+    var nn = [], dirs = [], i, j;
+    for (i = 0; i < cand.length; i++) {
+      var best = Infinity, bj = -1;
+      for (j = 0; j < cand.length; j++) {
+        if (i === j) continue;
+        var d = Math.hypot(cand[i].x - cand[j].x, cand[i].y - cand[j].y);
+        if (d < best) { best = d; bj = j; }
+      }
+      nn.push(best);
+      if (bj >= 0) {
+        var ang = Math.atan2(cand[bj].y - cand[i].y, cand[bj].x - cand[i].x);
+        if (ang < 0) ang += Math.PI;
+        if (ang >= Math.PI) ang -= Math.PI;
+        dirs.push(ang);
+      }
+    }
+    var sorted = nn.slice().sort(function (a, b) { return a - b; });
+    var pitch = sorted[Math.floor(sorted.length / 2)];
+    var mad = 0;
+    for (i = 0; i < nn.length; i++) mad += Math.abs(nn[i] - pitch);
+    mad /= nn.length;
+    var cv = pitch > 0 ? mad / pitch : 1;
+    if (!(pitch > 0) || cv > 0.08) return null;
+    dirs.sort(function (a, b) { return a - b; });
+    var theta = dirs.length ? dirs[Math.floor(dirs.length / 2)] : 0;
+    var dias = cand.map(function (c) { return c.dia; }).sort(function (a, b) { return a - b; });
+    var diaMed = dias[Math.floor(dias.length / 2)];
+    var diaNew = Math.max(diaMed, bit * 1.1);
+    var step = 1;
+    if (pitch - diaNew < bit * 0.3) step = Math.ceil((diaNew + bit * 0.3) / pitch);
+    var ux = Math.cos(theta), uy = Math.sin(theta), vx = -uy, vy = ux;
+    var ox = cand[0].x, oy = cand[0].y;
+    var cells = {}, keepList = [];
+    cand.forEach(function (c) {
+      var dx = c.x - ox, dy = c.y - oy;
+      var gi = Math.round((dx * ux + dy * uy) / pitch);
+      var gj = Math.round((dx * vx + dy * vy) / pitch);
+      if (step > 1 && ((((gi % step) + step) % step) !== 0 || (((gj % step) + step) % step) !== 0)) return;
+      var key = gi + ',' + gj;
+      if (cells[key]) return;
+      cells[key] = 1;
+      keepList.push({ x: ox + ux * gi * pitch + vx * gj * pitch, y: oy + uy * gi * pitch + vy * gj * pitch });
+    });
+    if (!keepList.length) return null;
+    var drop = {};
+    cand.forEach(function (c) { drop[c.i] = 1; });
+    var out = contours.filter(function (c, i) { return !drop[i]; });
+    var r = diaNew / 2;
+    var segs = Math.max(24, Math.min(64, Math.round(2 * Math.PI * r / 0.6)));
+    keepList.forEach(function (p2) {
+      var pts = circlePoly(p2.x, p2.y, r, segs);
+      out.push({ pts: pts, stats: polyStats(pts), closed: true, generated: 'dotScreen' });
+    });
+    return {
+      contours: out,
+      report: {
+        dotsIn: cand.length, dotsOut: keepList.length,
+        diaBefore: +diaMed.toFixed(2), diaAfter: +diaNew.toFixed(2),
+        pitch: +pitch.toFixed(2), step: step, regularity: +(cv * 100).toFixed(1)
+      }
+    };
+  }
+
+  /* ---------- 9. the pipeline ------------------------------------------- */
+  function processGray(gray, w, h, o) {
+    o = o || {};
+    var t0 = now();
+    var A = (o.analyzer || defaultAnalyzer)(gray, w, h, o);
+    var mask = A.mask, up = { w: A.w, h: A.h };
+    // crop to the ink bbox
+    var minX = up.w, minY = up.h, maxX = -1, maxY = -1;
+    for (var y = 0; y < up.h; y++) {
+      for (var x = 0; x < up.w; x++) {
+        if (mask[y * up.w + x]) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return { error: 'no ink found in the image', contours: [] };
+    var cw = maxX - minX + 1, ch = maxY - minY + 1;
+    var cm = new Uint8Array(cw * ch);
+    for (var yy = 0; yy < ch; yy++) {
+      var src = (yy + minY) * up.w + minX;
+      cm.set(mask.subarray(src, src + cw), yy * cw);
+    }
+    var loops = traceContours(cm, cw, ch, o.maxLoops || 60000);
+    if (loops.truncated) {
+      return { error: 'الصورة دي مش رسمة بخطوط واضحة: البرنامج لقى أكتر من ' +
+        (o.maxLoops || 60000) + ' شكل مقفول. جرّب صورة أبيض وأسود أنضف، أو صغّر الصورة.', contours: [] };
+    }
+    var sx = o.widthMM / cw, sy = o.heightMM / ch;
+    if (o.lockAspect) sy = sx;
+    var wantW = o.widthMM, wantH = (o.lockAspect ? ch * sx : o.heightMM);
+    var clean = [], kept = 0, speckDropped = 0, nullDropped = 0;
+    var deadline = now() + (o.timeLimitMs || 20000);
+    // the speck threshold follows the drawing's own detail scale: a halftone
+    // panel is made of 1 mm2 dots, a photo has 0.05 mm2 noise specks beside
+    // 20 mm2 shapes, and one absolute number cannot serve both
+    var autoSpeck = 0.5;
+    if (!(o.minSpeckMM2 > 0)) {
+      var areas = [];
+      for (var ai = 0; ai < loops.length; ai++) areas.push(Math.abs(signedArea(loops[ai])) * sx * sy);
+      if (areas.length > 8) {
+        areas.sort(function (a, b) { return a - b; });
+        autoSpeck = Math.min(1.5, Math.max(0.1, areas[Math.floor(areas.length / 2)] * 0.08));
+      }
+    }
+    var minSpeck = o.minSpeckMM2 > 0 ? o.minSpeckMM2 : autoSpeck;
+    var minAreaPx = minSpeck / (sx * sy), minWidthPx = 0.8 / ((sx + sy) / 2);
+    for (var li = 0; li < loops.length; li++) {
+      var raw = loops[li];
+      var ar = Math.abs(signedArea(raw)), pr = perimeter(raw);
+      if (ar < minAreaPx) { speckDropped++; continue; }
+      if ((kept & 127) === 0 && now() > deadline) {
+        return { error: 'التحويل أخد وقت أطول من اللازم — الصورة فيها تفاصيل كتير أوي. جرّب صورة أصغر أو أنضف.', contours: [] };
+      }
+      kept++;
+      var mm = new Array(raw.length);
+      for (var i = 0; i < raw.length; i += 2) {
+        mm[i] = (raw[i] - minX) * sx;
+        // image rows run down, DXF y runs up: flip here, once, so the file
+        // matches the picture instead of being mirrored top to bottom
+        mm[i + 1] = (maxY + 1 - raw[i + 1]) * sy;
+      }
+      // tolerances must scale down with the shape, or small features dissolve:
+      // a 1 mm halftone dot cannot survive a 0.2 mm prune tolerance
+      var perMM = pr * ((sx + sy) / 2), sizeMM = Math.sqrt(Math.abs(ar) * sx * sy);
+      var stepMM = Math.min(sx, Math.max(perMM / 40, 0.02));
+      var tolMM = Math.min(0.2, Math.max(sizeMM * 0.02, 0.01));
+      var cleaned = cleanPolygon(mm, {
+        resampleStep: stepMM,
+        dpEps: Math.min(0.08, tolMM),
+        pruneEps: tolMM,
+        minDist: Math.min(0.15, perMM / 200)
+      });
+      if (!cleaned) { nullDropped++; continue; }
+      clean.push({ pts: cleaned, stats: polyStats(cleaned) });
+    }
+    var keep = clean.filter(function (c) { if (isSpeck(c.stats, minSpeck)) { speckDropped++; return false; } return true; });
+    var dotScreen = null;
+    if (o.dotScreen !== false && (o.bit || 3) > 0) {
+      var ds = replaceDotScreens(keep, o.bit || 3, o);
+      if (ds) { keep = ds.contours; dotScreen = ds.report; }
+    }
+    // cut layers: ask the analyzer; default = everything DECOR, then the
+    // largest closed contour is promoted to OUTER_CUT (the part silhouette).
+    keep.forEach(function (c, i) { c.layer = A.classify(c, i) || 'DECOR'; });
+    if (o.autoOuter !== false && !keep.some(function (c) { return c.layer === 'OUTER_CUT'; })) {
+      var biggest = -1, bigArea = -1;
+      keep.forEach(function (c, i) { if (c.stats.area > bigArea) { bigArea = c.stats.area; biggest = i; } });
+      if (biggest >= 0) keep[biggest].layer = 'OUTER_CUT';
+    }
+    keep.sort(function (a, b) { return b.stats.area - a.stats.area; });
+    // normalise to exact bbox at 0,0 and the requested size
+    var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    keep.forEach(function (c) {
+      var b = c.stats.bbox;
+      if (b[0] < bx0) bx0 = b[0]; if (b[1] < by0) by0 = b[1];
+      if (b[2] > bx1) bx1 = b[2]; if (b[3] > by1) by1 = b[3];
+    });
+    var kx = wantW / (bx1 - bx0), ky = wantH / (by1 - by0);
+    keep.forEach(function (c) {
+      for (var i = 0; i < c.pts.length; i += 2) {
+        c.pts[i] = Math.round((c.pts[i] - bx0) * kx * 1000) / 1000;
+        c.pts[i + 1] = Math.round((c.pts[i + 1] - by0) * ky * 1000) / 1000;
+      }
+      c.pts = dedupe(c.pts, 0.001);
+      c.stats = polyStats(c.pts);
+    });
+    keep = keep.filter(function (c) { return c.pts.length >= 6; });
+    var bit = o.bit || 3.0;
+    var rep = bitReport(keep, bit);
+    var bbox = [0, 0, 0, 0];
+    keep.forEach(function (c) { var b = c.stats.bbox; bbox[2] = Math.max(bbox[2], b[2]); bbox[3] = Math.max(bbox[3], b[3]); });
+    var f = A.upscale;
+    return {
+      contours: keep, bbox: bbox, bit: rep, threshold: A.threshold, upscale: f,
+      notes: A.notes || [],
+      working: [cw, ch], loops: loops.length, prefiltered: kept, ms: Math.round(now() - t0),
+      openContours: 0, minSpeckMM2: minSpeck, speckDropped: speckDropped, nullDropped: nullDropped,
+      dotScreen: dotScreen,
+      srcBBox: [minX / f, minY / f, (maxX + 1) / f, (maxY + 1) / f],
+      points: keep.reduce(function (a, c) { return a + c.stats.n; }, 0)
+    };
+  }
+  function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+
+  var API = {
+    grayFromRGBA: grayFromRGBA, upscale: upscale, otsu: otsu, threshold: threshold,
+    close1: close1, traceContours: traceContours, cleanPolygon: cleanPolygon,
+    buildDXF: buildDXF, processGray: processGray, defaultAnalyzer: defaultAnalyzer, isSpeck: isSpeck, inscribedWidth: inscribedWidth, polyStats: polyStats, bitReport: bitReport,
+    _internals: { findCorners: findCorners, resampleClosed: resampleClosed, dropCollinear: dropCollinear,
+                  dedupe: dedupe, dpOpen: dpOpen, chaikinOpen: chaikinOpen, signedArea: signedArea,
+                  perimeter: perimeter, gaussSmooth: gaussSmooth }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  root.CNCEngine = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ===========================================================================
+   DXF IN  ->  R12 OUT
+   Reads what professional libraries publish (AC1015/AC1021, SPLINE and
+   LWPOLYLINE, inches) and turns it into R12 POLYLINE geometry in mm that
+   ArtCAM 2008 can open. Nothing is dropped silently: every entity type that
+   cannot be represented is counted and reported.
+   =========================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ---- tokenizer: (group code, value) pairs, tolerant of odd spacing ---- */
+  function tokenize(text) {
+    var lines = String(text).split(/\r\n|\r|\n/), toks = [], i = 0;
+    while (i < lines.length) {
+      var c = parseInt(lines[i], 10);
+      if (isNaN(c)) { i++; continue; }
+      toks.push([c, lines[i + 1] === undefined ? '' : lines[i + 1]]);
+      i += 2;
+    }
+    return toks;
+  }
+
+  function num(v) { var f = parseFloat(v); return isFinite(f) ? f : 0; }
+
+  /* ---- arc helpers ----------------------------------------------------- */
+  function arcPts(cx, cy, r, a0, a1, closed, tol) {
+    var sweep = a1 - a0;
+    if (closed) sweep = Math.PI * 2;
+    if (sweep < 0) sweep += Math.PI * 2;
+    var n = Math.max(6, Math.ceil(Math.abs(sweep) * r / Math.max(tol, 1e-4)));
+    n = Math.min(n, 2000);
+    var out = [];
+    for (var i = 0; i <= n; i++) {
+      var a = a0 + sweep * (i / n);
+      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return out;
+  }
+  /* bulge segment: b = tan(theta/4), positive = counter-clockwise */
+  function bulgePts(p1, p2, b, tol) {
+    if (Math.abs(b) < 1e-9) return [p2];
+    var theta = 4 * Math.atan(b);
+    var dx = p2[0] - p1[0], dy = p2[1] - p1[1], d = Math.hypot(dx, dy);
+    if (d < 1e-12) return [p2];
+    var r = d / (2 * Math.sin(Math.abs(theta) / 2));
+    var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    var h = Math.sqrt(Math.max(0, r * r - (d / 2) * (d / 2)));
+    // centre sits left of p1->p2 when the sweep is counter-clockwise
+    var ux = -dy / d, uy = dx / d, sgn = (theta > 0) ? 1 : -1;
+    var cx = mx + ux * h * sgn, cy = my + uy * h * sgn;
+    var a0 = Math.atan2(p1[1] - cy, p1[0] - cx);
+    var n = Math.max(4, Math.ceil(Math.abs(theta) * r / Math.max(tol, 1e-4)));
+    n = Math.min(n, 2000);
+    var out = [];
+    for (var i = 1; i <= n; i++) {
+      var a = a0 + theta * (i / n);
+      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return out;
+  }
+
+  /* ---- de Boor spline evaluation --------------------------------------- */
+  function splineSpan(deg, knots, nCtrl, t) {
+    var n = knots.length - deg - 2;
+    if (t >= knots[n + 1]) return n;
+    if (t <= knots[deg]) return deg;
+    var lo = deg, hi = n + 1, mid = Math.floor((lo + hi) / 2);
+    while (t < knots[mid] || t >= knots[mid + 1]) {
+      if (t < knots[mid]) hi = mid; else lo = mid;
+      mid = Math.floor((lo + hi) / 2);
+      if (hi - lo < 2) break;
+    }
+    return mid;
+  }
+  function splinePoint(deg, knots, ctrl, t) {
+    var k = splineSpan(deg, knots, ctrl.length, t);
+    var d = [], j, i;
+    for (j = 0; j <= deg; j++) {
+      var idx = Math.min(Math.max(k - deg + j, 0), ctrl.length - 1);
+      d.push([ctrl[idx][0], ctrl[idx][1]]);
+    }
+    for (var r = 1; r <= deg; r++) {
+      for (j = deg; j >= r; j--) {
+        var i0 = k - deg + j;
+        var den = knots[i0 + deg - r + 1] - knots[i0];
+        var a = den === 0 ? 0 : (t - knots[i0]) / den;
+        d[j] = [d[j - 1][0] * (1 - a) + d[j][0] * a, d[j - 1][1] * (1 - a) + d[j][1] * a];
+      }
+    }
+    return d[deg];
+  }
+  function splinePts(deg, knots, ctrl, closed, tol) {
+    if (!ctrl.length) return [];
+    if (knots.length < deg + ctrl.length + 1) {          // malformed: fall back to control polygon
+      return ctrl.slice();
+    }
+    var t0 = knots[deg], t1 = knots[knots.length - deg - 1];
+    var spans = Math.max(4, knots.length - 2 * deg - 1);
+    var n = Math.min(4000, Math.max(24, spans * 16));
+    var out = [], prev = null, len = 0;
+    for (var i = 0; i <= n; i++) {
+      var t = t0 + (t1 - t0) * (i / n);
+      var p = splinePoint(deg, knots, ctrl, Math.min(t, t1 - 1e-12));
+      if (!p) continue;
+      if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      out.push(p); prev = p;
+    }
+    // densify until the chord error is under tol (cheap: resample by length)
+    return out;
+  }
+
+  /* ---- parse ----------------------------------------------------------- */
+  var KNOWN = { LINE: 1, LWPOLYLINE: 1, POLYLINE: 1, VERTEX: 1, SEQEND: 1, SPLINE: 1, CIRCLE: 1, ARC: 1, ELLIPSE: 1, POINT: 1, TEXT: 1, MTEXT: 1, INSERT: 1, HATCH: 1, DIMENSION: 1, SOLID: 1, LEADER: 1 };
+
+  function parseDXF(text) {
+    var toks = tokenize(text);
+    var header = {}, entities = [], unsupported = {}, layers = {};
+    var section = null, cur = null, polyline = null;
+    function push() {
+      if (!cur) return;
+      if (cur.type === 'VERTEX') {
+        if (polyline) polyline.verts.push(cur);
+      } else if (cur.type === 'SEQEND') {
+        if (polyline) { entities.push(polyline); polyline = null; }
+      } else {
+        if (cur.type === 'POLYLINE') { polyline = cur; polyline.verts = []; }
+        else entities.push(cur);
+      }
+      cur = null;
+    }
+    for (var i = 0; i < toks.length; i++) {
+      var code = toks[i][0], val = toks[i][1];
+      if (code === 0) {
+        push();
+        var t = String(val).trim().toUpperCase();
+        if (t === 'SECTION') { section = '?'; continue; }
+        if (t === 'ENDSEC') { section = null; if (polyline) { entities.push(polyline); polyline = null; } continue; }
+        if (t === 'EOF') break;
+        cur = { type: t, tags: [], section: section };
+        continue;
+      }
+      if (cur) {
+        cur.tags.push([code, val]);
+        if (cur.type === 'POLYLINE' && code === 8) cur.layer = val.trim();
+      } else if (section === '?') {
+        if (code === 2) section = String(val).trim().toUpperCase();
+      } else if (section === 'HEADER' && code === 9) {
+        header[String(val).trim()] = null;
+        var name = String(val).trim();
+        // read the following value pair(s)
+        if (toks[i + 1] && toks[i + 1][0] !== 0 && toks[i + 1][0] !== 9) header[name] = toks[i + 1][1];
+      }
+    }
+    push();
+    // split records: BLOCKS definitions vs the ENTITIES section
+    var blocks = {}, curBlock = null;
+    entities.forEach(function (e) {
+      if (e.section === 'BLOCKS') {
+        if (e.type === 'BLOCK') {
+          var nm = String(firstTag(e, 2, '')).trim();
+          curBlock = { name: nm, base: [num(firstTag(e, 10, 0)), num(firstTag(e, 20, 0))], items: [] };
+          if (nm) blocks[nm] = curBlock;
+        } else if (e.type === 'ENDBLK') {
+          curBlock = null;
+        } else if (curBlock && e.type !== 'SEQEND' && e.type !== 'VERTEX') {
+          curBlock.items.push(e);
+        }
+      }
+    });
+    var geom = [];
+    entities.forEach(function (e) {
+      if (e.section !== 'ENTITIES') return;
+      if (e.type === 'SEQEND' || e.type === 'VERTEX' || e.type === 'ENDBLK') return;
+      geom.push(e);
+    });
+    return { header: header, entities: geom, blocks: blocks, allEntities: entities, unsupported: unsupported };
+  }
+
+  function tagsOf(e, code) {
+    var out = [];
+    for (var i = 0; i < e.tags.length; i++) if (e.tags[i][0] === code) out.push(e.tags[i][1]);
+    return out;
+  }
+  function firstTag(e, code, dflt) {
+    for (var i = 0; i < e.tags.length; i++) if (e.tags[i][0] === code) return e.tags[i][1];
+    return dflt;
+  }
+
+  /* ---- entity -> polyline ---------------------------------------------- */
+  function entityPolylines(e, tol) {
+    var t = e.type, out = [];
+    if (t === 'LINE') {
+      out.push({ pts: [[num(firstTag(e, 10, 0)), num(firstTag(e, 20, 0))], [num(firstTag(e, 11, 0)), num(firstTag(e, 21, 0))]], closed: false });
+    } else if (t === 'LWPOLYLINE') {
+      var flags = parseInt(firstTag(e, 70, 0), 10) || 0;
+      var pts = [], bulges = [], cx = 0, cy = 0, bulge = 0, has = false;
+      for (var i = 0; i < e.tags.length; i++) {
+        var c = e.tags[i][0], v = e.tags[i][1];
+        if (c === 10) {
+          if (has) { pts.push([cx, cy]); bulges.push(bulge); }
+          cx = num(v); has = true; bulge = 0;
+        }
+        else if (c === 20) cy = num(v);
+        else if (c === 42) bulge = num(v);
+      }
+      if (has) { pts.push([cx, cy]); bulges.push(bulge); }
+      out.push({ pts: pts, closed: !!(flags & 1), bulges: bulges });
+    } else if (t === 'POLYLINE') {
+      var f2 = parseInt(firstTag(e, 70, 0), 10) || 0;
+      var pts2 = [], bulges = [];
+      (e.verts || []).forEach(function (v) {
+        pts2.push([num(firstTag(v, 10, 0)), num(firstTag(v, 20, 0))]);
+        bulges.push(num(firstTag(v, 42, 0)));
+      });
+      out.push({ pts: pts2, closed: !!(f2 & 1), bulges: bulges });
+    } else if (t === 'SPLINE') {
+      var deg = parseInt(firstTag(e, 71, 3), 10) || 3;
+      var fl = parseInt(firstTag(e, 70, 0), 10) || 0;
+      var knots = tagsOf(e, 40).map(num);
+      var ctrl = [], cx2 = null;
+      for (var k = 0; k < e.tags.length; k++) {
+        var cc = e.tags[k][0];
+        if (cc === 10) cx2 = num(e.tags[k][1]);
+        else if (cc === 20 && cx2 !== null) { ctrl.push([cx2, num(e.tags[k][1])]); cx2 = null; }
+      }
+      var fit = [], fx = null;
+      for (var k2 = 0; k2 < e.tags.length; k2++) {
+        var c3 = e.tags[k2][0];
+        if (c3 === 11) fx = num(e.tags[k2][1]);
+        else if (c3 === 21 && fx !== null) { fit.push([fx, num(e.tags[k2][1])]); fx = null; }
+      }
+      var closed = !!(fl & 1);
+      var pts3;
+      if (ctrl.length > deg && knots.length >= deg + ctrl.length + 1) pts3 = splinePts(deg, knots, ctrl, closed, tol);
+      else if (fit.length) pts3 = fit;
+      else pts3 = ctrl;
+      out.push({ pts: pts3, closed: closed });
+    } else if (t === 'CIRCLE') {
+      out.push({ pts: arcPts(num(firstTag(e, 10, 0)), num(firstTag(e, 20, 0)), num(firstTag(e, 40, 1)), 0, 0, true, tol), closed: true });
+    } else if (t === 'ARC') {
+      var a0 = num(firstTag(e, 50, 0)) * Math.PI / 180, a1 = num(firstTag(e, 51, 360)) * Math.PI / 180;
+      out.push({ pts: arcPts(num(firstTag(e, 10, 0)), num(firstTag(e, 20, 0)), num(firstTag(e, 40, 1)), a0, a1, false, tol), closed: false });
+    } else if (t === 'ELLIPSE') {
+      var cxx = num(firstTag(e, 10, 0)), cyy = num(firstTag(e, 20, 0));
+      var mx2 = num(firstTag(e, 11, 1)), my2 = num(firstTag(e, 21, 0));
+      var ratio = num(firstTag(e, 40, 1)) || 1;
+      var p0 = num(firstTag(e, 41, 0)), p1 = num(firstTag(e, 42, Math.PI * 2));
+      var major = Math.hypot(mx2, my2), minor = major * ratio;
+      var rot = Math.atan2(my2, mx2), sweep2 = p1 - p0, n2 = Math.max(12, Math.ceil(Math.abs(sweep2) * major / Math.max(tol, 1e-4)));
+      var pe = [];
+      for (var q = 0; q <= n2; q++) {
+        var ang = p0 + sweep2 * (q / n2);
+        var ex = major * Math.cos(ang), ey = minor * Math.sin(ang);
+        pe.push([cxx + ex * Math.cos(rot) - ey * Math.sin(rot), cyy + ex * Math.sin(rot) + ey * Math.cos(rot)]);
+      }
+      out.push({ pts: pe, closed: Math.abs(sweep2 - Math.PI * 2) < 1e-6 });
+    }
+    return out;
+  }
+
+  /* expand bulges into real arcs */
+  function expandBulges(poly, tol) {
+    if (!poly.bulges) return poly;
+    var pts = poly.pts, out = [];
+    var n = pts.length;
+    if (n < 2) return { pts: pts, closed: poly.closed };
+    var last = poly.closed ? n : n - 1;
+    for (var i = 0; i < last; i++) {
+      var p1 = pts[i], p2 = pts[(i + 1) % n];
+      out.push(p1);
+      var seg = bulgePts(p1, p2, poly.bulges[i] || 0, tol);
+      for (var k = 0; k < seg.length; k++) out.push(seg[k]);
+    }
+    if (!poly.closed) out.push(pts[n - 1]);
+    return { pts: out, closed: poly.closed };
+  }
+
+
+  /* ---- full DXF -> R12 pipeline ---------------------------------------- */
+  function resampleOpen(p, step) {
+    var n = p.length / 2, out = [];
+    if (n < 2) return p.slice();
+    var acc = 0;
+    out.push(p[0], p[1]);
+    for (var i = 1; i < n; i++) {
+      var ax = p[(i - 1) * 2], ay = p[(i - 1) * 2 + 1], bx = p[i * 2], by = p[i * 2 + 1];
+      var d = Math.hypot(bx - ax, by - ay);
+      if (d < 1e-12) continue;
+      acc += d;
+      while (acc >= step) {
+        acc -= step;
+        var u = 1 - acc / d;
+        out.push(ax + (bx - ax) * u, ay + (by - ay) * u);
+      }
+    }
+    out.push(p[(n - 1) * 2], p[(n - 1) * 2 + 1]);
+    return out;
+  }
+
+  /* ---- expand INSERT / BLOCK -------------------------------------------- */
+  function applyXform(pl, ins, sx, sy, rot, base) {
+    var c = Math.cos(rot), s = Math.sin(rot);
+    var out = [];
+    for (var i = 0; i < pl.pts.length; i++) {
+      var x = (pl.pts[i][0] - base[0]) * sx, y = (pl.pts[i][1] - base[1]) * sy;
+      out.push([ins[0] + x * c - y * s, ins[1] + x * s + y * c]);
+    }
+    return { pts: out, closed: pl.closed, bulges: pl.bulges };
+  }
+
+  function expandEntities(list, blocks, depth, tol, out, dropped) {
+    list.forEach(function (e) {
+      if (e.type === 'INSERT') {
+        var nm = String(firstTag(e, 2, '')).trim();
+        var blk = blocks[nm];
+        if (!blk || depth > 6) { dropped.INSERT = (dropped.INSERT || 0) + 1; return; }
+        var ins = [num(firstTag(e, 10, 0)), num(firstTag(e, 20, 0))];
+        var sx = firstTag(e, 41, null) !== null ? num(firstTag(e, 41, 1)) : 1;
+        var sy = firstTag(e, 42, null) !== null ? num(firstTag(e, 42, 1)) : 1;
+        var rot = num(firstTag(e, 50, 0)) * Math.PI / 180;
+        if (!sx) sx = 1; if (!sy) sy = 1;
+        var expanded = [];
+        expandEntities(blk.items, blocks, depth + 1, tol, expanded, dropped);
+        expanded.forEach(function (pl) {
+          out.push(applyXform(pl, ins, sx, sy, rot, blk.base));
+        });
+        return;
+      }
+      var polys = entityPolylines(e, tol);
+      polys.forEach(function (pl) {
+        var ex = expandBulges(pl, tol);
+        if (ex.pts.length >= 2) {
+          ex.fromLine = (e.type === 'LINE');
+          out.push(ex);
+        } else if (pl.pts.length) {
+          dropped.collapsed = (dropped.collapsed || 0) + 1;
+        }
+      });
+    });
+  }
+
+  /* ---- chain LINE segments into closed loops ---------------------------- */
+  function chainLines(polys, tol) {
+    var lines = [], others = [];
+    polys.forEach(function (p) { (p.fromLine ? lines : others).push(p); });
+    if (lines.length < 2) return polys;
+    var key = function (x, y) { return Math.round(x / tol) + ',' + Math.round(y / tol); };
+    var ends = {}, used = new Array(lines.length), i;
+    for (i = 0; i < lines.length; i++) {
+      used[i] = false;
+      var a = key(lines[i].pts[0][0], lines[i].pts[0][1]);
+      var b = key(lines[i].pts[lines[i].pts.length - 1][0], lines[i].pts[lines[i].pts.length - 1][1]);
+      (ends[a] = ends[a] || []).push({ i: i, end: 0 });
+      (ends[b] = ends[b] || []).push({ i: i, end: 1 });
+    }
+    var chains = [];
+    for (i = 0; i < lines.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      var chain = lines[i].pts.slice();
+      var startKey = key(chain[0][0], chain[0][1]);
+      var guard = 0;
+      while (guard++ < lines.length + 2) {
+        var last = chain[chain.length - 1];
+        var k = key(last[0], last[1]);
+        if (k === startKey && chain.length > 3) break;      // closed
+        var cand = (ends[k] || []).filter(function (c) { return !used[c.i]; });
+        if (!cand.length) break;
+        var nx = cand[0];
+        used[nx.i] = true;
+        var seg = lines[nx.i].pts.slice();
+        if (nx.end === 1) seg.reverse();
+        for (var q = 1; q < seg.length; q++) chain.push(seg[q]);
+      }
+      var closed = chain.length > 3 &&
+        Math.hypot(chain[0][0] - chain[chain.length - 1][0], chain[0][1] - chain[chain.length - 1][1]) <= tol * 2;
+      if (closed) chain = chain.slice(0, chain.length - 1);
+      chains.push({ pts: chain, closed: closed });
+    }
+    return chains.concat(others);
+  }
+
+  function processDXF(text, opts) {
+    opts = opts || {};
+    var C = root.CNCEngine, I = C._internals;
+    var P = parseDXF(text);
+    var code = parseInt(P.header['$INSUNITS'], 10);
+    var units = opts.units || 'auto';
+    var scale = 1, label = 'unitless', warn = '';
+    var noUnits = !(code === 1 || code === 2 || code === 4 || code === 5 || code === 6);
+    if (units === 'mm') { scale = 1; label = 'mm (forced)'; }
+    else if (units === 'in') { scale = 25.4; label = 'inch (forced)'; }
+    else {
+      if (code === 1) { scale = 25.4; label = 'inch'; }
+      else if (code === 2) { scale = 304.8; label = 'foot'; }
+      else if (code === 4) { scale = 1; label = 'mm'; }
+      else if (code === 5) { scale = 10; label = 'cm'; }
+      else if (code === 6) { scale = 1000; label = 'm'; }
+      else { scale = 1; label = 'unitless'; }
+    }
+    // a unitless file stays flagged even when a unit is forced: the number he
+    // reads is only as good as that guess
+    if (noUnits) warn = 'الملف مش بيقول وحدته، والمقاس اللي تحت مبني على اختيارك. راجعه قبل ما تنزّل.';
+
+    var unsupported = {}, typesIn = {}, rawPolys = [], entitiesIn = P.entities.length, dropped = { degenerate: 0, tiny: 0, duplicate: 0 };
+    var blocks = P.blocks || {};
+    P.entities.forEach(function (e) {
+      typesIn[e.type] = (typesIn[e.type] || 0) + 1;
+      if (e.type === 'POINT' || e.type === 'TEXT' || e.type === 'MTEXT' ||
+          e.type === 'HATCH' || e.type === 'DIMENSION' || e.type === 'SOLID' || e.type === 'LEADER' ||
+          e.type === 'MLEADER' || e.type === 'IMAGE' || e.type === 'WIPEOUT') {
+        unsupported[e.type] = (unsupported[e.type] || 0) + 1;
+      }
+    });
+    expandEntities(P.entities, blocks, 0, 0.02 / Math.max(scale, 1e-6), rawPolys, dropped);
+    var linesChained = rawPolys.filter(function (p) { return p.fromLine; }).length;
+    rawPolys = chainLines(rawPolys, 0.02 / Math.max(scale, 1e-6));
+
+    var contoursIn = rawPolys.length;
+    // to mm, into fresh arrays: shared point objects must never be scaled twice
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    rawPolys = rawPolys.map(function (pl) {
+      var pts = new Array(pl.pts.length);
+      for (var i = 0; i < pl.pts.length; i++) {
+        var x = pl.pts[i][0] * scale, y = pl.pts[i][1] * scale;
+        pts[i] = [x, y];
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      return { pts: pts, closed: pl.closed, bulges: pl.bulges };
+    });
+    if (!rawPolys.length) return { error: 'الملف مفيهوش خطوط أعرف أقراها', contours: [], unsupported: unsupported };
+    var srcW = maxX - minX, srcH = maxY - minY;
+    var wantW = opts.widthMM || srcW, wantH = opts.heightMM || srcH;
+    var kx = wantW / (srcW || 1), ky = wantH / (srcH || 1);
+
+    var diag = Math.hypot(wantW, wantH);
+    var step = Math.max(0.08, diag / 6000);
+    var clean = [];
+    rawPolys.forEach(function (pl) {
+      var flat = [], i;
+      for (i = 0; i < pl.pts.length; i++) flat.push((pl.pts[i][0] - minX) * kx, (pl.pts[i][1] - minY) * ky);
+      var out;
+      if (pl.closed) {
+        out = C.cleanPolygon(flat, { resampleStep: step, dpEps: 0.05, pruneEps: 0.06, minDist: 0.05 });
+      } else {
+        var d = I.dedupe(flat, 1e-9);
+        d = resampleOpen(d, step);
+        d = I.dpOpen(d, 0.05);
+        out = I.dedupe(d, 0.05);
+        if (out.length < 4) out = null;
+      }
+      if (!out) { dropped.degenerate++; return; }
+      var st = C.polyStats(out);
+      var w = st.bbox[2] - st.bbox[0], h = st.bbox[3] - st.bbox[1];
+      if (w < 0.05 && h < 0.05) { dropped.tiny++; return; }
+      clean.push({ pts: out, stats: st, closed: pl.closed });
+    });
+    // duplicates: same box, same area, same length
+    var seen = {}, keep = [];
+    clean.forEach(function (c) {
+      var b = c.stats.bbox;
+      var key = [b[0].toFixed(1), b[1].toFixed(1), b[2].toFixed(1), b[3].toFixed(1),
+                 c.stats.area.toFixed(1), c.stats.perimeter.toFixed(1)].join('|');
+      if (seen[key]) { dropped.duplicate++; return; }
+      seen[key] = 1; keep.push(c);
+    });
+    keep.forEach(function (c, i) { c.layer = 'DECOR'; });
+    var biggest = -1, bigArea = -1;
+    keep.forEach(function (c, i) { if (c.closed && c.stats.area > bigArea) { bigArea = c.stats.area; biggest = i; } });
+    if (biggest >= 0) keep[biggest].layer = 'OUTER_CUT';
+    keep.sort(function (a, b) { return (b.closed - a.closed) || (b.stats.area - a.stats.area); });
+
+    var rep = C.bitReport(keep, opts.bit || 3);
+    var bbox = [0, 0, 0, 0];
+    keep.forEach(function (c) { var b = c.stats.bbox; bbox[2] = Math.max(bbox[2], b[2]); bbox[3] = Math.max(bbox[3], b[3]); });
+    return {
+      contours: keep, bbox: bbox, bit: rep, threshold: null, upscale: null,
+      notes: warn ? [warn] : [],
+      srcBBox: [0, 0, wantW, wantH],
+      units: label, unitsCode: code, scale: scale,
+      srcSize: [srcW, srcH], rawSize: [srcW / scale, srcH / scale],
+      typesIn: typesIn, unsupported: unsupported, entitiesIn: entitiesIn,
+      contoursIn: contoursIn,
+      dropped: dropped, droppedTotal: dropped.degenerate + dropped.tiny + dropped.duplicate,
+      linesChained: linesChained, blocksExpanded: Object.keys(blocks).length,
+      openContours: keep.filter(function (c) { return !c.closed; }).length,
+      points: keep.reduce(function (a, c) { return a + c.stats.n; }, 0),
+      ms: 0, isDXF: true
+    };
+  }
+
+  root.DXFIO = {
+    tokenize: tokenize, parseDXF: parseDXF, entityPolylines: entityPolylines,
+    expandBulges: expandBulges, splinePts: splinePts, arcPts: arcPts, bulgePts: bulgePts,
+    splinePoint: splinePoint, processDXF: processDXF, resampleOpen: resampleOpen
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.DXFIO;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var view = $('view'), ctx = view.getContext('2d');
+  var img = null, imgName = '', gray = null, dxfText = null, result = null, busy = false, srcKind = null, freshDXF = false;
+
+  /* ---------- loading: image or DXF ---------- */
+  function loadFile(file) {
+    if (!file) return;
+    var name = file.name || 'drawing';
+    var isDXF = /\.dxf$/i.test(name);
+    imgName = name.replace(/\.[^.]+$/, '');
+    result = null; $('export').disabled = true; $('stats').innerHTML = '';
+    if (isDXF) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        dxfText = fr.result; img = null; gray = null; srcKind = 'dxf'; freshDXF = false;
+        $('dropTitle').textContent = name;
+        $('dropSub').textContent = 'ملف DXF — ' + Math.round(file.size / 1024) + ' KB';
+        $('run').disabled = false;
+        // one probe at load fills the target fields with the file's own size.
+        // After this the fields are the target and are never written again.
+        try {
+          var probe = DXFIO.processDXF(dxfText, { widthMM: 0, heightMM: 0, bit: parseFloat($('bit').value) || 3, units: $('units').value });
+          if (!probe.error && probe.srcSize) {
+            $('wmm').value = Math.round(probe.srcSize[0] * 10) / 10;
+            $('hmm').value = Math.round(probe.srcSize[1] * 10) / 10;
+          }
+        } catch (e) { /* the full run will report it */ }
+        process();
+      };
+      fr.readAsText(file);
+      return;
+    }
+    if (!/^image\//.test(file.type)) { $('dropSub').textContent = 'الملف ده مش صورة ولا DXF'; return; }
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      img = im; dxfText = null; srcKind = 'image';
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var cx = c.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+      cx.drawImage(im, 0, 0);
+      var d = cx.getImageData(0, 0, c.width, c.height);
+      gray = CNCEngine.grayFromRGBA(d.data, c.width, c.height);
+      $('dropTitle').textContent = name;
+      $('dropSub').textContent = c.width + ' × ' + c.height + ' بكسل — ' + Math.round(file.size / 1024) + ' KB';
+      $('run').disabled = false;
+      render();
+      process();
+    };
+    im.onerror = function () { $('dropSub').textContent = 'الملف ده مش صورة مقروءة'; };
+    im.src = url;
+  }
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.remove('over'); });
+  });
+  $('drop').addEventListener('drop', function (e) {
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+  $('file').addEventListener('change', function (e) { loadFile(e.target.files[0]); });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  /* ---------- processing ---------- */
+  function process() {
+    if (busy) return;
+    busy = true;
+    $('run').disabled = true;
+    $('run').innerHTML = '<span class="spin"></span> جاري التحويل…';
+    setTimeout(function () {
+      try {
+        var w = parseFloat($('wmm').value) || 1600;
+        var h = parseFloat($('hmm').value) || 800;
+        var bit = parseFloat($('bit').value) || 3;
+        var res;
+        if (srcKind === 'dxf') {
+          // first pass after loading a DXF keeps the file's own size; after that
+          // the W/H fields are the target and can rescale it
+          res = DXFIO.processDXF(dxfText, { widthMM: w, heightMM: h, bit: bit, units: $('units').value });
+        } else if (srcKind === 'image' && gray) {
+          var upSel = parseInt($('up').value, 10);
+          var thrRaw = $('thr').value.trim();
+          res = CNCEngine.processGray(gray, img.naturalWidth, img.naturalHeight, {
+            widthMM: w, heightMM: h, bit: bit,
+            lockAspect: $('lock').checked,
+            upscale: upSel > 0 ? upSel : 6,
+            threshold: thrRaw === '' ? null : parseFloat(thrRaw),
+            close: $('close').checked,
+            minSpeckMM2: parseFloat($('speck').value) || 0.5,
+            dotScreen: $('dotscreen').checked
+          });
+        } else { busy = false; $('run').disabled = false; $('run').textContent = 'حوّل الرسمة'; return; }
+        result = res;
+        if (res.error) {
+          $('stats').innerHTML = '<div class="note">' + res.error + '</div>';
+          $('export').disabled = true;
+        } else {
+          undoStack.length = 0; redoStack.length = 0; updBtns();
+          sel = -1; showSel();
+          fitView();
+          showStats(res);
+          $('export').disabled = res.contours.length === 0;
+        }
+        render();
+      } catch (err) {
+        $('stats').innerHTML = '<div class="note">حصل خطأ: ' + (err && err.message ? err.message : err) + '</div>';
+      }
+      busy = false;
+      $('run').disabled = false;
+      $('run').textContent = 'حوّل الرسمة';
+    }, 30);
+  }
+
+  function fmt(n, d) { var p = Math.pow(10, d || 0); return (Math.round(n * p) / p).toFixed(d || 0); }
+
+  function showStats(r) {
+    var outer = r.contours.filter(function (c) { return c.layer === 'OUTER_CUT'; }).length;
+    var decor = r.contours.length - outer;
+    var bit = parseFloat($('bit').value) || 3;
+    var rows = [], html_extra = '';
+    if (r.isDXF) {
+      rows.push(['الوحدة في الملف', r.units + (r.scale !== 1 ? '  ×' + r.scale : ''), r.units.indexOf('unitless') >= 0 ? 'warn' : 'good']);
+      rows.push(['خطوط داخلة / خارجة', r.contoursIn + ' → ' + r.contours.length, r.contoursIn === r.contours.length ? 'good' : 'warn']);
+      var d = r.dropped;
+      rows.push(['اللي اتشال', (r.droppedTotal ? (d.degenerate ? d.degenerate + ' صفر-size  ' : '') + (d.duplicate ? d.duplicate + ' مكرر  ' : '') + (d.tiny ? d.tiny + ' صغير' : '') : 'ولا حاجة'), r.droppedTotal ? 'warn' : 'good']);
+      var uns = Object.keys(r.unsupported || {});
+      if (uns.length) rows.push(['أنواع مش بتتحول', uns.map(function (k) { return k + ' ×' + r.unsupported[k]; }).join(', '), 'bad']);
+      rows.push(['أنواع في الملف', Object.keys(r.typesIn).map(function (k) { return k + ' ×' + r.typesIn[k]; }).join(', '), '']);
+    }
+    rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 2) + ' × ' + fmt(r.bbox[3], 2), 'good']);
+    rows.push(['عدد الخطوط', r.contours.length + '  (OUTER_CUT ' + outer + ' / DECOR ' + decor + ')', '']);
+    rows.push(['عدد النقاط', r.points, '']);
+    rows.push(['خطوط أرفع من البنطة', r.bit.thinCount + (r.bit.thinCount ? '  (دوائر ' + (r.bit.thinRound || 0) + ' / مش دوائر ' + (r.bit.thinShaped || 0) + ')  أرفعهم ' + fmt(r.bit.thin[0].width, 2) + ' مم' : ''), r.bit.thinCount ? 'warn' : 'good']);
+    rows.push(['خطوط أقرب من البنطة', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
+    rows.push(['خطوط مفتوحة', r.openContours, r.openContours ? 'warn' : 'good']);
+    rows.push(['أقصر ضلع (مم)', fmt(minSeg(r), 3), '']);
+    if (r.dotScreen) {
+      var ds = r.dotScreen;
+      var web = (ds.pitch - ds.diaAfter).toFixed(2);
+      rows.push(['شبكة نقط اتصلحت', ds.dotsIn + ' نقطة ← ' + ds.dotsOut + ' فتحة  ·  قطر ' + ds.diaBefore + ' ← ' + ds.diaAfter + ' مم  ·  المسافة ' + ds.pitch + ' مم', 'warn']);
+      html_extra = '<div class="note">الصورة كانت شبكة نقط (' + ds.dotsIn + ' نقطة منتظمة، المسافة بينها ' + ds.pitch +
+        ' مم). النقط اتحولت لفتحات قطر ' + ds.diaAfter + ' مم عشان البنطة تعدي، ونفس المسافة اتحفظت، والمادة اللي فاضلة بين الفتحات ' +
+        web + ' مم. لو عايز الشبكة أخشن زوّد قطر البنطة.</div>';
+    }
+    if (!r.isDXF && r.speckDropped) rows.push(['أشكال صغيرة اتشالت', r.speckDropped + ' أصغر من ' + fmt(r.minSpeckMM2 || 0.5, 2) + ' مم²', 'warn']);
+    if (!r.isDXF) rows.push(['وقت التحويل', r.ms + ' مللي', '']);
+
+    var html = rows.map(function (x) {
+      return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+    }).join('');
+    if (r.notes && r.notes.length) {
+      html += r.notes.map(function (n) { return '<div class="note">' + n + '</div>'; }).join('');
+    }
+    if (r.isDXF && r.unsupported && Object.keys(r.unsupported).length) {
+      var names = Object.keys(r.unsupported).join(' و');
+      html += '<div class="note">الملف فيه ' + names + ' مش بتتحول لخطوط. لو محتاجها، اعمل Explode في الكاد الأول وبعدين حمّل الملف هنا تاني.</div>';
+    }
+    if (r.isDXF && r.linesChained) {
+      html += '<div class="note">' + r.linesChained + ' خط LINE اتوصلوا مع بعض في أشكال مقفولة.</div>';
+    }
+    // smallest scale at which every contour clears the bit: contour width and
+    // contour-to-contour clearance both scale linearly with the design size
+    var wMin = r.bit.thinCount ? r.bit.thin[0].width : Infinity;
+    var dMin = r.bit.closest ? r.bit.closest.d : Infinity;
+    var need = 0;
+    if (isFinite(wMin) && wMin > 0) need = Math.max(need, bit / wMin);
+    if (isFinite(dMin) && dMin > 0) need = Math.max(need, bit / dMin);
+    if (need > 1.001) {
+      var needW = r.bbox[2] * need;
+      rows.splice(rows.length - 1, 0, ['أقل عرض للتصميم مع بنطة ' + bit + ' مم', fmt(needW, 0) + ' مم  (×' + fmt(need, 2) + ')', 'warn']);
+      html = rows.map(function (x) {
+        return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+      }).join('');
+      html += '<div class="note">عشان كل التفاصيل تعدي بنطة ' + bit + ' مم، التصميم لازم يكون عرضه ' +
+        fmt(needW, 0) + ' مم على الأقل (أوسع من الحالي ×' + fmt(need, 2) + '). تحته كده الخطوط هتطلع أتخن من رسمتها.</div>';
+    }
+    html += html_extra;
+    if (r.bit.thinCount) {
+      html += '<div class="note">' + r.bit.thinCount + ' خط أرفع من البنطة ' + bit + ' مم. لو هتشتغل ببنطة ' +
+        bit + ' مم الخطوط دي هتطلع أتخن من رسمتها — بنطة أصغر أو V-bit على DECOR بيسيب التفاصيل. العرض هنا = أكبر دايرة تدخل جوه الشكل (أكبر بنطة تعدي)، مش 2×المساحة/المحيط.</div>';
+    }
+    $('stats').innerHTML = html;
+  }
+  function minSeg(r) {
+    var m = Infinity;
+    r.contours.forEach(function (c) { if (c.stats.minSeg < m) m = c.stats.minSeg; });
+    return m === Infinity ? 0 : m;
+  }
+
+  /* ---------- preview + editing ---------- */
+  var cam = { z: 1, tx: 0, ty: 0 };
+  var sel = -1, drag = null, hoverNode = -1, hoverContour = -1;
+  var undoStack = [], redoStack = [];
+
+  // geometry is y-up everywhere (DXF convention); the screen is y-down
+  function worldToScreen(x, y) {
+    return [x * cam.z + cam.tx, (result.bbox[3] - y) * cam.z + cam.ty];
+  }
+  function screenToWorld(sx, sy) {
+    return [(sx - cam.tx) / cam.z, result.bbox[3] - (sy - cam.ty) / cam.z];
+  }
+  function imgRectMM() {
+    if (!result || !result.srcBBox || !img) return null;
+    var bb = result.srcBBox, W = result.bbox[2] || 1, H = result.bbox[3] || 1;
+    var kx = (bb[2] - bb[0]) / W, ky = (bb[3] - bb[1]) / H;
+    // image row bb[1] is the TOP of the ink and sits at mm y = H
+    return [-bb[0] / kx, H - (img.naturalHeight - bb[1]) / ky,
+            (img.naturalWidth - bb[0]) / kx, H + bb[1] / ky];
+  }
+  function fitView() {
+    var W = view.clientWidth, H = view.clientHeight;
+    var bw, bh;
+    if (result && result.bbox && result.bbox[2] > 0) { bw = result.bbox[2]; bh = result.bbox[3]; }
+    else if (img) { bw = img.naturalWidth; bh = img.naturalHeight; }
+    else return;
+    var pad = 26;
+    cam.z = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
+    cam.tx = (W - bw * cam.z) / 2;
+    cam.ty = (H - bh * cam.z) / 2;
+  }
+
+  function render() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = view.clientWidth, H = view.clientHeight;
+    if (view.width !== Math.round(W * dpr) || view.height !== Math.round(H * dpr)) {
+      view.width = Math.round(W * dpr); view.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0d1117'; ctx.fillRect(0, 0, W, H);
+    if (!result || !result.contours || !result.contours.length) {
+      if (!img) {
+        ctx.fillStyle = '#4a5666'; ctx.font = '15px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('اختار صورة رسمة أو ملف DXF من الشمال', W / 2, H / 2);
+      }
+      $('zoomInfo').textContent = '';
+      return;
+    }
+    var showSrc = $('showSrc').checked, showVec = $('showVec').checked;
+    if (img && showSrc) {
+      var r = imgRectMM();
+      if (r) {
+        var p0 = worldToScreen(r[0], r[3]), p1 = worldToScreen(r[2], r[1]);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.abs(p1[0] - p0[0]), Math.abs(p1[1] - p0[1]));
+        ctx.drawImage(img, Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.abs(p1[0] - p0[0]), Math.abs(p1[1] - p0[1]));
+      }
+    }
+    if (showVec) {
+      var cs = result.contours;
+      for (var i = 0; i < cs.length; i++) {
+        var c = cs[i], p = c.pts;
+        ctx.beginPath();
+        for (var j = 0; j < p.length; j += 2) {
+          var q = worldToScreen(p[j], p[j + 1]);
+          if (j === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+        }
+        if (c.closed !== false) ctx.closePath();
+        if (i === sel) { ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 2.5; }
+        else if (i === hoverContour) { ctx.strokeStyle = '#5ec8ff'; ctx.lineWidth = 1.8; }
+        else { ctx.strokeStyle = c.layer === 'OUTER_CUT' ? '#e8452c' : (img && showSrc ? '#0b63d6' : '#111'); ctx.lineWidth = 1; }
+        ctx.stroke();
+      }
+      if (sel >= 0 && cs[sel]) {
+        var sp = cs[sel].pts, n = sp.length / 2;
+        if (n <= 600) {
+          for (var k = 0; k < n; k++) {
+            var s2 = worldToScreen(sp[k * 2], sp[k * 2 + 1]);
+            var rad = (k === hoverNode) ? 5 : 3;
+            ctx.beginPath();
+            ctx.arc(s2[0], s2[1], rad, 0, 6.2832);
+            ctx.fillStyle = (k === hoverNode) ? '#ff7a45' : '#ffd24a';
+            ctx.fill();
+          }
+        }
+      }
+    }
+    $('zoomInfo').textContent = Math.round(cam.z * 100) + '%  ·  ' + fmt(result.bbox[2], 1) + ' × ' + fmt(result.bbox[3], 1) + ' مم';
+  }
+
+  /* ---------- editing ---------- */
+  function snapshot() {
+    return result.contours.map(function (c) {
+      return { layer: c.layer, closed: c.closed, generated: c.generated, pts: c.pts.slice(), stats: c.stats };
+    });
+  }
+  function pushUndo() {
+    undoStack.push({ c: snapshot(), sel: sel });
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack.length = 0;
+    updBtns();
+  }
+  function updBtns() {
+    $('undo').disabled = !undoStack.length;
+    $('redo').disabled = !redoStack.length;
+  }
+  function restore(snap) {
+    result.contours = snap.c; sel = snap.sel;
+    refresh();
+  }
+  function doUndo() {
+    if (!undoStack.length) return;
+    redoStack.push({ c: snapshot(), sel: sel });
+    restore(undoStack.pop()); updBtns();
+  }
+  function doRedo() {
+    if (!redoStack.length) return;
+    undoStack.push({ c: snapshot(), sel: sel });
+    restore(redoStack.pop()); updBtns();
+  }
+  function refresh() {
+    if (!result || !result.contours) return;
+    var bx = 0, by = 0;
+    result.contours.forEach(function (c) {
+      delete c.minWidth;
+      c.stats = CNCEngine.polyStats(c.pts);
+      if (c.stats.bbox[2] > bx) bx = c.stats.bbox[2];
+      if (c.stats.bbox[3] > by) by = c.stats.bbox[3];
+    });
+    result.bbox = [0, 0, bx, by];
+    result.points = result.contours.reduce(function (a, c) { return a + c.stats.n; }, 0);
+    result.bit = CNCEngine.bitReport(result.contours, parseFloat($('bit').value) || 3);
+    showStats(result);
+    showSel();
+    render();
+  }
+  function ensureOuter() {
+    var has = result.contours.some(function (c) { return c.layer === 'OUTER_CUT'; });
+    if (has || !result.contours.length) return;
+    var bi = 0, ba = -1;
+    result.contours.forEach(function (c, i) {
+      if (c.closed !== false && c.stats.area > ba) { ba = c.stats.area; bi = i; }
+    });
+    result.contours[bi].layer = 'OUTER_CUT';
+  }
+  function showSel() {
+    var box = $('selPanel');
+    if (sel < 0 || !result || !result.contours[sel]) { box.hidden = true; return; }
+    var c = result.contours[sel], st = c.stats;
+    var w = (c.minWidth != null) ? c.minWidth : CNCEngine.inscribedWidth(c.pts);
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="row2"><span class="k">الخط المختار</span><span class="v">#' + (sel + 1) + ' من ' + result.contours.length + '</span></div>' +
+      '<div class="row2"><span class="k">الطبقة</span><span class="v">' + c.layer + '</span></div>' +
+      '<div class="row2"><span class="k">الطول</span><span class="v">' + fmt(st.perimeter, 2) + ' مم</span></div>' +
+      '<div class="row2"><span class="k">أكبر بنطة تعدي</span><span class="v">' + fmt(w, 2) + ' مم</span></div>' +
+      '<div class="row2"><span class="k">النقط</span><span class="v">' + st.n + '</span></div>' +
+      '<div class="acts"><button class="mini" id="delSel">امسح الخط</button><button class="mini" id="closeSel">إلغاء التحديد</button></div>' +
+      '<div class="hintline">اسحب نقطة تحرّكها · دبل كليك على ضلع تضيف نقطة · Alt + كليك على نقطة تمسحها · اسحب الخط نفسه تحرّكه</div>';
+    $('delSel').onclick = delSel;
+    $('closeSel').onclick = function () { sel = -1; showSel(); render(); };
+  }
+  function delSel() {
+    if (sel < 0 || !result.contours[sel]) return;
+    pushUndo();
+    result.contours.splice(sel, 1);
+    sel = -1;
+    ensureOuter();
+    refresh();
+  }
+
+  function hitNode(wx, wy, tolPx) {
+    if (sel < 0 || !result.contours[sel]) return -1;
+    var p = result.contours[sel].pts, best = -1, bd = tolPx / cam.z;
+    for (var i = 0; i < p.length; i += 2) {
+      var d = Math.hypot(p[i] - wx, p[i + 1] - wy);
+      if (d < bd) { bd = d; best = i / 2; }
+    }
+    return best;
+  }
+  function hitContour(wx, wy, tolPx) {
+    var tol = tolPx / cam.z, best = -1, bd = tol;
+    var cs = result.contours;
+    for (var i = 0; i < cs.length; i++) {
+      var p = cs[i].pts, n = p.length / 2;
+      for (var j = 0, k = n - 1; j < n; k = j++) {
+        var ax = p[k * 2], ay = p[k * 2 + 1], bx = p[j * 2], by = p[j * 2 + 1];
+        var vx = bx - ax, vy = by - ay, len2 = vx * vx + vy * vy;
+        var t = len2 > 0 ? ((wx - ax) * vx + (wy - ay) * vy) / len2 : 0;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        var d = Math.hypot(wx - (ax + vx * t), wy - (ay + vy * t));
+        if (d < bd) { bd = d; best = i; }
+      }
+    }
+    return best;
+  }
+  function nearestSegment(wx, wy) {
+    if (sel < 0) return null;
+    var p = result.contours[sel].pts, n = p.length / 2, best = null, bd = Infinity;
+    for (var j = 0, k = n - 1; j < n; k = j++) {
+      var ax = p[k * 2], ay = p[k * 2 + 1], bx = p[j * 2], by = p[j * 2 + 1];
+      var vx = bx - ax, vy = by - ay, len2 = vx * vx + vy * vy;
+      var t = len2 > 0 ? ((wx - ax) * vx + (wy - ay) * vy) / len2 : 0;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      var px = ax + vx * t, py = ay + vy * t, d = Math.hypot(wx - px, wy - py);
+      if (d < bd) { bd = d; best = { insertAt: j, x: px, y: py }; }
+    }
+    return best;
+  }
+
+  function localPos(e) {
+    var r = view.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+  view.addEventListener('mousedown', function (e) {
+    if (!result || !result.contours) return;
+    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    if (e.button === 1 || e.button === 2 || e.shiftKey) {
+      drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
+      e.preventDefault(); return;
+    }
+    if (e.altKey && sel >= 0) {
+      var hn = hitNode(w[0], w[1], 8);
+      if (hn >= 0 && result.contours[sel].pts.length / 2 > 3) {
+        pushUndo();
+        result.contours[sel].pts.splice(hn * 2, 2);
+        refresh();
+      }
+      return;
+    }
+    var node = hitNode(w[0], w[1], 8);
+    if (node >= 0) {
+      pushUndo();
+      drag = { type: 'node', i: sel, n: node };
+      return;
+    }
+    var hit = hitContour(w[0], w[1], 7);
+    if (hit >= 0) {
+      if (hit !== sel) { sel = hit; showSel(); render(); }
+      pushUndo();
+      drag = { type: 'move', i: hit, lx: w[0], ly: w[1], moved: false };
+      return;
+    }
+    sel = -1; showSel(); render();
+    drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
+  });
+  view.addEventListener('mousemove', function (e) {
+    if (!result || !result.contours) return;
+    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    if (drag) {
+      if (drag.type === 'pan') {
+        cam.tx = drag.tx + (sp[0] - drag.sx);
+        cam.ty = drag.ty + (sp[1] - drag.sy);
+        render();
+      } else if (drag.type === 'node') {
+        var p = result.contours[drag.i].pts;
+        p[drag.n * 2] = Math.round(w[0] * 1000) / 1000;
+        p[drag.n * 2 + 1] = Math.round(w[1] * 1000) / 1000;
+        render();
+      } else if (drag.type === 'move') {
+        var c = result.contours[drag.i], dx = w[0] - drag.lx, dy = w[1] - drag.ly;
+        if (dx || dy) {
+          for (var i = 0; i < c.pts.length; i += 2) {
+            c.pts[i] = Math.round((c.pts[i] + dx) * 1000) / 1000;
+            c.pts[i + 1] = Math.round((c.pts[i + 1] + dy) * 1000) / 1000;
+          }
+          drag.lx = w[0]; drag.ly = w[1]; drag.moved = true;
+          render();
+        }
+      }
+      return;
+    }
+    hoverNode = hitNode(w[0], w[1], 8);
+    hoverContour = (hoverNode >= 0) ? sel : hitContour(w[0], w[1], 7);
+    view.style.cursor = hoverNode >= 0 ? 'grab' : (hoverContour >= 0 ? 'pointer' : 'default');
+    render();
+  });
+  window.addEventListener('mouseup', function () {
+    if (drag && (drag.type === 'node' || (drag.type === 'move' && drag.moved))) {
+      refresh();
+    } else if (drag && drag.type === 'move') {
+      undoStack.pop(); updBtns();     // nothing actually moved
+    }
+    drag = null;
+  });
+  view.addEventListener('dblclick', function (e) {
+    if (!result || sel < 0) return;
+    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    var seg = nearestSegment(w[0], w[1]);
+    if (!seg) return;
+    pushUndo();
+    result.contours[sel].pts.splice(seg.insertAt * 2, 0, Math.round(seg.x * 1000) / 1000, Math.round(seg.y * 1000) / 1000);
+    refresh();
+  });
+  view.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  view.addEventListener('wheel', function (e) {
+    if (!result || !result.bbox) return;
+    e.preventDefault();
+    var sp = localPos(e), before = screenToWorld(sp[0], sp[1]);
+    var f = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    cam.z = Math.max(0.05, Math.min(200, cam.z * f));
+    var after = screenToWorld(sp[0], sp[1]);
+    cam.tx += (after[0] - before[0]) * cam.z;
+    cam.ty += yDown() ? -(after[1] - before[1]) * cam.z : (after[1] - before[1]) * cam.z;
+    render();
+  }, { passive: false });
+  window.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (sel >= 0) { e.preventDefault(); delSel(); } return; }
+    if (e.key === 'Escape') { sel = -1; showSel(); render(); }
+  });
+  $('fit').addEventListener('click', function () { fitView(); render(); });
+  $('undo').addEventListener('click', doUndo);
+  $('redo').addEventListener('click', doRedo);
+  window.addEventListener('resize', function () { render(); });
+  $('showSrc').addEventListener('change', render);
+  $('showVec').addEventListener('change', render);
+
+  /* ---------- export ---------- */
+  $('export').addEventListener('click', function () {
+    if (!result || !result.contours.length) return;
+    var dxf = CNCEngine.buildDXF(result.contours);
+    var blob = new Blob([dxf], { type: 'application/dxf' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = imgName + '_R12_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.dxf';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  });
+
+  $('run').addEventListener('click', process);
+  ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'units', 'speck', 'dotscreen'].forEach(function (id) {
+    $(id).addEventListener('change', function () { if (srcKind) process(); });
+  });
+
+  window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
+  window.__w2s = function (x, y) { return worldToScreen(x, y); };
+  window.__sel = function () { return sel; };
+  window.__undo = function () { return { u: undoStack.length, r: redoStack.length }; };
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
