@@ -167,6 +167,18 @@
     <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="2440" min="10" step="10"></div>
     <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
     <style>#rowLibGroup,#rowLibTool{display:block}#rowLibGroup label,#rowLibTool label{display:block;margin-bottom:4px}#libgroup,#libtool{width:100%;max-width:100%;min-width:0;box-sizing:border-box}</style>
+    <details id="textBox">
+      <summary>نص لمسارات (عربي/إنجليزي)</summary>
+      <div class="row" style="display:block">
+        <textarea id="txt" rows="3" placeholder="اكتب الكلمة أو الآية هنا" style="width:100%;box-sizing:border-box"></textarea>
+      </div>
+      <div class="row"><label>الخط</label><select id="txtfont"></select></div>
+      <div class="row"><label>ملف خط من عنده (TTF/OTF)</label><input id="txtfile" type="file" accept=".ttf,.otf,.woff,.woff2" style="max-width:150px"></div>
+      <div class="row"><label>ارتفاع الحرف (مم)</label><input id="txtsize" type="number" value="60" min="5" step="5"></div>
+      <div class="row"><label>تباعد الحروف (مم)</label><input id="txtspace" type="number" value="0" step="0.5"></div>
+      <button class="mini" id="txtrun">حوّل النص لمسارات</button>
+      <div class="hintline" id="txtinfo">النص بيتحوّل خطوط بنفس محرك الرسم، فكل فحص (خطوط مفتوحة، مقاس البنطة، تقليل النود) بيشتغل عليه زي أي رسمة.</div>
+    </details>
     <div class="row" id="rowLibGroup"><label>مكتبة بنط ArtCAM</label><select id="libgroup"></select></div>
     <div class="row" id="rowLibTool"><label>البنطة</label><select id="libtool"></select></div>
     <div class="hintline" id="libinfo">بنطة مخصصة — المقاسات من الحقول تحت.</div>
@@ -2859,7 +2871,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DXFIO;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='9785c5748f2846ff';</script>
+<script>window.__BUILD='53e91a30af50d02b';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -2941,6 +2953,102 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
   window.addEventListener('drop', function (e) { e.preventDefault(); });
 
+  /* ---------- text to path: render with the browser's own text engine,
+     then hand the canvas to the same tracing pipeline a photo goes through ---------- */
+  var TXT_FONTS = ['Tahoma', 'Arial', 'Segoe UI', 'Times New Roman', 'Georgia', 'Verdana',
+    'Trebuchet MS', 'Courier New', 'Impact', 'Traditional Arabic', 'Simplified Arabic',
+    'Arabic Typesetting', 'Sakkal Majalla', 'Andalus', 'Arabic Transparent', 'Segoe UI Historic'];
+  var txtFonts = TXT_FONTS.slice();
+  function txtFillFonts() {
+    var sel = $('txtfont'); if (!sel) return;
+    sel.innerHTML = '';
+    txtFonts.forEach(function (f) {
+      var o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o);
+    });
+    sel.value = 'Tahoma';
+  }
+  function txtHasArabic(t) { return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(t); }
+  function txtRender() {
+    var text = $('txt').value;
+    if (!text || !text.replace(/\s/g, '')) { $('txtinfo').textContent = 'اكتب نص الأول.'; return null; }
+    var font = $('txtfont').value || 'Tahoma';
+    var sizeMM = parseFloat($('txtsize').value) || 60;
+    var spaceMM = parseFloat($('txtspace').value) || 0;
+    var PXMM = 4;                                  // render scale: 4 px per mm
+    var sizePx = Math.max(40, Math.round(sizeMM * PXMM));
+    var lines = text.split(/\r?\n/);
+    var m = document.createElement('canvas').getContext('2d');
+    var fam = '"' + font.replace(/"/g, '') + '", sans-serif';
+    m.font = sizePx + 'px ' + fam;
+    if ('letterSpacing' in m) m.letterSpacing = (spaceMM * PXMM) + 'px';
+    var dir = txtHasArabic(text) ? 'rtl' : 'ltr';
+    m.direction = dir;
+    var wMax = 0, i;
+    for (i = 0; i < lines.length; i++) { var w = m.measureText(lines[i] || ' ').width; if (w > wMax) wMax = w; }
+    var lineH = Math.round(sizePx * 1.35), gap = Math.round(sizePx * 0.25);
+    var pad = Math.round(sizePx * 0.25) + 8;
+    var cw = Math.ceil(wMax) + pad * 2, ch = Math.ceil(lineH * lines.length + gap * (lines.length - 1)) + pad * 2;
+    if (cw > 12000 || ch > 12000) { $('txtinfo').textContent = 'النص طويل جدًا للمعاينة — قصّره أو صغّر الارتفاع.'; return null; }
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var cx = c.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch);
+    cx.fillStyle = '#000'; cx.font = m.font; cx.direction = dir; cx.textBaseline = 'middle';
+    cx.textAlign = dir === 'rtl' ? 'right' : 'left';   // rtl text runs leftwards from its anchor
+    if ('letterSpacing' in cx) cx.letterSpacing = (spaceMM * PXMM) + 'px';
+    for (i = 0; i < lines.length; i++) {
+      var t = lines[i] || '';
+      var x = dir === 'rtl' ? (cw - pad) : pad;
+      cx.fillText(t, x, pad + lineH * i + lineH / 2 + gap * i);
+    }
+    return { canvas: c, sizeMM: sizeMM, PXMM: PXMM, dir: dir, font: font, lines: lines.length };
+  }
+  function txtGo() {
+    var r = txtRender(); if (!r) return;
+    var c = r.canvas;
+    // ink bbox of the render decides the aspect; the height control sets the mm height
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    var x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, x, y, k;
+    for (y = 0; y < c.height; y++) {
+      for (x = 0; x < c.width; x++) {
+        k = (y * c.width + x) * 4;
+        if (d[k] < 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+    }
+    if (x1 < 0) { $('txtinfo').textContent = 'مفيش حبر في الرسم — جرّب خط تاني.'; return; }
+    var inkW = x1 - x0 + 1, inkH = y1 - y0 + 1;
+    var wMM = Math.round(r.sizeMM * inkW / inkH * 10) / 10;
+    var hMM = Math.round(r.sizeMM * 10) / 10;
+    $('txtinfo').textContent = 'جاهز: ' + r.lines + ' سطر · عرض ' + wMM + ' مم · ارتفاع ' + hMM + ' مم · ' + r.font +
+      (r.dir === 'rtl' ? ' · اتجاه من اليمين' : '');
+    window.__txt = { dir: r.dir, font: r.font, lines: r.lines, w: wMM, h: hMM };
+    loadImage(c.toDataURL('image/png'), 'نص: ' + ($('txt').value.split(/\r?\n/)[0] || '').slice(0, 22),
+      c.width + ' × ' + c.height + ' بكسل', function () {
+        $('lock').checked = false;
+        $('wmm').value = wMM; $('hmm').value = hMM;
+        classifyAndApply(); render(); process();
+      });
+  }
+  txtFillFonts();
+  if ($('txtrun')) $('txtrun').addEventListener('click', txtGo);
+  if ($('txtfile')) $('txtfile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var name = (f.name || 'font').replace(/\.[^.]+$/, '');
+      try {
+        var ff = new FontFace(name, fr.result);
+        ff.load().then(function (loaded) {
+          document.fonts.add(loaded);
+          if (txtFonts.indexOf(name) < 0) { txtFonts.push(name); txtFillFonts(); }
+          $('txtfont').value = name;
+          $('txtinfo').textContent = 'اتحمّل الخط: ' + name + ' — دوس حوّل النص لمسارات.';
+        }, function () { $('txtinfo').textContent = 'الخط ده مش مقروء.'; });
+      } catch (err) { $('txtinfo').textContent = 'الخط ده مش مقروء.'; }
+    };
+    fr.readAsArrayBuffer(f);
+  });
+
   /* ---------- ArtCAM tool library ---------- */
   var LIBFLAT = [];
   function libGroups() {
@@ -3008,7 +3116,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   function settingsSnapshot() {
     var o = {};
     ['wmm', 'hmm', 'boardw', 'boardh', 'bit', 'bittype', 'bitangle', 'bitanglefree',
-     'tipflat', 'engravedepth', 'fittol', 'feed', 'detail', 'up', 'thr', 'speck'].forEach(function (id) {
+     'tipflat', 'engravedepth', 'fittol', 'feed', 'detail', 'up', 'thr', 'speck',
+     'txt', 'txtfont', 'txtsize', 'txtspace', 'libgroup', 'libtool'].forEach(function (id) {
       var el = $(id); if (el) o[id] = el.value;
     });
     ['lock', 'close', 'dotscreen', 'photo', 'rinv'].forEach(function (id) {
@@ -3069,6 +3178,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       var el = $(k);
       if (!el) return;
       if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+      if (k === 'libgroup' && typeof libTools === 'function') libTools();
     });
     var mEl = document.querySelector('input[name=jobmode][value=' + (st.mode || 'cut') + ']');
     if (mEl) mEl.checked = true;
