@@ -9,491 +9,833 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+  /* ============================================================
+     CNC editor shell — professional CAD/vector language.
+     Hairlines 1px, radius 4px max, no gradients, no shadows except the sheet,
+     one accent used only for active tool / focus ring / selection.
+     Every size is expressed in --u so the صغير/متوسط/كبير UI scale still works:
+     at متوسط (--ui:1) --u is exactly 1px and the regions measure
+     menu 26 · options 30 · rail 34 · dock 280 (34 collapsed) · status 24.
+     ============================================================ */
   :root{
-    --bg:#12161c; --panel:#1a2029; --panel2:#212936; --line:#2d3746;
-    --ink:#e8edf4; --dim:#9aa7b8; --accent:#3d8bfd; --good:#2fb87a;
-    --warn:#e0a63a; --bad:#e05a5a;
-    --ui:1;
-    --canvas:#0d1117; --panel3:#141a22; --btn:#1b2330; --hover:#243044;
-    --line2:#2b3542; --ink2:#c8d3e0; --accent2:#2f6feb; --accent-ink:#8fb8ff; --dim2:#4a5666;
-    --rail-w:calc(52px*var(--ui)); --aside-w:calc(330px*var(--ui));
-    --glass:rgba(26,32,41,.94); --field:#0d1219; --menubg:#0f151d; --sel:#1d2a3d;
-    --status-h:calc(26px*var(--ui));
-    --radius:calc(8px*var(--ui));
-    --shadow:0 calc(6px*var(--ui)) calc(22px*var(--ui)) rgba(0,0,0,.35);
+    --ui:1; --u:calc(1px * var(--ui));
+
+    --chrome:#f6f7f9;        /* menu + options bar ground */
+    --panel:#ffffff;         /* dock, rail, rulers, status bar */
+    --ws:#eef0f2;            /* workspace behind the sheet */
+    --canvas:var(--ws);      /* the canvas fill reads this name */
+    --sheet:#ffffff;         /* the material */
+    --field:#ffffff;
+    --btn:#f2f4f7;
+    --ink:#1d2126;
+    --ink2:#3b424b;
+    --muted:#6b7280;
+    --line:#d7dbe0;          /* 1px hairline */
+    --line2:#c3c9d2;
+    --accent:#2f6fed;
+    --accent-ink:#ffffff;
+    --sel:#e8eefc;
+    --tint6:rgba(20,30,45,.06);
+    --good:#1f9d63; --warn:#b8791a; --bad:#cf3b30;
+    --shadow:0 calc(6*var(--u)) calc(16*var(--u)) rgba(20,30,45,.14);
+    --tipbg:#1d2126; --tipink:#ffffff;
+
+    --rail-w:calc(34 * var(--u));
+    --dock-w:calc(280 * var(--u));
+    --menu-h:calc(26 * var(--u));
+    --opt-h:calc(30 * var(--u));
+    --status-h:calc(24 * var(--u));
+    --ruler:calc(20 * var(--u));
+    --row-h:calc(26 * var(--u));
+    --ctl-h:calc(22 * var(--u));
   }
   html[data-ui="sm"]{ --ui:.86 }
   html[data-ui="md"]{ --ui:1 }
   html[data-ui="lg"]{ --ui:1.17 }
-  html[data-theme="light"]{
-    --bg:#eef1f6; --panel:#ffffff; --panel2:#f4f7fb; --panel3:#ffffff; --btn:#f7f9fc; --hover:#e7edf6;
-    --line:#d5dde8; --line2:#c3cedd; --ink:#16202c; --ink2:#2b3a4c; --dim:#61707f; --dim2:#8b98a6;
-    --accent:#1d6ff2; --accent2:#1d6ff2; --accent-ink:#12508f; --canvas:#e6ebf3;
-    --shadow:0 calc(6px*var(--ui)) calc(22px*var(--ui)) rgba(20,40,70,.14);
-    --glass:rgba(255,255,255,.96); --field:#ffffff; --menubg:#ffffff; --sel:#dbe7f8;
+  html[data-theme="dark"]{
+    --chrome:#212427;
+    --panel:#1c1f22;
+    --ws:#15171a;
+    --sheet:#272c31;
+    --field:#181b1e;
+    --btn:#26292d;
+    --ink:#e6e8ea;
+    --ink2:#c2c6cb;
+    --muted:#9098a1;
+    --line:#33373d;
+    --line2:#41464d;
+    --accent:#4c8dff;
+    --accent-ink:#0d1117;
+    --sel:#1f2b3f;
+    --tint6:rgba(255,255,255,.06);
+    --good:#3ecf8e; --warn:#e0a63a; --bad:#e05a5a;
+    --shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(0,0,0,.5);
+    --tipbg:#f0f2f4; --tipink:#14171a;
   }
+  html[data-theme="light"]{ /* default is light; the pair is declared above */ }
 
-  
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  #view3d{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--canvas)}
-  #p3bar{position:absolute;top:calc(10px*var(--ui));inset-inline-end:calc(10px*var(--ui));display:flex;gap:calc(8px*var(--ui));align-items:center;
-    background:var(--glass);border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(8px*var(--ui));padding:calc(6px*var(--ui)) calc(10px*var(--ui));font-size:calc(12px*var(--ui));color:var(--dim)}
-  #p3prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass);
-    border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(9px*var(--ui));padding:calc(12px*var(--ui)) calc(18px*var(--ui));font-size:calc(13px*var(--ui));display:flex;gap:calc(10px*var(--ui));align-items:center}
-  #p3note{position:absolute;bottom:calc(12px*var(--ui));inset-inline-start:calc(12px*var(--ui));max-width:calc(520px*var(--ui));background:var(--glass);
-    border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(8px*var(--ui));padding:calc(9px*var(--ui)) calc(11px*var(--ui));font-size:calc(11.5px*var(--ui));color:var(--dim);line-height:1.55}
-  #updateBar{position:fixed;top:0;left:0;right:0;z-index:99;background:#1f2a3a;border-bottom:calc(1px*var(--ui)) solid var(--accent);
-    color:var(--ink);font-size:calc(12.5px*var(--ui));padding:calc(7px*var(--ui)) calc(14px*var(--ui));display:flex;gap:calc(8px*var(--ui));align-items:center;justify-content:center}
   html,body{height:100%;margin:0}
   body{
-    background:var(--bg); color:var(--ink); font:calc(14px*var(--ui))/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
-    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+    background:var(--chrome); color:var(--ink); overflow:hidden;
+    font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;
+    font-size:calc(12.5 * var(--u)); line-height:1.35;
+    -webkit-font-smoothing:antialiased;
   }
-  header{
-    display:flex; align-items:baseline; gap:calc(12px*var(--ui)); padding:calc(12px*var(--ui)) calc(18px*var(--ui));
-    border-bottom:calc(1px*var(--ui)) solid var(--line); background:var(--panel);
+  .app{display:flex; flex-direction:column; height:100vh; min-height:0}
+
+  /* ---------- menu bar ---------- */
+  .menubaritems{display:flex; align-items:stretch; position:relative}
+  .menubar{
+    flex:none; height:var(--menu-h); display:flex; align-items:stretch; gap:0;
+    padding:0 calc(4 * var(--u)); background:var(--chrome); border-bottom:1px solid var(--line);
+    position:relative; z-index:60; user-select:none;
   }
-  header h1{font-size:calc(16px*var(--ui));margin:0;font-weight:600}
-  header .sub{color:var(--dim);font-size:calc(12.5px*var(--ui))}
-  header .credits{margin-inline-start:auto; display:flex; flex-direction:column; align-items:flex-end; gap:calc(2px*var(--ui)); line-height:1.35}
-  header .credits .cred-line{font-size:calc(11.5px*var(--ui)); color:var(--dim); white-space:nowrap}
-  header .credits .cred-line:first-child{color:var(--ink)}
-  header .credits .cred-phone{font-variant-numeric:tabular-nums; unicode-bidi:embed}
-  main{display:flex; flex:1; min-height:0}
-  aside{
-    width:calc(330px*var(--ui)); flex:none; background:var(--panel); border-left:calc(1px*var(--ui)) solid var(--line);
-    padding:calc(14px*var(--ui)); overflow-y:auto; display:flex; flex-direction:column; gap:calc(12px*var(--ui));
+  .brand{display:flex; align-items:center; gap:calc(6 * var(--u)); padding-inline-start:calc(4 * var(--u));
+    padding-inline-end:calc(10 * var(--u)); font-size:calc(12 * var(--u)); font-weight:600; color:var(--ink); white-space:nowrap}
+  .brand .bdot{width:calc(7 * var(--u)); height:calc(7 * var(--u)); border-radius:1px; background:var(--accent); flex:none}
+  .menubar .credits{margin-inline-start:auto; display:flex; align-items:center; gap:calc(8 * var(--u));
+    font-size:calc(11 * var(--u)); color:var(--muted); white-space:nowrap; padding-inline-end:calc(4 * var(--u))}
+  .menubar .credits .cred-phone{font-variant-numeric:tabular-nums; direction:ltr}
+  .menubar .credits .cred-line{color:var(--muted)}
+  .mb-item{display:flex; align-items:center; padding:0 calc(9 * var(--u)); font-size:calc(12.5 * var(--u));
+    color:var(--ink2); cursor:default; white-space:nowrap}
+  .mb-item:hover{background:var(--tint6); color:var(--ink)}
+  .mb-item.open{background:var(--tint6); color:var(--ink)}
+  .mb-drop{position:fixed; min-width:calc(212 * var(--u)); background:var(--panel);
+    border:1px solid var(--line2); border-radius:4px; padding:calc(3 * var(--u)) 0; z-index:70}
+  .mb-row{display:flex; align-items:center; justify-content:space-between; gap:calc(26 * var(--u));
+    height:calc(24 * var(--u)); padding:0 calc(10 * var(--u)); font-size:calc(12.5 * var(--u)); color:var(--ink); cursor:default; white-space:nowrap}
+  .mb-row:hover{background:var(--tint6)}
+  .mb-row.off{opacity:.45}
+  .mb-row.off:hover{background:transparent}
+  .mb-row .k{color:var(--muted); font-size:calc(11 * var(--u)); font-variant-numeric:tabular-nums}
+  .mb-sep{height:1px; background:var(--line); margin:calc(3 * var(--u)) calc(8 * var(--u))}
+
+  /* ---------- options bar (contextual) ---------- */
+  .optbar{
+    flex:none; height:var(--opt-h); display:flex; align-items:center; gap:calc(8 * var(--u));
+    padding:0 calc(8 * var(--u)); background:var(--panel); border-bottom:1px solid var(--line);
+    position:relative; z-index:50; overflow:hidden;
   }
-  .stage{flex:1; position:relative; min-width:0; background:var(--canvas); display:flex; flex-direction:column}
-  #view{flex:1; display:block; width:100%; height:100%; background:var(--canvas)}
-  .toolbar{
-    position:absolute; bottom:calc(10px*var(--ui)); inset-inline-end:calc(10px*var(--ui)); max-width:calc(100% - 20px); display:flex; gap:calc(10px*var(--ui)); align-items:center; z-index:6; overflow:hidden;
-    background:var(--glass); border:calc(1px*var(--ui)) solid var(--line); border-radius:calc(8px*var(--ui)); padding:calc(6px*var(--ui)) calc(10px*var(--ui)); font-size:calc(12.5px*var(--ui));
+  .ob-tool{display:flex; align-items:center; gap:calc(6 * var(--u)); flex:none;
+    font-size:calc(12 * var(--u)); font-weight:600; color:var(--ink);
+    padding-inline-end:calc(9 * var(--u)); border-inline-end:1px solid var(--line)}
+  .ob-tool .ob-ico{width:calc(16 * var(--u)); height:calc(16 * var(--u)); color:var(--muted)}
+  .ob-groups{display:flex; align-items:center; gap:calc(8 * var(--u)); min-width:0; overflow:hidden; flex:1}
+  .ob-g{display:none; align-items:center; gap:calc(8 * var(--u)); min-width:0}
+  .ob-g.on{display:flex}
+  .ob-lbl{color:var(--muted); font-size:calc(11 * var(--u)); white-space:nowrap}
+  .ob-g .hintline{max-width:calc(260 * var(--u)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0}
+  .ob-g input[type=number],.ob-g input[type=text],.ob-g select{
+    height:var(--ctl-h); background:var(--field); border:1px solid var(--line); color:var(--ink);
+    border-radius:4px; padding:0 calc(5 * var(--u)); font:inherit; font-size:calc(12 * var(--u));
+    font-variant-numeric:tabular-nums; text-align:center; width:calc(62 * var(--u))}
+  .ob-g select{text-align:start; width:auto; min-width:calc(70 * var(--u))}
+  .ob-g input:focus,.ob-g select:focus{outline:none; border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+  .ob-g input[type=range]{width:calc(84 * var(--u)); accent-color:var(--accent)}
+  .ob-chk{display:inline-flex; align-items:center; gap:calc(5 * var(--u)); color:var(--ink2);
+    font-size:calc(12 * var(--u)); white-space:nowrap; cursor:pointer}
+  .ob-chk input{accent-color:var(--accent); margin:0}
+  .ob-val{font-variant-numeric:tabular-nums; color:var(--ink); min-width:calc(14 * var(--u)); text-align:center}
+  .ob-btn{height:var(--ctl-h); padding:0 calc(9 * var(--u)); border:1px solid var(--line); background:var(--btn);
+    color:var(--ink); border-radius:4px; font:inherit; font-size:calc(12 * var(--u)); cursor:pointer; width:auto}
+  .ob-btn:hover{background:var(--tint6)}
+  .ob-btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+
+  /* tool option boxes now live inline in the options bar */
+  #offBox,#filletBox,#arrayBox,#mirrorBox{
+    position:static !important; background:none !important; border:0 !important; border-radius:0 !important;
+    box-shadow:none !important; padding:0 !important; display:flex; align-items:center; gap:calc(7 * var(--u));
+    font-size:calc(12 * var(--u)); color:var(--ink2);
   }
-  .toolbar label{display:flex; gap:calc(6px*var(--ui)); align-items:center; cursor:pointer; color:var(--dim)}
-  #zoomInfo{color:var(--dim); font-variant-numeric:tabular-nums}
-  .drop{
-    display:block; border:calc(1.5px*var(--ui)) dashed var(--line); border-radius:calc(10px*var(--ui)); padding:calc(16px*var(--ui)) calc(12px*var(--ui)); text-align:center;
-    color:var(--dim); cursor:pointer; transition:.15s; background:var(--panel2); font-size:calc(13px*var(--ui));
+  #offBox .ttl,#filletBox .ttl,#arrayBox .ttl,#mirrorBox .ttl{font-weight:600; color:var(--ink); font-size:calc(12 * var(--u))}
+  #offBox input,#filletBox input,#arrayBox input,#mirrorBox input,
+  #offBox select,#filletBox select,#arrayBox select,#mirrorBox select{
+    height:var(--ctl-h); background:var(--field) !important; border:1px solid var(--line) !important; color:var(--ink) !important;
+    border-radius:4px; padding:0 calc(5 * var(--u)); font:inherit; font-size:calc(12 * var(--u));
+    font-variant-numeric:tabular-nums; text-align:center; width:calc(62 * var(--u));
   }
-  .drop:hover,.drop.over{border-color:var(--accent); color:var(--ink); background:var(--hover)}
-  .drop b{color:var(--ink); display:block; margin-bottom:calc(4px*var(--ui)); font-size:calc(13.5px*var(--ui))}
-  .row{display:flex; align-items:center; gap:calc(8px*var(--ui))}
-  .row label{flex:1; color:var(--dim); font-size:calc(12.5px*var(--ui))}
+  #arrayBox input[type=number]{width:calc(50 * var(--u))}
+  #mirrorBox select{width:auto; min-width:calc(84 * var(--u))}
+  #offBox .chk,#filletBox .chk,#arrayBox .chk,#mirrorBox .chk{font-size:calc(12 * var(--u)); color:var(--ink2)}
+
+  /* ---------- workspace ---------- */
+  .ws{flex:1; min-height:0; display:grid; direction:ltr; grid-template-rows:1fr;
+    grid-template-columns:var(--rail-w) 1fr calc(5 * var(--u)) var(--dock-w)}
+  .rail{grid-column:1; display:flex; flex-direction:column; align-items:center; gap:0;
+    padding:calc(4 * var(--u)) 0; background:var(--panel); border-inline-end:1px solid var(--line);
+    overflow-y:auto; overflow-x:hidden; scrollbar-width:thin}
+  .ltool{width:calc(26 * var(--u)); height:calc(26 * var(--u)); flex:none; display:flex; align-items:center; justify-content:center;
+    border:0; border-radius:4px; background:none; color:var(--ink); cursor:pointer; padding:0; transition:background .1s}
+  .ltool svg{width:calc(16 * var(--u)); height:calc(16 * var(--u)); stroke:currentColor; stroke-width:1.5;
+    fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; display:block}
+  .ltool:hover{background:var(--tint6)}
+  .ltool.on{background:var(--accent); color:var(--accent-ink)}
+  .ltool.on:hover{background:var(--accent)}
+  .ltool:disabled{opacity:.45; cursor:default}
+  .ltool .lbl{display:none; font-size:calc(12 * var(--u)); white-space:nowrap; color:inherit; overflow:hidden; text-overflow:ellipsis}
+  html[data-rail="full"]{ --rail-w:calc(172 * var(--u)) }
+  html[data-rail="full"] .rail{align-items:stretch; padding:calc(4 * var(--u)) calc(6 * var(--u))}
+  html[data-rail="full"] .ltool{width:auto; justify-content:flex-start; gap:calc(8 * var(--u)); padding:0 calc(7 * var(--u))}
+  html[data-rail="full"] .ltool .lbl{display:inline}
+  .lsep{width:calc(18 * var(--u)); height:1px; background:var(--line); margin:calc(2 * var(--u)) 0; flex:none}
+  html[data-rail="full"] .lsep{width:100%}
+
+  .canvascol{grid-column:2; display:grid; grid-template-columns:var(--ruler) 1fr; grid-template-rows:var(--ruler) 1fr;
+    min-width:0; min-height:0; background:var(--ws)}
+  .rcorner{grid-area:1/1; background:var(--panel); border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:calc(9 * var(--u))}
+  .rulerH{grid-area:1/2; position:relative; background:var(--panel); border-bottom:1px solid var(--line); overflow:hidden}
+  .rulerV{grid-area:2/1; position:relative; background:var(--panel); border-right:1px solid var(--line); overflow:hidden}
+  .rulerH canvas,.rulerV canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #stage{grid-area:2/2; position:relative; overflow:hidden; background:var(--ws); min-width:0; min-height:0}
+  #view{position:absolute; inset:0; width:100%; height:100%; display:block; background:var(--ws)}
+  #ovl{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
+  #view3d{position:absolute; inset:0; width:100%; height:100%; display:block; background:var(--ws); z-index:1}
+
+  /* view / navigation strip on the canvas */
+  .navstrip{position:absolute; bottom:calc(8 * var(--u)); left:calc(8 * var(--u)); z-index:8;
+    display:flex; align-items:center; gap:calc(8 * var(--u)); height:calc(26 * var(--u)); padding:0 calc(8 * var(--u));
+    background:var(--panel); border:1px solid var(--line); border-radius:4px; font-size:calc(11 * var(--u)); color:var(--muted)}
+  .navstrip label{display:flex; align-items:center; gap:calc(5 * var(--u)); cursor:pointer; color:var(--ink2); font-size:calc(11 * var(--u))}
+  .navstrip label input{accent-color:var(--accent); margin:0}
+  .navstrip .nsep{width:1px; height:calc(14 * var(--u)); background:var(--line)}
+  #zoomInfo{color:var(--muted); font-variant-numeric:tabular-nums; direction:ltr}
+  #zoomInfo:empty::before{content:"—"; color:var(--muted)}
+
+  /* empty state */
+  #emptyState{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5;
+    display:flex; flex-direction:column; align-items:center; gap:calc(10 * var(--u)); text-align:center; pointer-events:none}
+  #emptyState .et{font-size:calc(13 * var(--u)); color:var(--ink2)}
+  #emptyState .es{font-size:calc(11 * var(--u)); color:var(--muted); max-width:calc(280 * var(--u)); line-height:1.6}
+  #emptyState .eact{display:flex; gap:calc(8 * var(--u)); pointer-events:auto}
+  #emptyState .eact button{height:var(--ctl-h); width:auto; padding:0 calc(12 * var(--u)); border:1px solid var(--line);
+    background:var(--btn); color:var(--ink); border-radius:4px; font:inherit; font-size:calc(12 * var(--u)); cursor:pointer}
+  #emptyState .eact button:hover{background:var(--tint6)}
+
+  /* 3D preview chrome */
+  #p3bar{position:absolute; top:calc(8 * var(--u)); right:calc(8 * var(--u)); display:flex; gap:calc(6 * var(--u)); align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:0 calc(8 * var(--u)); height:calc(26 * var(--u));
+    font-size:calc(11 * var(--u)); color:var(--muted); z-index:9}
+  #p3prog{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--panel);
+    border:1px solid var(--line); border-radius:4px; padding:calc(10 * var(--u)) calc(14 * var(--u));
+    font-size:calc(12 * var(--u)); display:flex; gap:calc(8 * var(--u)); align-items:center; z-index:10}
+  #p3note{position:absolute; bottom:calc(44 * var(--u)); left:calc(8 * var(--u)); max-width:calc(460 * var(--u)); background:var(--panel);
+    border:1px solid var(--line); border-radius:4px; padding:calc(8 * var(--u)) calc(10 * var(--u));
+    font-size:calc(11 * var(--u)); color:var(--muted); line-height:1.55; z-index:9}
+
+  /* ---------- right dock ---------- */
+  .splitter{grid-column:3; cursor:col-resize; background:transparent; position:relative; z-index:5}
+  .splitter:hover,.splitter.on{background:var(--accent)}
+  #dock{grid-column:4; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden;
+    background:var(--panel); border-left:1px solid var(--line)}
+  .docktabs{flex:none; height:calc(30 * var(--u)); display:flex; align-items:stretch; border-bottom:1px solid var(--line)}
+  .dtab{flex:1; border:0; background:none; color:var(--muted); font:inherit; font-size:calc(12.5 * var(--u));
+    cursor:pointer; position:relative; padding:0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .dtab:hover{background:var(--tint6)}
+  .dtab.on{color:var(--ink); font-weight:600}
+  .dtab.on:after{content:""; position:absolute; left:calc(8 * var(--u)); right:calc(8 * var(--u)); bottom:-1px; height:2px; background:var(--accent)}
+  .dtab .dcount{font-size:calc(10 * var(--u)); color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums}
+  .dcollapse{flex:none; width:calc(26 * var(--u)); border:0; border-inline-start:1px solid var(--line); background:none;
+    color:var(--muted); cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center}
+  .dcollapse:hover{background:var(--tint6); color:var(--ink)}
+  .dcollapse svg{width:calc(14 * var(--u)); height:calc(14 * var(--u)); stroke:currentColor; stroke-width:1.5; fill:none}
+  .dockbody{flex:1; overflow-y:auto; overflow-x:hidden; min-height:0; padding:calc(8 * var(--u))}
+  .pane{display:none}
+  .pane.on{display:block}
+  #dockstrip{display:none; flex-direction:column; align-items:center; gap:calc(2 * var(--u)); padding:calc(4 * var(--u)) 0}
+  #dockstrip .stool{width:calc(26 * var(--u)); height:calc(26 * var(--u)); border:0; border-radius:4px; background:none;
+    color:var(--ink2); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0}
+  #dockstrip .stool:hover{background:var(--tint6)}
+  #dockstrip .stool.on{background:var(--accent); color:var(--accent-ink)}
+  #dockstrip svg{width:calc(16 * var(--u)); height:calc(16 * var(--u)); stroke:currentColor; stroke-width:1.5; fill:none;
+    stroke-linecap:round; stroke-linejoin:round}
+  #dock[data-collapsed="1"]{--dock-w:calc(34 * var(--u))}
+  #dock[data-collapsed="1"] .docktabs{display:none}
+  #dock[data-collapsed="1"] .dockbody{display:none}
+  #dock[data-collapsed="1"] #dockstrip{display:flex}
+
+  /* sections inside a pane */
+  .sec{margin-bottom:calc(10 * var(--u))}
+  .sech{display:flex; align-items:center; gap:calc(6 * var(--u)); height:calc(22 * var(--u));
+    border-bottom:1px solid var(--line); margin-bottom:calc(6 * var(--u))}
+  .sech>b{font-size:calc(12 * var(--u)); font-weight:600; color:var(--ink); white-space:nowrap}
+  .sech>span{font-size:calc(11 * var(--u)); color:var(--muted); font-variant-numeric:tabular-nums;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; min-width:0; text-align:end}
+  .sech>button{flex:none}
+
+  /* rows / fields */
+  .row{display:flex; align-items:center; gap:calc(6 * var(--u)); height:var(--row-h)}
+  .row label{flex:1; color:var(--muted); font-size:calc(11 * var(--u)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .row input,.row select{
-    width:calc(96px*var(--ui)); background:var(--panel2); border:calc(1px*var(--ui)) solid var(--line); color:var(--ink);
-    border-radius:calc(6px*var(--ui)); padding:calc(6px*var(--ui)) calc(8px*var(--ui)); font:inherit; font-size:calc(13px*var(--ui)); text-align:center;
-    font-variant-numeric:tabular-nums;
+    width:calc(88 * var(--u)); height:var(--ctl-h); background:var(--field); border:1px solid var(--line);
+    color:var(--ink); border-radius:4px; padding:0 calc(6 * var(--u)); font:inherit; font-size:calc(12 * var(--u));
+    font-variant-numeric:tabular-nums; text-align:center;
   }
-  .row input:focus,.row select:focus{outline:none;border-color:var(--accent)}
-  #boardsel{width:calc(168px*var(--ui))}
-  .chk{display:flex; align-items:center; gap:calc(8px*var(--ui)); color:var(--dim); font-size:calc(12.5px*var(--ui)); cursor:pointer}
-  .chk input{accent-color:var(--accent)}
-  details{border-top:calc(1px*var(--ui)) solid var(--line); padding-top:calc(10px*var(--ui))}
-  summary{cursor:pointer; color:var(--dim); font-size:calc(12.5px*var(--ui)); margin-bottom:calc(8px*var(--ui))}
-  details .row{margin-bottom:calc(8px*var(--ui))}
-  button{
-    width:100%; border:none; border-radius:calc(8px*var(--ui)); padding:calc(10px*var(--ui)); font:inherit; font-weight:600;
-    cursor:pointer; background:var(--panel2); color:var(--ink); border:calc(1px*var(--ui)) solid var(--line);
-  }
-  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
-  button.primary:disabled,button:disabled{opacity:.42; cursor:not-allowed}
-  #stats{display:flex; flex-direction:column; gap:calc(7px*var(--ui)); font-size:calc(12.5px*var(--ui))}
-  .stat{display:flex; justify-content:space-between; gap:calc(10px*var(--ui)); padding:calc(6px*var(--ui)) calc(9px*var(--ui)); background:var(--panel2);
-        border-radius:calc(6px*var(--ui)); border:calc(1px*var(--ui)) solid var(--line)}
-  .stat .k{color:var(--dim)}
-  .stat .v{font-variant-numeric:tabular-nums; font-weight:600; text-align:left; direction:ltr}
-  .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
-  .hint{font-size:calc(12px*var(--ui)); color:var(--dim); line-height:1.6}
-  .hint b{color:var(--ink)}
-  .note{background:#2a2113; border:calc(1px*var(--ui)) solid #5a4520; color:#f0d9a8; padding:calc(8px*var(--ui)) calc(10px*var(--ui)); border-radius:calc(8px*var(--ui)); font-size:calc(12px*var(--ui))}
-  footer{flex:0 0 auto; padding:calc(8px*var(--ui)) calc(18px*var(--ui)) calc(10px*var(--ui)); border-top:calc(1px*var(--ui)) solid var(--line); color:var(--dim); font-size:calc(11.5px*var(--ui)); background:var(--panel)}
-  #offBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
-  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
-#offBox[hidden]{display:none}
-#offBox .ttl{font-weight:700;color:var(--accent-ink)}
-#filletBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
-  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
-#filletBox[hidden]{display:none}
-#filletBox .ttl{font-weight:700;color:var(--accent-ink)}
-#arrayBox,#mirrorBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
-  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
-#arrayBox[hidden],#mirrorBox[hidden]{display:none}
-#arrayBox .ttl,#mirrorBox .ttl{font-weight:700;color:var(--accent-ink)}
-#arrayBox input,#arrayBox select{background:var(--field);border:calc(1px*var(--ui)) solid var(--line2);color:var(--ink2);border-radius:calc(6px*var(--ui));padding:calc(2px*var(--ui)) calc(4px*var(--ui))}
-.menubar{display:flex;align-items:center;gap:calc(2px*var(--ui));padding:calc(2px*var(--ui)) calc(8px*var(--ui));background:var(--menubg);border-bottom:calc(1px*var(--ui)) solid #1d2530;
-  font-size:calc(12px*var(--ui));color:var(--ink2);position:relative;z-index:40;user-select:none}
-.mb-item{padding:calc(4px*var(--ui)) calc(10px*var(--ui));border-radius:calc(6px*var(--ui));cursor:pointer}
-.mb-item:hover{background:var(--btn)}
-.mb-item.open{background:var(--accent2);color:#fff}
-.mb-drop{position:absolute;top:100%;left:0;min-width:calc(230px*var(--ui));background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line2);border-radius:calc(8px*var(--ui));
-  box-shadow:0 calc(12px*var(--ui)) calc(30px*var(--ui)) rgba(0,0,0,.45);padding:calc(4px*var(--ui));z-index:50}
-.mb-row{display:flex;justify-content:space-between;gap:calc(18px*var(--ui));padding:calc(5px*var(--ui)) calc(9px*var(--ui));border-radius:calc(6px*var(--ui));cursor:pointer;white-space:nowrap}
-.mb-row:hover{background:#22304a}
-.mb-row.off{opacity:.38;cursor:default}
-.mb-row.off:hover{background:transparent}
-.mb-row .k{color:var(--dim);font-size:calc(11px*var(--ui))}
-.mb-sep{height:calc(1px*var(--ui));background:var(--line);margin:calc(4px*var(--ui)) calc(6px*var(--ui))}
-.ltools{position:absolute;left:0;top:0;bottom:0;width:calc(44px*var(--ui));display:flex;flex-direction:column;gap:calc(4px*var(--ui));
-  background:var(--panel);border:0;border-inline-end:1px solid var(--line);border-radius:0;padding:calc(6px*var(--ui));z-index:7;overflow-y:auto;overflow-x:hidden}
-.ltool{width:calc(32px*var(--ui));height:calc(32px*var(--ui));border-radius:calc(8px*var(--ui));border:calc(1px*var(--ui)) solid var(--line2);background:var(--btn);color:var(--ink2);
-  font-size:calc(16px*var(--ui));line-height:1;cursor:pointer}
-.ltool:hover{background:var(--hover)}
-.ltool.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
-.ltool:disabled{opacity:.35;cursor:default}
-.lsep{height:calc(1px*var(--ui));background:var(--line2);margin:calc(3px*var(--ui)) 0}
-.objbox{border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(10px*var(--ui));padding:calc(8px*var(--ui));margin-bottom:calc(10px*var(--ui));background:#111722}
-.objhead{display:flex;justify-content:space-between;align-items:center;gap:calc(6px*var(--ui));margin-bottom:calc(6px*var(--ui));font-size:calc(12px*var(--ui))}
-  .objhead>b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* the count label never renders below 14px: under that the hamza in كائن/طبقة drops out of the raster
-     at 1x and the word reads as if it had been cut, even though the box is wide enough */
-  .objhead>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(14px,calc(11.5px*var(--ui)))}
-  .objhead>button,.objhead>.ib{flex:none}
-.objlist{max-height:calc(150px*var(--ui));overflow:auto;margin-bottom:calc(6px*var(--ui))}
-.objrow{display:flex;align-items:center;gap:calc(4px*var(--ui));padding:calc(3px*var(--ui)) calc(4px*var(--ui));border-radius:calc(6px*var(--ui));font-size:calc(12px*var(--ui))}
-.objrow.on{background:var(--sel)}
-.objrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.objrow input.nm{border:calc(1px*var(--ui)) solid transparent;background:transparent;color:inherit;font:inherit;padding:calc(1px*var(--ui)) calc(2px*var(--ui))}
-.objrow input.nm:focus{border-color:var(--accent2);background:var(--canvas)}
-.objrow .ib,.objhead .ib{width:calc(20px*var(--ui));height:calc(20px*var(--ui));border-radius:calc(5px*var(--ui));border:calc(1px*var(--ui)) solid var(--line2);background:var(--btn);color:var(--ink2);
-  font-size:calc(11px*var(--ui));line-height:1;cursor:pointer;padding:0}
-.objrow .ib.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
-.mini.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
-.mini{width:auto;padding:calc(4px*var(--ui)) calc(9px*var(--ui));font-size:calc(12px*var(--ui));font-weight:600;border-radius:calc(6px*var(--ui));background:var(--panel2);border:calc(1px*var(--ui)) solid var(--line);color:var(--ink)}
-  .mini:disabled{opacity:.35}
-  .selpanel{
-    font-size:calc(12.5px*var(--ui)); display:flex; flex-direction:column; gap:calc(5px*var(--ui));
-  }
-  .selpanel:empty{display:none}
-  .selpanel .row2{display:flex;justify-content:space-between;gap:calc(10px*var(--ui))}
-  .selpanel .k{color:var(--dim)}
-  .selpanel .v{font-variant-numeric:tabular-nums;direction:ltr}
-  .selpanel .acts{display:flex;gap:calc(6px*var(--ui));margin-top:calc(4px*var(--ui))}
-  .selpanel .acts button{flex:1;font-size:calc(12px*var(--ui));padding:calc(6px*var(--ui))}
-  .modes{display:flex;gap:calc(6px*var(--ui));margin:0 0 calc(12px*var(--ui))}
-  .modes label{flex:1;cursor:pointer;border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(9px*var(--ui));padding:calc(7px*var(--ui)) calc(6px*var(--ui));text-align:center;background:var(--panel2);transition:border-color .15s,background .15s}
-  .modes label b{display:block;font-size:calc(13px*var(--ui));margin-bottom:calc(2px*var(--ui))}
-  .modes label span{display:block;font-size:calc(10px*var(--ui));color:var(--dim);line-height:1.25}
+  .row input:focus,.row select:focus{outline:none; border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+  .row input[type=range]{border:0; background:none; padding:0; accent-color:var(--accent)}
+  #boardsel{width:calc(150 * var(--u))}
+  .row#boardCustom input{width:calc(70 * var(--u))}
+  .chk{display:flex; align-items:center; gap:calc(6 * var(--u)); color:var(--ink2); font-size:calc(11 * var(--u));
+    cursor:pointer; min-height:var(--row-h)}
+  .chk input{accent-color:var(--accent); margin:0}
+  .hintline{color:var(--muted); font-size:calc(11 * var(--u)); line-height:1.55; margin:calc(3 * var(--u)) 0}
+  .hint{font-size:calc(11 * var(--u)); color:var(--muted); line-height:1.6}
+  .hint b{color:var(--ink2)}
+  details{border-top:1px solid var(--line); padding-top:calc(6 * var(--u)); margin-top:calc(6 * var(--u))}
+  summary{cursor:pointer; color:var(--ink2); font-size:calc(11.5 * var(--u)); margin-bottom:calc(4 * var(--u)); list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"›"; display:inline-block; width:calc(12 * var(--u)); color:var(--muted); transition:transform .12s}
+  details[open]>summary:before{transform:rotate(90deg)}
+
+  /* buttons */
+  button{font:inherit}
+  .btn{width:100%; height:var(--row-h); border:1px solid var(--line); border-radius:4px; background:var(--btn);
+    color:var(--ink); font-size:calc(12 * var(--u)); cursor:pointer; padding:0 calc(8 * var(--u))}
+  .btn:hover{background:var(--tint6)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn:disabled,.mini:disabled,button:disabled{opacity:.45; cursor:default}
+  .mini{width:auto; height:var(--ctl-h); padding:0 calc(9 * var(--u)); font-size:calc(11.5 * var(--u)); font-weight:500;
+    border-radius:4px; background:var(--btn); border:1px solid var(--line); color:var(--ink); cursor:pointer}
+  .mini:hover{background:var(--tint6)}
+  .mini.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .acts{display:flex; gap:calc(6 * var(--u)); margin-top:calc(4 * var(--u))}
+  .acts button{flex:1}
+  .dockfoot{position:sticky; bottom:0; background:var(--panel); border-top:1px solid var(--line);
+    padding:calc(8 * var(--u)) 0 calc(2 * var(--u)); display:flex; flex-direction:column; gap:calc(6 * var(--u))}
+  .dockfoot .two{display:grid; grid-template-columns:1fr 1fr; gap:calc(6 * var(--u))}
+
+  /* import drop zone */
+  .drop{display:flex; flex-direction:column; gap:calc(3 * var(--u)); border:1px dashed var(--line2); border-radius:4px;
+    padding:calc(10 * var(--u)) calc(8 * var(--u)); text-align:center; color:var(--muted); cursor:pointer;
+    background:var(--field); font-size:calc(11 * var(--u)); margin-bottom:calc(6 * var(--u))}
+  .drop:hover,.drop.over{border-color:var(--accent); color:var(--ink)}
+  .drop b{color:var(--ink2); font-size:calc(12 * var(--u)); font-weight:600}
+  .drop span{font-size:calc(10.5 * var(--u)); line-height:1.5}
+
+  /* mode segmented control */
+  .modes{display:flex; border:1px solid var(--line); border-radius:4px; overflow:hidden; margin-bottom:calc(6 * var(--u))}
+  .modes label{flex:1; cursor:pointer; padding:calc(4 * var(--u)) calc(3 * var(--u)); text-align:center;
+    background:var(--panel); border-inline-start:1px solid var(--line)}
+  .modes label:first-child{border-inline-start:0}
+  .modes label b{display:block; font-size:calc(11.5 * var(--u)); font-weight:500; color:var(--ink2)}
+  .modes label span{display:none}
   .modes input{display:none}
-  .modes label.on{border-color:var(--accent);background:rgba(61,139,253,.14)}
-  .modes label.on b{color:var(--accent)}
-  input[type=range]{width:100%;margin:calc(2px*var(--ui)) 0 0}
-  .hintline{color:var(--dim);font-size:calc(11.5px*var(--ui));line-height:1.5}
-  .spin{display:inline-block;width:calc(12px*var(--ui));height:calc(12px*var(--ui));border:calc(2px*var(--ui)) solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  .modes label.on{background:var(--accent)}
+  .modes label.on b{color:var(--accent-ink); font-weight:600}
+
+  /* stats */
+  #stats{display:flex; flex-direction:column; gap:calc(3 * var(--u)); font-size:calc(11 * var(--u)); margin-top:calc(4 * var(--u))}
+  .stat{display:flex; justify-content:space-between; gap:calc(8 * var(--u)); padding:calc(3 * var(--u)) calc(6 * var(--u));
+    background:var(--field); border-radius:4px; border:1px solid var(--line); align-items:center}
+  .stat .k{color:var(--muted); font-size:calc(11 * var(--u))}
+  .stat .v{font-variant-numeric:tabular-nums; font-weight:600; text-align:left; direction:ltr; color:var(--ink)}
+  .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
+
+  /* layer / object rows */
+  .objlist{max-height:calc(168 * var(--u)); overflow:auto; border:1px solid var(--line); border-radius:4px;
+    margin-bottom:calc(6 * var(--u)); background:var(--field)}
+  .objlist:empty{display:none}
+  .objrow{display:flex; align-items:center; gap:calc(4 * var(--u)); padding:calc(2 * var(--u)) calc(4 * var(--u));
+    font-size:calc(11.5 * var(--u)); min-height:var(--ctl-h); border-bottom:1px solid var(--line)}
+  .objrow:last-child{border-bottom:0}
+  .objrow.on{background:var(--sel)}
+  .objrow:hover{background:var(--tint6)}
+  .objrow .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer}
+  .objrow input.nm{border:1px solid transparent; background:transparent; color:inherit; font:inherit;
+    padding:calc(1 * var(--u)) calc(2 * var(--u)); border-radius:3px; min-width:0}
+  .objrow input.nm:focus{border-color:var(--accent); background:var(--panel); outline:none}
+  .objrow .ib,.sech .ib{width:calc(18 * var(--u)); height:calc(18 * var(--u)); flex:none; border-radius:3px;
+    border:1px solid var(--line); background:var(--btn); color:var(--ink2); font-size:calc(11 * var(--u));
+    line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center}
+  .objrow .ib:hover,.sech .ib:hover{background:var(--tint6)}
+  .objrow .ib.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+
+  /* selection panel */
+  .selpanel{font-size:calc(11.5 * var(--u)); display:flex; flex-direction:column; gap:calc(4 * var(--u))}
+  .selpanel:empty{display:none}
+  .selpanel .row2{display:flex; justify-content:space-between; gap:calc(8 * var(--u)); padding:calc(2 * var(--u)) 0}
+  .selpanel .k{color:var(--muted)}
+  .selpanel .v{font-variant-numeric:tabular-nums; direction:ltr; color:var(--ink)}
+  .selpanel .acts{display:flex; gap:calc(6 * var(--u)); margin-top:calc(4 * var(--u))}
+  .selpanel .acts button{flex:1; font-size:calc(11.5 * var(--u))}
+
+  /* restore notice */
+  .note{background:var(--field); border:1px solid var(--line2); color:var(--ink2);
+    padding:calc(8 * var(--u)) calc(9 * var(--u)); border-radius:4px; font-size:calc(11 * var(--u)); margin-bottom:calc(8 * var(--u))}
+
+  /* ---------- status bar ---------- */
+  .statusbar{flex:none; height:var(--status-h); display:flex; align-items:center; gap:calc(10 * var(--u));
+    padding:0 calc(8 * var(--u)); background:var(--panel); border-top:1px solid var(--line);
+    font-size:calc(11 * var(--u)); color:var(--muted); direction:ltr; overflow:hidden; white-space:nowrap}
+  .statusbar .sbhint{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; direction:rtl; text-align:left}
+  .statusbar .sb-r{flex:none; display:flex; align-items:center; gap:calc(10 * var(--u))}
+  .statusbar .sb{display:flex; align-items:center; gap:calc(4 * var(--u))}
+  .statusbar .sb b{color:var(--ink2); font-weight:600; font-variant-numeric:tabular-nums}
+  .statusbar .sb b.num{direction:ltr}
+  .statusbar .sep{width:1px; height:calc(12 * var(--u)); background:var(--line)}
+  .statusbar .dot{width:calc(6 * var(--u)); height:calc(6 * var(--u)); border-radius:1px; background:var(--good)}
+
+  /* ---------- tooltip ---------- */
+  #tip{position:fixed; z-index:300; display:none; background:var(--tipbg); color:var(--tipink);
+    border-radius:4px; padding:calc(3 * var(--u)) calc(7 * var(--u)); font-size:calc(11 * var(--u));
+    white-space:nowrap; pointer-events:none; direction:rtl}
+  #tip .tk{color:var(--tipink); opacity:.6; margin-inline-start:calc(6 * var(--u)); font-variant-numeric:tabular-nums}
+
+  html[data-rulers="0"] .canvascol{grid-template-columns:0 1fr; grid-template-rows:0 1fr}
+  html[data-rulers="0"] .rulerH,html[data-rulers="0"] .rulerV,html[data-rulers="0"] .rcorner{display:none}
+
+  /* ---------- self-update bar ---------- */
+  #updateBar{position:fixed; top:0; left:0; right:0; z-index:99; background:var(--accent); color:var(--accent-ink);
+    font-size:calc(12 * var(--u)); height:var(--menu-h); display:flex; gap:calc(8 * var(--u)); align-items:center; justify-content:center}
+  .spin{display:inline-block; width:calc(11 * var(--u)); height:calc(11 * var(--u));
+    border:calc(2 * var(--u)) solid currentColor; border-top-color:transparent; border-radius:50%;
+    animation:sp .7s linear infinite; vertical-align:-2px; opacity:.8}
   @keyframes sp{to{transform:rotate(360deg)}}
 
-  /* ---------- chrome: rail, panels, status bar, splitters ---------- */
-  .ltools{scrollbar-width:thin; width:var(--rail-w); flex:none; display:flex; flex-direction:column; gap:calc(1px*var(--ui));
-    padding:calc(4px*var(--ui)) calc(5px*var(--ui)); background:var(--panel); border-inline-end:1px solid var(--line);
-    align-items:center; overflow-y:auto; overflow-x:hidden}
-  .ltool{width:calc(26px*var(--ui)); height:calc(26px*var(--ui)); display:flex; align-items:center; justify-content:center;
-    flex:none; font-size:calc(15px*var(--ui)); padding:0; cursor:pointer; transition:background .12s,border-color .12s}
-  html[data-rail="full"] .ltools{width:calc(168px*var(--ui)); align-items:stretch}
-  html[data-rail="full"] .ltool .lbl{overflow:hidden; text-overflow:ellipsis}
-  html[data-rail="full"] .ltool{width:auto; justify-content:flex-start; gap:calc(8px*var(--ui)); padding:0 calc(9px*var(--ui))}
-  .ltool .lbl{display:none; font-size:calc(12px*var(--ui)); white-space:nowrap; color:inherit}
-  html[data-rail="full"] .ltool .lbl{display:inline}
-  .lsep{height:1px; background:var(--line2); margin:calc(2px*var(--ui)) 0; width:100%; flex:none}
-  #railToggle{margin-bottom:calc(2px*var(--ui))}
-
-  .splitter{flex:none; width:calc(5px*var(--ui)); cursor:col-resize; background:transparent; position:relative; z-index:5}
-  #splitRail{position:absolute; top:0; bottom:0; width:calc(5px*var(--ui)); left:var(--rail-w); z-index:8}
-  .splitter:hover,.splitter.on{background:var(--accent)}
-
-  .objhead .pcol{width:calc(18px*var(--ui)); height:calc(18px*var(--ui)); flex:none;
-    line-height:1; font-size:calc(10px*var(--ui)); padding:0; opacity:.6; margin-inline-end:calc(6px*var(--ui))}
-  .objbox.collapsed .pbody{display:none}
-
-  .statusbar{flex:none; display:flex; align-items:center; gap:calc(9px*var(--ui)); padding:0 calc(11px*var(--ui));
-    height:var(--status-h); background:var(--panel2); border-top:1px solid var(--line); font-size:calc(11px*var(--ui));
-    color:var(--dim); white-space:nowrap; overflow:hidden}
-  .statusbar .sb{flex:none}
-  .statusbar .sb.wide{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}
-  .statusbar .dot{flex:none}
-  .statusbar .sb b{overflow:hidden; text-overflow:ellipsis}
-  .statusbar b{color:var(--ink2); font-weight:600}
-  .statusbar .sb{display:flex; gap:calc(5px*var(--ui)); align-items:center}
-  .statusbar .sb.end{margin-inline-start:auto}
-  .statusbar .dot{width:calc(7px*var(--ui)); height:calc(7px*var(--ui)); border-radius:50%; background:var(--good)}
-  .statusbar .sep{width:1px; height:calc(14px*var(--ui)); background:var(--line2)}
-
-  html[data-theme="light"] .toolbar{background:rgba(255,255,255,.94); box-shadow:var(--shadow)}
-  html[data-theme="light"] .stage{background:var(--canvas)}
-  html[data-theme="light"] .objbox{background:var(--panel)}
-  html[data-theme="light"] #offBox,html[data-theme="light"] #filletBox,html[data-theme="light"] #arrayBox,
-  html[data-theme="light"] #mirrorBox{background:var(--panel); box-shadow:var(--shadow)}
+  ::-webkit-scrollbar{width:calc(10 * var(--u)); height:calc(10 * var(--u))}
+  ::-webkit-scrollbar-thumb{background:var(--line2); border-radius:5px; border:calc(2 * var(--u)) solid var(--panel)}
+  ::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body>
 <div id="updateBar" hidden>
   <span class="spin"></span> <span id="updateMsg">بيتحدّث لأحدث نسخة…</span>
 </div>
-<header>
-  <h1>الراعي ل CNC</h1>
-  <span class="sub">صورة الرسمة ← خطوط مقفولة ← DXF يفتح في ArtCAM 2008 (R12، مم، Z=0)</span>
-  <div class="credits">
-    <span class="cred-line">برمجة و تطوير Adel Amin</span>
-    <span class="cred-line cred-phone" dir="ltr">01279260102</span>
+<div class="app">
+  <div class="menubar">
+    <div class="brand"><span class="bdot"></span>الراعي ل CNC</div>
+    <div class="menubaritems" id="menubar"></div>
+    <div class="credits">
+      <span class="cred-line">برمجة و تطوير Adel Amin</span>
+      <span class="cred-line cred-phone">01279260102</span>
+    </div>
   </div>
-</header>
 
-  <div class="menubar" id="menubar"></div>
-<main>
-  <div class="splitter" id="splitAside" title="اسحب تغيّر عرض اللوحات"></div>
-  <aside>
-    <div class="objbox">
-      <div class="objhead"><b>الطبقات</b> <span class="hintline" id="layCount"></span>
-        <button class="ib" id="layNew" title="طبقة جديدة">＋</button></div>
-      <div id="layList" class="objlist"></div>
-      <div class="row"><label>المختار يروح لـ</label><select id="layAssign"></select></div>
-      <div class="hintline" id="layHint">الطبقة الحالية بتستقبل أي رسم جديد.</div>
-    </div>
-    <div class="objbox">
-      <div class="objhead"><b>الكائنات</b> <span id="objCount" class="hintline"></span>
-        <button class="ib" id="objNew" title="كائن جديد (لوح فاضي للرسم)">＋</button></div>
-      <div id="objList" class="objlist"></div>
-      <div class="row"><label>اللوح</label>
-        <select id="boardsel">
-          <option value="1220x2440">لوح 1220 × 2440</option>
-          <option value="1350x3000" selected>الماكينة 1350 × 3000</option>
-          <option value="custom">مقاس مخصص…</option>
+  <div class="optbar" id="optbar">
+    <div class="ob-tool" id="obTool">اختيار</div>
+    <div class="ob-groups" id="obGroups">
+      <div class="ob-g on" data-g="select draw">
+        <label class="ob-chk"><input type="checkbox" id="snapGrid"> شبكة</label>
+        <select id="snapStep" title="خطوة الشبكة بالمليمتر">
+          <option value="1">1 مم</option>
+          <option value="5">5 مم</option>
+          <option value="10" selected>10 مم</option>
+          <option value="25">25 مم</option>
         </select>
+        <label class="ob-chk"><input type="checkbox" id="snapEnd"> نهايات</label>
+        <span class="ob-lbl">·</span>
+        <label class="ob-chk"><input type="checkbox" id="ortho"> قيد ٤٥°</label>
       </div>
-      <div class="row" id="boardCustom" hidden>
-        <input id="bw" type="number" value="1350" min="50" step="10" style="width:74px">
-        <input id="bh" type="number" value="3000" min="50" step="10" style="width:74px">
+      <div class="ob-g" data-g="text">
+        <span class="ob-lbl">الخط</span>
+        <select id="txtfont" title="الخط"></select>
+        <span class="ob-lbl">الارتفاع</span>
+        <input id="txtsize" type="number" value="60" min="5" step="5" title="ارتفاع الحرف (مم)">
+        <span class="ob-lbl">مم</span>
+        <span class="ob-lbl">التباعد</span>
+        <input id="txtspace" type="number" value="0" step="0.5" title="تباعد الحروف (مم)">
+        <button class="ob-btn primary" id="txtrun">حوّل النص لمسارات</button>
+      </div>
+      <div class="ob-g" data-g="import">
+        <span class="ob-lbl">عتبة</span>
+        <input id="thr" type="number" placeholder="تلقائي" min="1" max="254" title="عتبة الأسود (0–255)">
+        <span class="ob-lbl">تكبير</span>
+        <select id="up" title="التكبير قبل التحويل">
+          <option value="0">تلقائي</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+        <span class="ob-lbl">تفاصيل</span>
+        <input id="detail" type="range" min="1" max="10" step="1" value="6" title="مستوى التفاصيل">
+        <span class="ob-val" id="detVal">6</span>
+      </div>
+      <div class="ob-g" data-g="offset">
+        <div id="offBox" hidden>
+          <span class="ttl">إزاحة</span>
+          <input id="offD" type="number" step="0.5" value="5" title="المسافة بالمليمتر (سالب = للداخل)">
+          <span class="ob-lbl">مم</span>
+          <label class="chk"><input type="checkbox" id="offRound" checked> أركان مدوّرة</label>
+          <button class="mini" id="offApply">طبّق</button>
+          <button class="mini" id="offCancel">إلغاء</button>
+          <span class="hintline" id="offInfo"></span>
+        </div>
+      </div>
+      <div class="ob-g" data-g="fillet">
+        <div id="filletBox" hidden>
+          <span class="ttl">تدوير الأركان</span>
+          <input id="filR" type="number" step="0.5" min="0.1" value="3" title="نصف القطر بالمليمتر">
+          <span class="ob-lbl">مم</span>
+          <label class="chk"><input type="checkbox" id="filStraight"> شطف</label>
+          <button class="mini" id="filApply">طبّق</button>
+          <button class="mini" id="filCancel">إلغاء</button>
+          <span class="hintline" id="filInfo"></span>
+        </div>
+      </div>
+      <div class="ob-g" data-g="array">
+        <div id="arrayBox" hidden>
+          <span class="ttl">مصفوفة</span>
+          <select id="arrMode" title="طريقة التوزيع"><option value="grid">صفوف وأعمدة</option><option value="polar">حول دايرة</option></select>
+          <input id="arrCols" type="number" min="1" max="60" value="3" title="العدد في العرض">
+          <input id="arrRows" type="number" min="1" max="60" value="3" title="العدد في الطول">
+          <input id="arrDx" type="number" step="1" value="50" title="المسافة الأفقية (مم)">
+          <input id="arrDy" type="number" step="1" value="50" title="المسافة الرأسية (مم)">
+          <button class="mini" id="arrApply">طبّق</button>
+          <button class="mini" id="arrCancel">إلغاء</button>
+          <span class="hintline" id="arrInfo"></span>
+        </div>
+      </div>
+      <div class="ob-g" data-g="mirror">
+        <div id="mirrorBox" hidden>
+          <span class="ttl">عكس</span>
+          <select id="mirAxis" title="حول إيه؟">
+            <option value="obj">حول الكائن</option>
+            <option value="board">حول منتصف اللوح</option>
+          </select>
+          <button class="mini" id="mirH">أفقي</button>
+          <button class="mini" id="mirV">رأسي</button>
+          <label class="chk"><input type="checkbox" id="mirKeep" checked> سيب الأصل</label>
+          <button class="mini" id="mirCancel">إلغاء</button>
+          <span class="hintline" id="mirInfo"></span>
+        </div>
+      </div>
+      <div class="ob-g" data-g="bool">
+        <span class="ob-lbl" id="obBoolInfo">كليك على الشكل التاني · Esc يلغي</span>
+      </div>
+      <div class="ob-g" data-g="pen">
+        <span class="ob-lbl">كليك يحط نقطة · كليك على أول نقطة يقفل · Enter يخلص</span>
+      </div>
+      <div class="ob-g" data-g="node">
+        <span class="ob-lbl">دبل كليك يضيف نقطة · Delete يمسح · Alt+كليك يمسح نقطة</span>
       </div>
     </div>
-    <div class="objbox">
-      <div class="objhead"><b>خصائص</b> <span class="hintline" id="propsHint"></span></div>
-      <div id="props" hidden>
-        <div class="row"><label>X (مم)</label><input id="pX" type="number" step="1"></div>
-        <div class="row"><label>Y (مم)</label><input id="pY" type="number" step="1"></div>
-        <div class="row"><label>العرض (مم)</label><input id="pW" type="number" step="1" min="0.5"></div>
-        <div class="row"><label>الدوران (°)</label><input id="pR" type="number" step="1"></div>
-        <div class="acts"><button class="mini" id="pDup" title="Ctrl+D">نسخة</button>
-          <button class="mini" id="pFwd">لقدام</button><button class="mini" id="pBack">لورا</button></div>
-      </div>
-      <div class="hintline" id="propsEmpty">مفيش كائن مختار — كليك على كائن في اللوحة يظهر مكانه ومقاسه.</div>
-    </div>
-    <div class="objbox">
-      <div class="objhead"><b>المختار</b> <span class="hintline" id="selCount"></span></div>
-      <div id="selPanel" class="selpanel"></div>
-    </div>
-    <div id="restoreBar" class="note" hidden>
-      <div id="restoreMsg">فيه شغل محفوظ من آخر مرة.</div>
-      <div style="display:flex;gap:6px;margin-top:7px">
-        <button class="mini" id="restoreYes">استرجعه</button>
-        <button class="mini" id="restoreNo">امسحه</button>
-      </div>
-    </div>
+  </div>
 
-    <label class="drop" id="drop">
-      <input type="file" id="file" accept="image/*,.dxf,application/dxf" hidden>
-      <b id="dropTitle">اسحب صورة الرسمة أو ملف DXF هنا</b>
-      <span id="dropSub">صورة PNG/JPG تحوّلها لخطوط، أو ملف DXF جاهز تحوّله R12 بمقاسات مم</span>
-    </label>
-
-    <div id="kindBox" hidden>
-      <div class="stat" style="margin-bottom:6px"><span class="k">نوع المدخل</span><span class="v" id="kindVal">—</span></div>
-      <div class="hintline" id="kindWhy"></div>
-      <button class="mini" id="kindSwap" style="margin-top:6px">اعتبرها النوع التاني</button>
-    </div>
-
-    <div class="modes" id="modes">
-      <label class="on"><input type="radio" name="jobmode" value="cut" checked><b>قص</b><span>خطين مقفولين حول كل خط</span></label>
-      <label><input type="radio" name="jobmode" value="engrave"><b>نقش</b><span>خط واحد في النص (V-bit)</span></label>
-      <label><input type="radio" name="jobmode" value="relief"><b>حفر بارز</b><span>السطوع = عمق</span></label>
-    </div>
-
-    <div class="row"><label>مستوى التفاصيل <b id="detVal">6</b></label>
-      <input id="detail" type="range" min="1" max="10" step="1" value="6">
-    </div>
-    <div class="hintline" id="detInfo">6 = الافتراضي المتوازن · 1 = أقل نقط وأشكال أنضف · 10 = تفاصيل أكتر وملف أكبر</div>
-
-    <div class="row"><label>مقاس شغلة الماكينة (مم)</label>
-      <input id="boardw" type="number" value="1350" min="100" step="10" style="width:74px">
-      <input id="boardh" type="number" value="3000" min="100" step="10" style="width:74px">
-    </div>
-    <div class="hintline" id="boardInfo">—</div>
-    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="1220" min="10" step="10"></div>
-    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="2440" min="10" step="10"></div>
-    <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
-    <style>#rowLibGroup,#rowLibTool{display:block}#rowLibGroup label,#rowLibTool label{display:block;margin-bottom:4px}#libgroup,#libtool{width:100%;max-width:100%;min-width:0;box-sizing:border-box}</style>
-    <details id="textBox">
-      <summary>نص لمسارات (عربي/إنجليزي)</summary>
-      <div class="row" style="display:block">
-        <textarea id="txt" rows="3" placeholder="اكتب الكلمة أو الآية هنا" style="width:100%;box-sizing:border-box"></textarea>
-      </div>
-      <div class="row"><label>الخط</label><select id="txtfont"></select></div>
-      <div class="row"><label>ملف خط من عنده (TTF/OTF)</label><input id="txtfile" type="file" accept=".ttf,.otf,.woff,.woff2" style="max-width:150px"></div>
-      <div class="row"><label>ارتفاع الحرف (مم)</label><input id="txtsize" type="number" value="60" min="5" step="5"></div>
-      <div class="row"><label>تباعد الحروف (مم)</label><input id="txtspace" type="number" value="0" step="0.5"></div>
-      <button class="mini" id="txtrun">حوّل النص لمسارات</button>
-      <div class="hintline" id="txtinfo">النص بيتحوّل خطوط بنفس محرك الرسم، فكل فحص (خطوط مفتوحة، مقاس البنطة، تقليل النود) بيشتغل عليه زي أي رسمة.</div>
-    </details>
-    <div class="row" id="rowLibGroup"><label>مكتبة بنط ArtCAM</label><select id="libgroup"></select></div>
-    <div class="row" id="rowLibTool"><label>البنطة</label><select id="libtool"></select></div>
-    <div class="hintline" id="libinfo">بنطة مخصصة — المقاسات من الحقول تحت.</div>
-    <div class="row" id="rowBitFlat"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
-    <div class="row" id="rowBitType"><label>نوع البنطة</label>
-      <select id="bittype"><option value="v" selected>V-bit (سن)</option><option value="flat">بنطة عادية</option><option value="ball">بنطة كروية</option></select>
-    </div>
-    <div class="row" id="rowAngle"><label>زاوية السن</label>
-      <select id="bitangle"><option value="120" selected>V120</option><option value="90">V90</option><option value="60">V60</option><option value="free">مخصص</option></select>
-    </div>
-    <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
-    <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
-    <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
-    <div class="row" id="rowFeed"><label>سرعة القص (مم/دقيقة)</label><input id="feed" type="number" value="1200" min="100" step="100"></div>
-    <div class="row" id="rowThick"><label>تخانة الخشب (مم)</label><input id="thickness" type="number" value="18" min="1" step="1"></div>
-    <div class="row" id="rowFit"><label>أقصى انحراف (مم)</label>
-      <select id="fittol"><option value="0.05">0.05</option><option value="0.1" selected>0.10</option><option value="0.2">0.20</option></select>
-    </div>
-
-    <details>
-      <summary>إعدادات متقدمة</summary>
-      <div class="row"><label>التكبير قبل التحويل</label>
-        <select id="up"><option value="0">تلقائي</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-      </div>
-      <div class="row"><label>عتبة الأسود (0–255)</label><input id="thr" type="number" placeholder="تلقائي" min="1" max="254"></div>
-      <label class="chk"><input type="checkbox" id="close" checked> إغلاق الفتحات الصغيرة (1 بكسل)</label>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="dotscreen" checked> استبدال شبكة النقط بفتحات تعدي البنطة</label>
-      <div class="row" style="margin-top:8px"><label>أصغر شكل يتشال (مم²)</label>
-        <input id="speck" type="number" value="0.5" min="0.05" step="0.1">
-      </div>
-    </details>
-
-    <div id="reliefBox" hidden>
-      <div class="row"><label>أقصى عمق (مم)</label><input id="rdepth" type="number" value="6" min="0.5" step="0.5"></div>
-      <div class="row"><label>عدد مستويات العمق</label><input id="rlevels" type="number" value="8" min="2" max="40" step="1"></div>
-      <label class="chk"><input type="checkbox" id="rinv"> اعكس (الفاتح هو البارز)</label>
-    </div>
-
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="photo"> صورة فوتوغرافية (إضاءة غير مستوية)</label>
-    <div class="hintline" id="photoInfo" hidden></div>
-
-    <button class="primary" id="run" disabled>حوّل الرسمة</button>
-    <button id="export" disabled>نزّل DXF</button>
-    <button id="exportPng" hidden>نزّل خريطة الارتفاع PNG</button>
-    <button id="exportSvg" disabled>نزّل SVG</button>
-    <button id="saveProject" disabled title="Ctrl+S">احفظ المشروع</button>
-    <button id="openProject">افتح مشروع</button>
-    <input type="file" id="projectFile" accept=".cncproj,.json,application/json" hidden>
-    <div id="stats"></div>
-    <div class="hint">
-      البرنامج بيطلّع <b>الشكل فقط</b>: خطوط مقفولة، من غير مسارات بنطة ومن غير offsets.
-      إنت بتظبط البنطة والمسارات في ArtCAM.
-    </div>
-  </aside>
-
-  <section class="stage" id="stage">
-    <div class="ltools" id="ltools">
-      <button class="ltool" id="railToggle" title="طي أو فتح شريط الأدوات">»</button>
+  <div class="ws">
+    <div class="rail" id="ltools">
+      <button class="ltool" id="railToggle" data-tip="أسماء الأدوات" data-key="">
+        <svg viewBox="0 0 24 24"><path d="M7 6l5 6-5 6M13 6l5 6-5 6"/></svg><span class="lbl">أسماء</span>
+      </button>
       <span class="lsep"></span>
-      <button class="ltool on" id="tSel" title="اختيار وتحريك (Esc)">⬉</button>
+      <button class="ltool on" id="tSel" data-tip="اختيار وتحريك" data-key="Esc">
+        <svg viewBox="0 0 24 24"><path d="M5 3l6 17 2.5-6.5L20 11z"/></svg><span class="lbl">اختيار</span>
+      </button>
       <span class="lsep"></span>
-      <button class="ltool" id="tLine" title="رسم — خط">／</button>
-      <button class="ltool" id="tArc" title="رسم — قوس">◜</button>
-      <button class="ltool" id="tRect" title="رسم — مستطيل">▭</button>
-      <button class="ltool" id="tCircle" title="رسم — دايرة">◯</button>
-      <button class="ltool" id="tText" title="رسم — نص لمسارات">T</button>
-      <button class="ltool" id="tPen" title="رسم — قلم بيزيه: كليك يحط نقطة، اسحب تطلع المقبضين، كليك على أول نقطة يقفل، Enter يخلص">✎</button>
+      <button class="ltool" id="tLine" data-tip="خط" data-key="L">
+        <svg viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg><span class="lbl">خط</span>
+      </button>
+      <button class="ltool" id="tArc" data-tip="قوس" data-key="A">
+        <svg viewBox="0 0 24 24"><path d="M4 19a11 11 0 0 1 16 0"/><path d="M4 19v-3M20 19v-3"/></svg><span class="lbl">قوس</span>
+      </button>
+      <button class="ltool" id="tRect" data-tip="مستطيل" data-key="R">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></svg><span class="lbl">مستطيل</span>
+      </button>
+      <button class="ltool" id="tCircle" data-tip="دايرة" data-key="C">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span class="lbl">دايرة</span>
+      </button>
+      <button class="ltool" id="tText" data-tip="نص لمسارات" data-key="T">
+        <svg viewBox="0 0 24 24"><path d="M6 5h12M12 5v14M9 19h6"/></svg><span class="lbl">نص</span>
+      </button>
+      <button class="ltool" id="tPen" data-tip="قلم بيزيه" data-key="P">
+        <svg viewBox="0 0 24 24"><path d="M4 20l1-4 9-9 3 3-9 9z"/><path d="M14 6l3 3"/></svg><span class="lbl">قلم</span>
+      </button>
       <span class="lsep"></span>
-      <button class="ltool" id="tNode" title="تعديل — تحرير النقط (Delete يمسح النقطة)">⌗</button>
-      <button class="ltool" id="tJoin" title="تعديل — اوصل طرفين">⇄</button>
-      <button class="ltool" id="tMeasure" title="تعديل — قياس المسافة">↔</button>
+      <button class="ltool" id="tNode" data-tip="تحرير النقط" data-key="N">
+        <svg viewBox="0 0 24 24"><path d="M5 19c0-8 4-13 14-13"/><path d="M3 17h4v4H3zM17 4h4v4h-4z"/></svg><span class="lbl">نقط</span>
+      </button>
+      <button class="ltool" id="tJoin" data-tip="اوصل طرفين" data-key="J">
+        <svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7"/><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span class="lbl">وصل</span>
+      </button>
+      <button class="ltool" id="tMeasure" data-tip="قياس المسافة" data-key="M">
+        <svg viewBox="0 0 24 24"><path d="M4 12h16M4 8v8M20 8v8"/></svg><span class="lbl">قياس</span>
+      </button>
+      <button class="ltool" id="tOffset" data-tip="إزاحة" data-key="O">
+        <svg viewBox="0 0 24 24"><path d="M4 4h9v9H4z"/><path d="M11 11h9v9h-9z"/></svg><span class="lbl">إزاحة</span>
+      </button>
+      <button class="ltool" id="tFillet" data-tip="تدوير الأركان" data-key="F">
+        <svg viewBox="0 0 24 24"><path d="M4 20V11a7 7 0 0 1 7-7h9"/><path d="M4 20h4M20 4v4" opacity=".45"/></svg><span class="lbl">تدوير</span>
+      </button>
+      <button class="ltool" id="tWeld" data-tip="دمج" data-key="U">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span class="lbl">دمج</span>
+      </button>
+      <button class="ltool" id="tSub" data-tip="طرح" data-key="S">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><path d="M15 6.2a5.8 5.8 0 0 1 0 11.6"/></svg><span class="lbl">طرح</span>
+      </button>
+      <button class="ltool" id="tInter" data-tip="تقاطع" data-key="I">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/><path d="M12 7.2v9.6" opacity=".45"/></svg><span class="lbl">تقاطع</span>
+      </button>
       <span class="lsep"></span>
-      <button class="ltool" id="tOffset" title="تحويل — إزاحة: توسيع أو تضييق الشكل المختار (O)">⧈</button>
-      <button class="ltool" id="tWeld" title="تحويل — دمج: يوحد الشكل المختار مع الشكل اللي هتكليك عليه">⧉</button>
-      <button class="ltool" id="tSub" title="تحويل — طرح: يشيل الشكل اللي هتكليك عليه من الشكل المختار">⊖</button>
-      <button class="ltool" id="tInter" title="تحويل — تقاطع: يسيب الجزء المشترك بس">⊗</button>
-      <button class="ltool" id="tFillet" title="تحويل — تدوير الأركان بنصف قطر">◠</button>
+      <button class="ltool" id="tArray" data-tip="مصفوفة" data-key="X">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span class="lbl">مصفوفة</span>
+      </button>
+      <button class="ltool" id="tMirror" data-tip="عكس" data-key="K">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L3 12l6 5zM15 7l6 5-6 5z"/></svg><span class="lbl">عكس</span>
+      </button>
       <span class="lsep"></span>
-      <button class="ltool" id="tArray" title="ترتيب — مصفوفة: يكرّر الشكل صفوف وأعمدة أو حول دايرة">⊞</button>
-      <button class="ltool" id="tMirror" title="ترتيب — عكس: أفقي أو رأسي">⇋</button>
-      <span class="lsep"></span>
-      <button class="ltool" id="tImport" title="ملف — استورد صورة">⬆</button>
-      <button class="ltool" id="lUndo" title="تراجع (Ctrl+Z)">↶</button>
-      <button class="ltool" id="lRedo" title="إعادة (Ctrl+Y)">↷</button>
-      <button class="ltool" id="lFit" title="ملاءمة (Ctrl+0)">⤢</button>
-      <button class="ltool" id="l3d" title="معاينة 3D">◫</button>
+      <button class="ltool" id="tImport" data-tip="استورد صورة" data-key="Ctrl+I">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg><span class="lbl">استيراد</span>
+      </button>
+      <button class="ltool" id="lUndo" data-tip="تراجع" data-key="Ctrl+Z">
+        <svg viewBox="0 0 24 24"><path d="M8 7L3 12l5 5"/><path d="M3 12h10a5 5 0 0 1 0 10h-2"/></svg><span class="lbl">تراجع</span>
+      </button>
+      <button class="ltool" id="lRedo" data-tip="إعادة" data-key="Ctrl+Y">
+        <svg viewBox="0 0 24 24"><path d="M16 7l5 5-5 5"/><path d="M21 12H11a5 5 0 0 0 0 10h2"/></svg><span class="lbl">إعادة</span>
+      </button>
+      <button class="ltool" id="lFit" data-tip="ملاءمة" data-key="Ctrl+0">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">ملاءمة</span>
+      </button>
+      <button class="ltool" id="l3d" data-tip="معاينة 3D" data-key="3">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3v18M4 7.5l8 4.5 8-4.5"/></svg><span class="lbl">3D</span>
+      </button>
     </div>
-    <div class="splitter" id="splitRail" title="اسحب تغيّر عرض الشريط"></div>
-    <div class="hintline" id="editHint" style="margin:0 0 4px"></div>
-    <div id="arrayBox" hidden>
-      <span class="ttl">مصفوفة</span>
-      <select id="arrMode" title="طريقة التوزيع"><option value="grid">صفوف وأعمدة</option><option value="polar">حول دايرة</option></select>
-      <input id="arrCols" type="number" min="1" max="60" value="3" style="width:52px" title="العدد في العرض (أو العدد الكلي في الدايرة)">
-      <input id="arrRows" type="number" min="1" max="60" value="3" style="width:52px" title="العدد في الطول">
-      <input id="arrDx" type="number" step="1" value="50" style="width:66px" title="المسافة الأفقية بالمليمتر">
-      <input id="arrDy" type="number" step="1" value="50" style="width:66px" title="المسافة الرأسية بالمليمتر">
-      <button class="mini" id="arrApply">طبّق</button>
-      <button class="mini" id="arrCancel">إلغاء</button>
-      <span class="hintline" id="arrInfo"></span>
+
+    <div class="canvascol">
+      <div class="rcorner" id="rCorner">مم</div>
+      <div class="rulerH" id="rulerH"><canvas id="rulerHc"></canvas></div>
+      <div class="rulerV" id="rulerV"><canvas id="rulerVc"></canvas></div>
+      <div id="stage">
+        <canvas id="view"></canvas>
+        <canvas id="ovl"></canvas>
+        <div id="emptyState" hidden>
+          <div class="et">لوح فاضي</div>
+          <div class="es">استورد صورة الرسمة وتحوّلها لخطوط مقفولة، أو ابدأ برسم مستطيل.</div>
+          <div class="eact">
+            <button id="emptyImport">استيراد صورة</button>
+            <button id="emptyRect">مستطيل جديد</button>
+          </div>
+        </div>
+        <div class="navstrip" id="toolbar">
+          <label><input type="checkbox" id="showSrc" checked> الصورة الأصلية</label>
+          <label><input type="checkbox" id="showVec" checked> الخطوط</label>
+          <span class="nsep"></span>
+          <button class="mini" id="toggle3d">3D</button>
+          <button class="mini" id="fit" title="ملاءمة">ملاءمة</button>
+          <button class="mini" id="undo" title="تراجع" disabled>↶</button>
+          <button class="mini" id="redo" title="إعادة" disabled>↷</button>
+        </div>
+        <canvas id="view3d" hidden></canvas>
+        <div id="p3bar" hidden>
+          <button class="mini" id="p3top">من فوق</button>
+          <button class="mini" id="p3persp">منظور</button>
+          <button class="mini" id="p3reset">إعادة الضبط</button>
+          <span id="p3info"></span>
+        </div>
+        <div id="p3prog" hidden><span class="spin"></span> <span id="p3progTxt">جاري حساب العمق…</span></div>
+        <div id="p3note" hidden></div>
+      </div>
     </div>
-    <div id="mirrorBox" hidden>
-      <span class="ttl">عكس</span>
-      <select id="mirAxis" title="حول إيه؟" style="background:var(--field);border:1px solid #26303d;color:#c8d3e0;border-radius:6px;padding:2px 4px">
-        <option value="obj">حول الكائن</option>
-        <option value="board">حول منتصف اللوح</option>
-      </select>
-      <button class="mini" id="mirH">أفقي</button>
-      <button class="mini" id="mirV">رأسي</button>
-      <label class="chk" style="display:inline-flex;margin:0 6px"><input type="checkbox" id="mirKeep" checked> سيب الأصل</label>
-      <button class="mini" id="mirCancel">إلغاء</button>
-      <span class="hintline" id="mirInfo"></span>
+
+    <div class="splitter" id="splitAside" title="اسحب تغيّر عرض اللوحة"></div>
+
+    <aside id="dock" data-collapsed="0">
+      <div class="docktabs">
+        <button class="dtab on" data-tab="layers">الطبقات <span class="dcount" id="dtabLayers"></span></button>
+        <button class="dtab" data-tab="props">خصائص</button>
+        <button class="dtab" data-tab="sel">المختار</button>
+        <button class="dcollapse" id="dockCollapse" data-tip="اطوي اللوحة" data-key="">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="dockbody" id="dockBody">
+
+        <div class="pane on" data-pane="layers">
+          <div class="sec">
+            <div class="sech"><b>الطبقات</b><span id="layCount"></span>
+              <button class="ib" id="layNew" title="طبقة جديدة">＋</button></div>
+            <div id="layList" class="objlist"></div>
+            <div class="row"><label>المختار يروح لـ</label><select id="layAssign"></select></div>
+            <div class="hintline" id="layHint">الطبقة الحالية بتستقبل أي رسم جديد.</div>
+          </div>
+          <div class="sec">
+            <div class="sech"><b>الكائنات</b><span id="objCount"></span>
+              <button class="ib" id="objNew" title="كائن جديد (لوح فاضي للرسم)">＋</button></div>
+            <div id="objList" class="objlist"></div>
+            <div class="row"><label>اللوح</label>
+              <select id="boardsel">
+                <option value="1220x2440">لوح 1220 × 2440</option>
+                <option value="1350x3000" selected>الماكينة 1350 × 3000</option>
+                <option value="custom">مقاس مخصص…</option>
+              </select>
+            </div>
+            <div class="row" id="boardCustom" hidden>
+              <input id="bw" type="number" value="1350" min="50" step="10" title="العرض (مم)">
+              <input id="bh" type="number" value="3000" min="50" step="10" title="الطول (مم)">
+              <span class="hintline">مم</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="props">
+          <div class="sec">
+            <div class="sech"><b>الكائن</b><span id="propsHint"></span></div>
+            <div id="props" hidden>
+              <div class="row"><label>X (مم)</label><input id="pX" type="number" step="1"></div>
+              <div class="row"><label>Y (مم)</label><input id="pY" type="number" step="1"></div>
+              <div class="row"><label>العرض (مم)</label><input id="pW" type="number" step="1" min="0.5"></div>
+              <div class="row"><label>الدوران (°)</label><input id="pR" type="number" step="1"></div>
+              <div class="acts">
+                <button class="mini" id="pDup" title="Ctrl+D">نسخة</button>
+                <button class="mini" id="pFwd">لقدام</button>
+                <button class="mini" id="pBack">لورا</button>
+              </div>
+            </div>
+            <div class="hintline" id="propsEmpty">مفيش كائن مختار — كليك على كائن في اللوحة يظهر مكانه ومقاسه.</div>
+          </div>
+
+          <div class="sec">
+            <div class="sech"><b>المدخل</b></div>
+            <label class="drop" id="drop">
+              <input type="file" id="file" accept="image/*,.dxf,application/dxf" hidden>
+              <b id="dropTitle">اسحب صورة الرسمة أو ملف DXF هنا</b>
+              <span id="dropSub">صورة PNG/JPG تحوّلها لخطوط، أو ملف DXF جاهز تحوّله R12 بمقاسات مم</span>
+            </label>
+            <div id="kindBox" hidden>
+              <div class="stat"><span class="k">نوع المدخل</span><span class="v" id="kindVal">—</span></div>
+              <div class="hintline" id="kindWhy"></div>
+              <button class="mini" id="kindSwap" style="margin-top:4px">اعتبرها النوع التاني</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sech"><b>الشغل</b></div>
+            <div class="modes" id="modes">
+              <label class="on"><input type="radio" name="jobmode" value="cut" checked><b>قص</b><span>خطين مقفولين حول كل خط</span></label>
+              <label><input type="radio" name="jobmode" value="engrave"><b>نقش</b><span>خط واحد في النص (V-bit)</span></label>
+              <label><input type="radio" name="jobmode" value="relief"><b>حفر بارز</b><span>السطوع = عمق</span></label>
+            </div>
+            <div class="hintline" id="detInfo">6 = الافتراضي المتوازن · 1 = أقل نقط وأشكال أنضف · 10 = تفاصيل أكتر وملف أكبر</div>
+          </div>
+
+          <div class="sec">
+            <div class="sech"><b>الحجم</b></div>
+            <div class="row"><label>مساحة الماكينة</label>
+              <input id="boardw" type="number" value="1350" min="100" step="10" title="عرض الماكينة (مم)">
+              <input id="boardh" type="number" value="3000" min="100" step="10" title="طول الماكينة (مم)">
+            </div>
+            <div class="hintline" id="boardInfo">—</div>
+            <div class="row"><label>العرض النهائي</label><input id="wmm" type="number" value="1220" min="10" step="10"></div>
+            <div class="row"><label>الارتفاع النهائي</label><input id="hmm" type="number" value="2440" min="10" step="10"></div>
+            <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة</label>
+          </div>
+
+          <div class="sec">
+            <div class="sech"><b>البنطة</b></div>
+            <div class="row" id="rowLibGroup"><label>مكتبة ArtCAM</label><select id="libgroup"></select></div>
+            <div class="row" id="rowLibTool"><label>البنطة</label><select id="libtool"></select></div>
+            <div class="hintline" id="libinfo">بنطة مخصصة — المقاسات من الحقول تحت.</div>
+            <div class="row" id="rowBitFlat"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
+            <div class="row" id="rowBitType"><label>نوع البنطة</label>
+              <select id="bittype"><option value="v" selected>V-bit (سن)</option><option value="flat">بنطة عادية</option><option value="ball">بنطة كروية</option></select>
+            </div>
+            <div class="row" id="rowAngle"><label>زاوية السن</label>
+              <select id="bitangle"><option value="120" selected>V120</option><option value="90">V90</option><option value="60">V60</option><option value="free">مخصص</option></select>
+            </div>
+            <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
+            <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
+            <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
+            <div class="row" id="rowFeed"><label>سرعة القص (مم/دقيقة)</label><input id="feed" type="number" value="1200" min="100" step="100"></div>
+            <div class="row" id="rowThick"><label>تخانة الخشب (مم)</label><input id="thickness" type="number" value="18" min="1" step="1"></div>
+            <div class="row" id="rowFit"><label>أقصى انحراف (مم)</label>
+              <select id="fittol"><option value="0.05">0.05</option><option value="0.1" selected>0.10</option><option value="0.2">0.20</option></select>
+            </div>
+          </div>
+
+          <div class="sec">
+            <details>
+              <summary>إعدادات متقدمة</summary>
+              <label class="chk"><input type="checkbox" id="close" checked> إغلاق الفتحات الصغيرة (1 بكسل)</label>
+              <label class="chk"><input type="checkbox" id="dotscreen" checked> استبدال شبكة النقط بفتحات تعدي البنطة</label>
+              <div class="row"><label>أصغر شكل يتشال (مم²)</label>
+                <input id="speck" type="number" value="0.5" min="0.05" step="0.1">
+              </div>
+              <div id="reliefBox" hidden>
+                <div class="row"><label>أقصى عمق (مم)</label><input id="rdepth" type="number" value="6" min="0.5" step="0.5"></div>
+                <div class="row"><label>عدد مستويات العمق</label><input id="rlevels" type="number" value="8" min="2" max="40" step="1"></div>
+                <label class="chk"><input type="checkbox" id="rinv"> اعكس (الفاتح هو البارز)</label>
+              </div>
+              <label class="chk"><input type="checkbox" id="photo"> صورة فوتوغرافية (إضاءة غير مستوية)</label>
+              <div class="hintline" id="photoInfo" hidden></div>
+            </details>
+            <details id="textBox">
+              <summary>نص لمسارات (عربي/إنجليزي)</summary>
+              <div class="row" style="display:block;height:auto">
+                <textarea id="txt" rows="3" placeholder="اكتب الكلمة أو الآية هنا"></textarea>
+              </div>
+              <div class="row"><label>ملف خط من عنده</label><input id="txtfile" type="file" accept=".ttf,.otf,.woff,.woff2"></div>
+              <div class="hintline" id="txtinfo">النص بيتحوّل خطوط بنفس محرك الرسم، فكل فحص بيشتغل عليه زي أي رسمة.</div>
+            </details>
+          </div>
+
+          <div id="stats"></div>
+
+          <div class="dockfoot">
+            <button class="btn primary" id="run" disabled>حوّل الرسمة</button>
+            <div class="two">
+              <button class="btn" id="export" disabled>نزّل DXF</button>
+              <button class="btn" id="exportSvg" disabled>نزّل SVG</button>
+              <button class="btn" id="saveProject" disabled title="Ctrl+S">احفظ المشروع</button>
+              <button class="btn" id="openProject">افتح مشروع</button>
+            </div>
+            <button class="btn" id="exportPng" hidden>نزّل خريطة الارتفاع PNG</button>
+            <input type="file" id="projectFile" accept=".cncproj,.json,application/json" hidden>
+            <div class="hint">البرنامج بيطلّع <b>الشكل فقط</b>: خطوط مقفولة، من غير مسارات بنطة ومن غير offsets. إنت بتظبط البنطة والمسارات في ArtCAM.</div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="sel">
+          <div class="sec">
+            <div class="sech"><b>المختار</b><span id="selCount"></span></div>
+            <div id="selPanel" class="selpanel"></div>
+          </div>
+          <div id="restoreBar" class="note" hidden>
+            <div id="restoreMsg">فيه شغل محفوظ من آخر مرة.</div>
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <button class="mini" id="restoreYes">استرجعه</button>
+              <button class="mini" id="restoreNo">امسحه</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div id="dockstrip">
+        <button class="stool" data-tab="layers" data-tip="الطبقات" data-key="">
+          <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        </button>
+        <button class="stool" data-tab="props" data-tip="خصائص" data-key="">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 5v4M15 10v4M8 15v4"/></svg>
+        </button>
+        <button class="stool" data-tab="sel" data-tip="المختار" data-key="">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+        <span class="lsep"></span>
+        <button class="stool" id="dockExpand" data-tip="افتح اللوحة" data-key="">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="statusbar" id="statusbar">
+    <span class="sbhint" id="editHint"></span>
+    <div class="sb-r">
+      <span class="sb" id="sbZoomItem"><b class="num" id="zoomInfo"></b></span>
+      <span class="sep" id="sbZoomSep"></span>
+      <span class="sb"><b class="num" id="sbCur">—</b></span>
+      <span class="sep"></span>
+      <span class="sb">الطبقة <b id="sbLayer">DECOR</b></span>
+      <span class="sep"></span>
+      <span class="sb">المختار <b class="num" id="sbSel">مفيش</b></span>
+      <span class="sep"></span>
+      <span class="sb">الخطوط <b class="num" id="sbPaths">0</b> · النقط <b class="num" id="sbPts">0</b></span>
+      <span class="sep"></span>
+      <span class="sb"><span class="dot"></span><b id="sbMode">قص</b></span>
+      <span class="sep"></span>
+      <span class="sb">اللوح <b class="num" id="sbBoard">1350×3000 مم</b></span>
     </div>
-    <div id="filletBox" hidden>
-      <span class="ttl">تدوير الأركان</span>
-      <input id="filR" type="number" step="0.5" min="0.1" value="3" style="width:70px" title="نصف القطر بالمليمتر">
-      <label class="chk" style="display:inline-flex;margin:0 6px"><input type="checkbox" id="filStraight"> شطف (خط مستقيم)</label>
-      <button class="mini" id="filApply">طبّق</button>
-      <button class="mini" id="filCancel">إلغاء</button>
-      <span class="hintline" id="filInfo"></span>
-    </div>
-    <div id="offBox" hidden>
-      <span class="ttl">إزاحة</span>
-      <input id="offD" type="number" step="0.5" value="5" style="width:74px" title="المسافة بالمليمتر (سالب = للداخل)">
-      <label class="chk" style="display:inline-flex;margin:0 6px"><input type="checkbox" id="offRound" checked> أركان مدوّرة</label>
-      <button class="mini" id="offApply">طبّق</button>
-      <button class="mini" id="offCancel">إلغاء</button>
-      <span class="hintline" id="offInfo"></span>
-    </div>
-    <canvas id="view"></canvas>
-    <div class="toolbar">
-      <label><input type="checkbox" id="showSrc" checked> الصورة الأصلية</label>
-      <label><input type="checkbox" id="showVec" checked> الخطوط</label>
-      <button class="mini" id="toggle3d">معاينة 3D</button>
-      <button class="mini" id="fit" title="ملاءمة">ملاءمة</button>
-      <button class="mini" id="undo" title="تراجع" disabled>↶</button>
-      <button class="mini" id="redo" title="إعادة" disabled>↷</button>
-      <span id="zoomInfo"></span>
-    </div>
-    <canvas id="view3d" hidden></canvas>
-    <div id="p3bar" hidden>
-      <button class="mini" id="p3top">من فوق</button>
-      <button class="mini" id="p3persp">منظور</button>
-      <button class="mini" id="p3reset">إعادة الضبط</button>
-      <span id="p3info"></span>
-    </div>
-    <div id="p3prog" hidden><span class="spin"></span> <span id="p3progTxt">جاري حساب العمق…</span></div>
-    <div id="p3note" hidden></div>
-  </section>
-</main>
-<div class="statusbar" id="statusbar">
-  <span class="sb"><span class="dot"></span><b id="sbMode">قص</b></span>
-  <span class="sep"></span>
-  <span class="sb">اللوح <b id="sbBoard">1350×3000 مم</b></span>
-  <span class="sep"></span>
-  <span class="sb">الطبقة <b id="sbLayer">DECOR</b></span>
-  <span class="sep"></span>
-  <span class="sb wide">المختار <b id="sbSel">مفيش</b></span>
-  <span class="sep"></span>
-  <span class="sb"><b id="sbPaths">0</b> خط · <b id="sbPts">0</b> نقطة</span>
-  <span class="sb end">المؤشر <b id="sbCur">—</b></span>
+  </div>
 </div>
+<div id="tip"></div>
 
 <script>/* ===========================================================================
    CNC Vector Engine  -  image -> clean closed vectors -> DXF (R12/AC1009)
@@ -3347,7 +3689,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='40932422946cf7b3';</script>
+<script>window.__BUILD='80b7d6fb9e72ca7e';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4594,7 +4936,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
 
   /* ---------- small actions the menu needs ---------- */
-  var showGrid = false, showRuler = false, selAll = false, clip = [];
+  var showGrid = true, showRuler = true, selAll = false, clip = [];
   function newDoc() {
     doc.objects = []; doc.activeId = null; doc.nextId = 1;
     result = null; sel = -1; selNode = -1; selAll = false;
@@ -4994,7 +5336,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
             (img.naturalWidth - bb[0]) / kx, H + bb[1] / ky];
   }
   function fitView() {
-    var W = view.clientWidth - 58, H = view.clientHeight, pad = 26;
+    var W = view.clientWidth, H = view.clientHeight, pad = 28;
     var bw = doc.board.w, bh = doc.board.h;
     doc.objects.forEach(function (o) {
       if (!o.visible || !o.result || !o.result.bbox) return;
@@ -5004,10 +5346,69 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     });
     if (!(bw > 0) || !(bh > 0)) return;
     cam.z = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
-    cam.tx = 52 + (W - bw * cam.z) / 2;
+    cam.tx = (W - bw * cam.z) / 2;
     cam.ty = (H - bh * cam.z) / 2;
   }
 
+  var _dotPat = null, _dotKey = '';
+  function drawSheet() {
+    if (!doc || !doc.board) return;   // render can fire while the document is still being built
+    var b0 = worldToScreen(0, doc.board.h), b1 = worldToScreen(doc.board.w, 0);
+    var x = b0[0], y = b0[1], w = b1[0] - b0[0], h = b1[1] - b0[1];
+    ctx.save();
+    ctx.shadowColor = (ui && ui.theme === 'light') ? 'rgba(20,30,45,.16)' : 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = C('--sheet');
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.strokeStyle = C('--line'); ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w) - 1, Math.round(h) - 1);
+  }
+  // 10mm dot grid with a stronger hairline every 100mm; the dots go through a
+  // pattern so a 1350x3000 sheet costs one fillRect instead of 40k of them
+  function drawGrid() {
+    if (!doc || !doc.board) return;
+    var b0 = worldToScreen(0, doc.board.h), b1 = worldToScreen(doc.board.w, 0);
+    var x = b0[0], y = b0[1], w = b1[0] - b0[0], h = b1[1] - b0[1];
+    if (w < 20 || h < 20) return;
+    var light = !!(ui && ui.theme === 'light');
+    var step = Math.round(10 * cam.z);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    if (step >= 6) {
+      var key = step + '|' + (light ? 'l' : 'd');
+      if (!_dotPat || _dotKey !== key) {
+        var c = document.createElement('canvas');
+        c.width = c.height = step;
+        var g = c.getContext('2d');
+        g.fillStyle = light ? 'rgba(20,30,45,.28)' : 'rgba(255,255,255,.26)';
+        g.fillRect(0, 0, 1, 1);
+        _dotPat = ctx.createPattern(c, 'repeat');
+        _dotKey = key;
+      }
+      if (_dotPat && _dotPat.setTransform && window.DOMMatrix) {
+        var ph = worldToScreen(0, 0);
+        var mx = ph[0] % step, my = ph[1] % step;
+        _dotPat.setTransform(new DOMMatrix().translate(mx, my));
+      }
+      ctx.fillStyle = _dotPat;
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.strokeStyle = light ? 'rgba(20,30,45,.11)' : 'rgba(255,255,255,.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var gx, gy, p0, p1;
+    for (gx = 0; gx <= doc.board.w + 0.1; gx += 100) {
+      p0 = worldToScreen(gx, 0); p1 = worldToScreen(gx, doc.board.h);
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+    }
+    for (gy = 0; gy <= doc.board.h + 0.1; gy += 100) {
+      p0 = worldToScreen(0, gy); p1 = worldToScreen(doc.board.w, gy);
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
   function render() {
     var dpr = window.devicePixelRatio || 1;
     var W = view.clientWidth, H = view.clientHeight;
@@ -5017,19 +5418,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = C('--canvas'); ctx.fillRect(0, 0, W, H);
     if (!result || !result.contours || !result.contours.length) {
-      if (!img) {
-        ctx.fillStyle = C('--dim2'); ctx.font = '15px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('اختار صورة رسمة أو ملف DXF من الشمال', W / 2, H / 2);
-      }
       $('zoomInfo').textContent = '';
-      if (penNodes && penNodes.length) {
-        // the board has to stay visible while a path is being drawn on it
-        var pb0 = worldToScreen(0, doc.board.h), pb1 = worldToScreen(doc.board.w, 0);
-        ctx.fillStyle = C('--panel3');
-        ctx.fillRect(pb0[0], pb0[1], pb1[0] - pb0[0], pb1[1] - pb0[1]);
-        ctx.strokeStyle = C('--line2'); ctx.lineWidth = 1.5;
-        ctx.strokeRect(pb0[0], pb0[1], pb1[0] - pb0[0], pb1[1] - pb0[1]);
-      }
+      // the sheet is always there: a blank document is a sheet, not an empty canvas
+      drawSheet();
+      if (showGrid) drawGrid();
       penDraw();
       return;
     }
@@ -5037,42 +5429,9 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     var off = objOff(), ox = off[0], oy = off[1], act = activeObj();
     function SW(px, py) { var t = objPoint(act, px, py); return worldToScreen(t[0], t[1]); }
     function WO(ob, px, py) { var t = objPoint(ob, px, py); return worldToScreen(t[0], t[1]); }
-    // the board he is building on
-    var b0 = worldToScreen(0, doc.board.h), b1 = worldToScreen(doc.board.w, 0);
-    ctx.fillStyle = C('--panel3');
-    ctx.fillRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
-    ctx.strokeStyle = C('--line2'); ctx.lineWidth = 1.5;
-    ctx.strokeRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
-    ctx.fillStyle = C('--dim'); ctx.font = '11px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(fmt(doc.board.w, 0) + ' × ' + fmt(doc.board.h, 0) + ' مم', b0[0] + 6, b0[1] - 5);
-    if (showGrid && doc.board.w * cam.z > 60) {
-      var step = 50, gx, gy;
-      ctx.strokeStyle = 'rgba(120,150,190,0.16)'; ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (gx = 0; gx <= doc.board.w + 0.1; gx += step) {
-        var g0 = worldToScreen(gx, 0), g1 = worldToScreen(gx, doc.board.h);
-        ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]);
-      }
-      for (gy = 0; gy <= doc.board.h + 0.1; gy += step) {
-        var h0 = worldToScreen(0, gy), h1 = worldToScreen(doc.board.w, gy);
-        ctx.moveTo(h0[0], h0[1]); ctx.lineTo(h1[0], h1[1]);
-      }
-      ctx.stroke();
-    }
-    if (showRuler) {
-      ctx.strokeStyle = '#6f86a3'; ctx.fillStyle = '#8fa6c2'; ctx.lineWidth = 1;
-      ctx.font = '10px "Segoe UI",Tahoma,sans-serif';
-      var r, p1, p2;
-      for (r = 0; r <= doc.board.w + 0.1; r += 100) {
-        p1 = worldToScreen(r, doc.board.h); p2 = worldToScreen(r, doc.board.h + 20 / cam.z);
-        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
-        ctx.fillText(String(Math.round(r)), p1[0] + 2, p1[1] - 3);
-      }
-      for (r = 0; r <= doc.board.h + 0.1; r += 100) {
-        p1 = worldToScreen(0, r); p2 = worldToScreen(-20 / cam.z, r);
-        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
-      }
-    }
+    // the sheet he is building on
+    drawSheet();
+    if (showGrid) drawGrid();
     // the other objects, faint
     doc.objects.forEach(function (o) {
       if (o.id === doc.activeId || !o.visible || !o.result || !o.result.contours) return;
@@ -5351,6 +5710,35 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
 
   /* ---------- direct editing tools ---------- */
   var editTool = 'select', pend = [], joinPick = null, selNode = -1, measure = null;
+  /* ---------- snapping, driven by the options bar ---------- */
+  var snapOpt = { grid: false, step: 10, end: false, ortho: false };
+  function snapWorld(w) {
+    var x = w[0], y = w[1];
+    if (snapOpt.end && result && result.contours) {
+      var bestD = 10 / cam.z, bx = x, by = y, found = false;
+      for (var i = 0; i < result.contours.length; i++) {
+        var p = result.contours[i].pts;
+        for (var j = 0; j < p.length; j += 2) {
+          var d = Math.hypot(p[j] - x, p[j + 1] - y);
+          if (d < bestD) { bestD = d; bx = p[j]; by = p[j + 1]; found = true; }
+        }
+      }
+      if (found) { x = bx; y = by; }
+    }
+    if (snapOpt.grid) {
+      var st = snapOpt.step || 10;
+      x = Math.round(x / st) * st; y = Math.round(y / st) * st;
+    }
+    if (snapOpt.ortho && pend.length && (editTool === 'line' || editTool === 'arc' || editTool === 'pen')) {
+      var ox = pend[0][0], oy = pend[0][1], dx = x - ox, dy = y - oy, L = Math.hypot(dx, dy);
+      if (L > 0.001) {
+        var a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        x = ox + Math.cos(a) * L; y = oy + Math.sin(a) * L;
+      }
+    }
+    return [x, y];
+  }
+  window.__snap = snapOpt;
   function setEditTool(t, btnId) {
     editTool = t; pend = []; joinPick = null; measure = null;
     // exactly one icon is lit: the one that was clicked (tSel and tNode both mean
@@ -6079,6 +6467,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
     }
     var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
+    if (drawingTool) w = snapWorld(w);
     if (e.button === 1 || e.button === 2 || e.shiftKey) {
       drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
       e.preventDefault(); return;
@@ -6675,7 +7064,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (kind === 'ghost') return light ? '#8794a6' : '#4f6b8a';
     return light ? '#0b63d6' : '#5ec8ff';
   }
-  var ui = { scale: 'md', theme: 'dark', rail: 'icons', railW: 0, asideW: 0, collapsed: {} };
+  var ui = { scale: 'md', theme: 'light', rail: 'icons', railW: 0, asideW: 0, collapsed: {}, tab: 'layers', dockCollapsed: false };
   var UIKEY = 'alraee-cnc-ui-v1';
   function saveUI() { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { } }
   function loadUI() {
@@ -6688,33 +7077,22 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       if (o.theme) ui.theme = o.theme;
       if (o.rail) ui.rail = o.rail;
       ui.railW = o.railW || 0; ui.asideW = o.asideW || 0; ui.collapsed = o.collapsed || {};
+      if (o.tab) ui.tab = o.tab;
+      ui.dockCollapsed = !!o.dockCollapsed;
     } catch (e) { }
   }
   function applyUI() {
     var h = document.documentElement;
     h.setAttribute('data-ui', ui.scale || 'md');
-    h.setAttribute('data-theme', ui.theme || 'dark');
+    h.setAttribute('data-theme', ui.theme || 'light');
     h.setAttribute('data-rail', ui.rail === 'full' ? 'full' : 'icons');
     var uiPx = parseFloat(getComputedStyle(h).getPropertyValue('--ui')) || 1;
-    var railBase = (ui.rail === 'full' ? 168 : 52) * uiPx;
-    var railW = ui.railW > 0 ? ui.railW : railBase;
-    var wNow = Math.max(railBase, Math.min(320, railW));
-    document.getElementById('ltools').style.width = wNow + 'px';
-    var stg = document.getElementById('stage');
-    if (stg) stg.style.paddingLeft = wNow + 'px';
-    var sr = $('splitRail');
-    if (sr) sr.style.left = wNow + 'px';
-    var aside = document.querySelector('aside');
-    aside.style.width = (ui.asideW > 0 ? Math.max(220, Math.min(560, ui.asideW)) : 330 * uiPx) + 'px';
+    var dockW = ui.asideW > 0 ? Math.max(240, Math.min(420, ui.asideW)) : 280 * uiPx;
+    h.style.setProperty('--dock-w', (ui.dockCollapsed ? 34 * uiPx : dockW) + 'px');
+    if ($('dock')) $('dock').setAttribute('data-collapsed', ui.dockCollapsed ? '1' : '0');
+    if (typeof setDockTab === 'function') setDockTab(ui.tab || 'layers', true);
     var tog = $('railToggle');
-    if (tog) tog.textContent = ui.rail === 'full' ? '«' : '»';
-    // a fresh open keeps the column short: الكائنات starts folded, the rest stay open.
-    // once he folds or unfolds a panel himself that choice is stored and wins from then on.
-    if (ui.collapsed.p1 === undefined) ui.collapsed.p1 = true;
-    Object.keys(ui.collapsed).forEach(function (k) {
-      var box = document.querySelector('[data-panel="' + k + '"]');
-      if (box) box.classList.toggle('collapsed', !!ui.collapsed[k]);
-    });
+    if (tog) tog.setAttribute('data-tip', ui.rail === 'full' ? 'أيقونات بس' : 'أسماء الأدوات');
     _cvCache = {};
     if (typeof render === 'function') render();
     updateStatus();
@@ -6733,6 +7111,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       } else if (selAll) $('sbSel').textContent = 'الكل (' + n + ')';
       else $('sbSel').textContent = 'مفيش';
     }
+    var dl = $('dtabLayers'); if (dl) dl.textContent = doc.layers.length ? ('· ' + doc.layers.length) : '';
+    var ds = $('dtabSel'); if (ds) ds.textContent = (result && result.contours && (sel >= 0 || selAll)) ? ('· ' + (selAll ? n : 1)) : '';
     if ($('sbPaths')) $('sbPaths').textContent = n;
     if ($('sbPts')) $('sbPts').textContent = result ? (result.points || 0) : 0;
   }
@@ -6740,39 +7120,60 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (!$('sbCur')) return;
     $('sbCur').textContent = (x == null) ? '—' : 'X ' + fmt(x, 1) + ' · Y ' + fmt(y, 1) + ' مم';
   }
+  function setDockTab(name, silent) {
+    ui.tab = name || 'layers';
+    [].forEach.call(document.querySelectorAll('.dtab'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === ui.tab);
+    });
+    [].forEach.call(document.querySelectorAll('#dockstrip .stool[data-tab]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === ui.tab);
+    });
+    [].forEach.call(document.querySelectorAll('.pane'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pane') === ui.tab);
+    });
+    if (!silent) { if (typeof render === 'function') render(); }
+  }
   function setupChrome() {
-    // a label next to every rail icon (shown when the rail is open)
+    // a label next to every rail icon (shown only when the rail is wide)
     [].forEach.call(document.querySelectorAll('#ltools .ltool'), function (b) {
       if (b.id === 'railToggle' || b.querySelector('.lbl')) return;
-      var t = (b.title || '').split('—')[0].split('(')[0].trim();
+      var t = b.getAttribute('data-tip') || (b.title || '').split('—')[0].split('(')[0].trim();
+      if (!b.getAttribute('data-tip')) b.setAttribute('data-tip', t);
       var sp = document.createElement('span');
       sp.className = 'lbl'; sp.textContent = t;
       b.appendChild(sp);
     });
-    // every panel in the right column folds away on its own
-    [].forEach.call(document.querySelectorAll('aside .objbox'), function (box, i) {
-      var head = box.querySelector('.objhead');
-      if (!head) return;
-      var key = 'p' + i;
-      box.setAttribute('data-panel', key);
-      var body = document.createElement('div');
-      body.className = 'pbody';
-      [].slice.call(box.children).filter(function (k) { return k !== head; }).forEach(function (k) { body.appendChild(k); });
-      box.appendChild(body);
-      var btn = document.createElement('button');
-      btn.className = 'ib pcol'; btn.textContent = '▾'; btn.title = 'اطوي اللوحة';
-      btn.onclick = function (e) {
-        e.stopPropagation();
-        ui.collapsed[key] = !box.classList.contains('collapsed');
-        box.classList.toggle('collapsed', ui.collapsed[key]);
-        saveUI(); autoSaveSoon();
-      };
-      head.insertBefore(btn, head.firstChild);
+    // a count on the selection tab so a hidden panel never hides work
+    var st = document.querySelector('.dtab[data-tab="sel"]');
+    if (st && !$('dtabSel')) {
+      var sc = document.createElement('span');
+      sc.className = 'dcount'; sc.id = 'dtabSel'; st.appendChild(sc);
+    }
+    [].forEach.call(document.querySelectorAll('.dtab'), function (b) {
+      b.addEventListener('click', function () {
+        setDockTab(b.getAttribute('data-tab')); saveUI(); autoSaveSoon();
+      });
+    });
+    [].forEach.call(document.querySelectorAll('#dockstrip .stool[data-tab]'), function (b) {
+      b.addEventListener('click', function () {
+        ui.dockCollapsed = false; setDockTab(b.getAttribute('data-tab')); applyUI(); saveUI(); autoSaveSoon();
+      });
+    });
+    if ($('dockCollapse')) $('dockCollapse').addEventListener('click', function () {
+      ui.dockCollapsed = true; applyUI(); saveUI(); autoSaveSoon();
+    });
+    if ($('dockExpand')) $('dockExpand').addEventListener('click', function () {
+      ui.dockCollapsed = false; applyUI(); saveUI(); autoSaveSoon();
     });
     if ($('railToggle')) $('railToggle').addEventListener('click', function () {
       ui.rail = (ui.rail === 'full') ? 'icons' : 'full';
       ui.railW = 0;
       applyUI(); saveUI(); autoSaveSoon();
+    });
+    // the empty state's two actions
+    if ($('emptyImport')) $('emptyImport').addEventListener('click', function () { $('file').click(); });
+    if ($('emptyRect')) $('emptyRect').addEventListener('click', function () {
+      if ($('tRect')) $('tRect').click();
     });
     function dragWidth(el, get, set) {
       if (!el) return;
@@ -6791,10 +7192,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         window.addEventListener('mouseup', up);
       });
     }
-    dragWidth($('splitRail'), function () { return $('ltools').getBoundingClientRect().width; },
-      function (w) { ui.railW = Math.max(52, Math.min(320, w)); applyUI(); saveUI(); });
     dragWidth($('splitAside'), function () { return document.querySelector('aside').getBoundingClientRect().width; },
-      function (w) { ui.asideW = Math.max(220, Math.min(560, w)); applyUI(); saveUI(); });
+      function (w) { ui.asideW = Math.max(240, Math.min(420, w)); applyUI(); saveUI(); });
   }
   function setUIScale(v) { ui.scale = v; applyUI(); saveUI(); autoSaveSoon(); }
   function setUITheme(v) { ui.theme = v; applyUI(); saveUI(); autoSaveSoon(); }
@@ -6809,9 +7208,14 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (o.collapse) Object.keys(o.collapse).forEach(function (k) { ui.collapsed[k] = o.collapse[k]; });
     if (o.railW != null) ui.railW = o.railW;
     if (o.asideW != null) ui.asideW = o.asideW;
+    if (o.tab) ui.tab = o.tab;
+    if (o.dock != null) ui.dockCollapsed = (o.dock === 'collapsed' || o.dock === true);
     applyUI(); saveUI();
   };
   window.__nodeOp = { smooth: smoothNode, corner: cornerNode, split: splitPath, delseg: delSegment, ready: nodeReady, selNode: function () { return selNode; } };
+  window.__ui = function () { return ui; };
+  window.__fit = function () { fitView(); render(); };
+  window.__showRuler = function (v) { if (v !== undefined) { showRuler = !!v; render(); } return showRuler; };
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__cam = cam;
   window.__doc = doc;
@@ -6842,6 +7246,303 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   window.__sel = function () { return sel; };
   window.__undo = function () { return { u: undoStack.length, r: redoStack.length }; };
 })();
+</script>
+<script>
+/* ---------- shell: rulers, origin mark, contextual options bar, tooltips, empty state ---------- */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var uiPx = function () { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1; };
+  var ink = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+
+  /* ---------- rulers ---------- */
+  var rh = $('rulerHc'), rv = $('rulerVc'), ovl = $('ovl');
+  function fitCanvas(c) {
+    if (!c) return null;
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return null;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g: g, w: w, h: h };
+  }
+  function niceStep(z, target) {
+    var cands = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], i;
+    for (i = 0; i < cands.length; i++) if (cands[i] * z >= target) return cands[i];
+    return 5000;
+  }
+  function drawRulers() {
+    var cam = window.__cam, doc = window.__doc;
+    if (!cam || !doc) return;
+    var muted = ink('--muted'), line = ink('--line'), inkc = ink('--ink2'), panel = ink('--panel');
+    var u = uiPx();
+
+    var H = fitCanvas(rh);
+    if (H) {
+      var g = H.g, w = H.w, h = H.h;
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = panel; g.fillRect(0, 0, w, h);
+      var major = niceStep(cam.z, 56 * u);
+      var minor = major / 5;
+      var x0 = cam.tx, x1 = cam.tx + doc.board.w * cam.z;
+      g.strokeStyle = line; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke();
+      g.font = (9 * u) + 'px "Segoe UI",Tahoma,sans-serif';
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      var a, sx, mstep = minor * cam.z;
+      if (mstep >= 5) {
+        for (a = 0; a <= doc.board.w + 0.01; a += minor) {
+          sx = Math.round(x0 + a * cam.z) + 0.5;
+          if (sx < -2 || sx > w + 2) continue;
+          g.strokeStyle = line;
+          g.beginPath(); g.moveTo(sx, h - 4); g.lineTo(sx, h); g.stroke();
+        }
+      }
+      for (a = 0; a <= doc.board.w + 0.01; a += major) {
+        sx = Math.round(x0 + a * cam.z) + 0.5;
+        if (sx < -2 || sx > w + 2) continue;
+        g.strokeStyle = muted;
+        g.beginPath(); g.moveTo(sx, h - 9); g.lineTo(sx, h); g.stroke();
+        g.fillStyle = inkc;
+        g.fillText(String(Math.round(a)), sx + 2, 2);
+      }
+      // the sheet's extent, marked on the ruler
+      g.strokeStyle = ink('--accent'); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, h - 0.5); g.stroke();
+    }
+
+    var V = fitCanvas(rv);
+    if (V) {
+      var g2 = V.g, w2 = V.w, h2 = V.h;
+      g2.clearRect(0, 0, w2, h2);
+      g2.fillStyle = panel; g2.fillRect(0, 0, w2, h2);
+      var majorV = niceStep(cam.z, 56 * u);
+      var minorV = majorV / 5;
+      g2.strokeStyle = line; g2.lineWidth = 1;
+      g2.beginPath(); g2.moveTo(w2 - 0.5, 0); g2.lineTo(w2 - 0.5, h2); g2.stroke();
+      g2.font = (9 * u) + 'px "Segoe UI",Tahoma,sans-serif';
+      var b, sy, mstep2 = minorV * cam.z;
+      if (mstep2 >= 5) {
+        for (b = 0; b <= doc.board.h + 0.01; b += minorV) {
+          sy = Math.round(cam.ty + (doc.board.h - b) * cam.z) + 0.5;
+          if (sy < -2 || sy > h2 + 2) continue;
+          g2.strokeStyle = line;
+          g2.beginPath(); g2.moveTo(w2 - 4, sy); g2.lineTo(w2, sy); g2.stroke();
+        }
+      }
+      for (b = 0; b <= doc.board.h + 0.01; b += majorV) {
+        sy = Math.round(cam.ty + (doc.board.h - b) * cam.z) + 0.5;
+        if (sy < -2 || sy > h2 + 2) continue;
+        g2.strokeStyle = muted;
+        g2.beginPath(); g2.moveTo(w2 - 9, sy); g2.lineTo(w2, sy); g2.stroke();
+        g2.save();
+        g2.translate(2, sy - 2);
+        g2.rotate(-Math.PI / 2);
+        g2.fillStyle = inkc; g2.textAlign = 'left'; g2.textBaseline = 'top';
+        g2.fillText(String(Math.round(b)), 0, 0);
+        g2.restore();
+      }
+      var y0 = cam.ty + doc.board.h * cam.z;
+      g2.strokeStyle = ink('--accent'); g2.lineWidth = 1;
+      g2.beginPath(); g2.moveTo(0, y0); g2.lineTo(w2 - 0.5, y0); g2.stroke();
+    }
+  }
+
+  /* ---------- origin crosshair on the sheet ---------- */
+  function drawOverlay() {
+    var cam = window.__cam, doc = window.__doc;
+    var O = fitCanvas(ovl);
+    if (!O || !cam || !doc) return;
+    var g = O.g;
+    g.clearRect(0, 0, O.w, O.h);
+    var ox = cam.tx, oy = cam.ty + doc.board.h * cam.z;
+    if (ox < -40 || oy < -40 || ox > O.w + 40 || oy > O.h + 40) return;
+    var a = ink('--accent');
+    g.strokeStyle = a; g.globalAlpha = 0.85; g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(Math.round(ox) + 0.5, Math.round(oy) - 11);
+    g.lineTo(Math.round(ox) + 0.5, Math.round(oy) + 11);
+    g.moveTo(Math.round(ox) - 11, Math.round(oy) + 0.5);
+    g.lineTo(Math.round(ox) + 11, Math.round(oy) + 0.5);
+    g.stroke();
+    g.globalAlpha = 1;
+    g.fillStyle = a;
+    g.beginPath(); g.arc(Math.round(ox) + 0.5, Math.round(oy) + 0.5, 2, 0, 6.2832); g.fill();
+  }
+
+  /* ---------- empty state on a blank document ---------- */
+  function syncEmpty() {
+    var st = window.__state ? window.__state() : null;
+    var el = $('emptyState');
+    if (!el) return;
+    var v3 = $('view3d');
+    var blank = !!st && !st.hasImg && !(st.result && st.result.contours && st.result.contours.length) && !st.busy;
+    if (v3 && !v3.hidden) blank = false;
+    el.hidden = !blank;
+  }
+
+  /* ---------- contextual options bar ---------- */
+  var LABEL = {
+    select: 'اختيار وتحريك', draw: 'رسم', text: 'نص لمسارات', import: 'استيراد',
+    offset: 'إزاحة', fillet: 'تدوير الأركان', array: 'مصفوفة', mirror: 'عكس', bool: 'عمليات على الأشكال', node: 'تحرير النقط'
+  };
+  var FALLBACK = {
+    offset: 'اختار الشكل وحدد المسافة من الشريط',
+    fillet: 'اختار شكل وحدد نصف القطر من الشريط',
+    array: 'اختار شكل وحدد الصفوف والأعمدة من الشريط',
+    mirror: 'اختار شكل واختار المحور من الشريط'
+  };
+  var emptyHints = {};
+  function buildHints() {
+    [].forEach.call(document.querySelectorAll('.ob-g'), function (g) {
+      var k = g.getAttribute('data-g');
+      if (!FALLBACK[k]) return;
+      var sp = document.createElement('span');
+      sp.className = 'ob-lbl';
+      sp.textContent = FALLBACK[k];
+      g.appendChild(sp);
+      emptyHints[k] = sp;
+    });
+  }
+  // the context comes from the app's own state: a command box that is open wins,
+  // then the lit rail tool, then the loaded kind. No guessing from the label.
+  function currentCtx() {
+    if ($('offBox') && !$('offBox').hidden) return 'offset';
+    if ($('filletBox') && !$('filletBox').hidden) return 'fillet';
+    if ($('arrayBox') && !$('arrayBox').hidden) return 'array';
+    if ($('mirrorBox') && !$('mirrorBox').hidden) return 'mirror';
+    var on = document.querySelector('#ltools .ltool.on');
+    var id = on ? on.id : 'tSel';
+    if (id === 'tWeld' || id === 'tSub' || id === 'tInter') return 'bool';
+    var st = window.__state ? window.__state() : null;
+    var drawn = !!(st && st.result && st.result.contours && st.result.contours.length);
+    if (id === 'tLine' || id === 'tArc' || id === 'tRect' || id === 'tCircle' || id === 'tPen') return 'draw';
+    if (id === 'tNode') return 'node';
+    if ($('textBox') && $('textBox').open) return 'text';
+    if (st && st.kind === 'image' && !drawn) return 'import';
+    return 'select';
+  }
+  var lastCtx = '';
+  function syncOptbar() {
+    var ctx = currentCtx();
+    if (ctx !== lastCtx) {
+      lastCtx = ctx;
+      [].forEach.call(document.querySelectorAll('.ob-g'), function (g) {
+        var names = (g.getAttribute('data-g') || '').split(' ');
+        g.classList.toggle('on', names.indexOf(ctx) >= 0);
+      });
+      var t = $('obTool');
+      if (t) t.textContent = LABEL[ctx] || 'اختيار';
+    }
+    Object.keys(emptyHints).forEach(function (k) {
+      var box = $({ offset: 'offBox', fillet: 'filletBox', array: 'arrayBox', mirror: 'mirrorBox' }[k]);
+      if (box) emptyHints[k].style.display = box.hidden ? '' : 'none';
+    });
+  }
+  // the T button opens the text options and the text box together
+  if ($('tText')) $('tText').addEventListener('click', function () {
+    if (window.__setUI) window.__setUI({ tab: 'props' });
+    var box = $('textBox');
+    if (box) box.open = true;
+    setTimeout(function () { if ($('txt')) $('txt').focus(); }, 30);
+  }, true);
+  if ($('tImport')) $('tImport').addEventListener('click', function () {
+    if (window.__setUI) window.__setUI({ tab: 'props' });
+  }, true);
+
+  /* ---------- tooltips ---------- */
+  var tip = $('tip'), tipFor = null;
+  function showTip(el) {
+    var t = el.getAttribute('data-tip');
+    if (!t || !tip) return;
+    tip.innerHTML = '';
+    tip.appendChild(document.createTextNode(t));
+    var k = el.getAttribute('data-key');
+    if (k) {
+      var s = document.createElement('span');
+      s.className = 'tk'; s.textContent = k;
+      tip.appendChild(s);
+    }
+    tip.style.display = 'block';
+    var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = r.left - tw - 8;
+    if (x < 6) x = r.right + 8;
+    var y = r.top + (r.height - th) / 2;
+    if (y + th > window.innerHeight - 6) y = window.innerHeight - th - 6;
+    if (y < 6) y = 6;
+    tip.style.left = Math.round(x) + 'px';
+    tip.style.top = Math.round(y) + 'px';
+    tipFor = el;
+  }
+  function hideTip() { if (tip) tip.style.display = 'none'; tipFor = null; }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el && el !== tipFor) showTip(el);
+    else if (!el && tipFor) hideTip();
+  });
+  document.addEventListener('mousedown', hideTip, true);
+  window.addEventListener('blur', hideTip);
+
+  /* ---------- snap toggles ---------- */
+  function syncSnap() {
+    var S = window.__snap;
+    if (!S) return;
+    S.grid = !!($('snapGrid') && $('snapGrid').checked);
+    S.step = parseFloat($('snapStep') && $('snapStep').value) || 10;
+    S.end = !!($('snapEnd') && $('snapEnd').checked);
+    S.ortho = !!($('ortho') && $('ortho').checked);
+  }
+  ['snapGrid', 'snapStep', 'snapEnd', 'ortho'].forEach(function (id) {
+    var el = $(id);
+    if (el) { el.addEventListener('change', syncSnap); el.addEventListener('input', syncSnap); }
+  });
+
+  /* ---------- rulers on/off from the عرض menu ---------- */
+  function syncRulers() {
+    var on = window.__showRuler ? window.__showRuler() : true;
+    document.documentElement.setAttribute('data-rulers', on ? '1' : '0');
+  }
+
+  /* ---------- one frame loop: keeps the chrome in step with the camera ---------- */
+  var sig = '';
+  function frame() {
+    var cam = window.__cam, doc = window.__doc;
+    if (cam && doc) {
+      var s2 = [Math.round(cam.z * 1000), Math.round(cam.tx), Math.round(cam.ty), doc.board.w, doc.board.h,
+        document.documentElement.getAttribute('data-theme'), uiPx().toFixed(2), ovl.clientWidth, ovl.clientHeight].join(',');
+      if (s2 !== sig) { sig = s2; drawRulers(); drawOverlay(); }
+    }
+    fitOnce();
+    var zi = $('zoomInfo'), zitem = $('sbZoomItem'), zsep = $('sbZoomSep');
+    if (zi && zitem) {
+      var zempty = !zi.textContent.trim();
+      zitem.style.display = zempty ? 'none' : '';
+      if (zsep) zsep.style.display = zempty ? 'none' : '';
+    }
+    syncEmpty();
+    syncOptbar();
+    syncRulers();
+    requestAnimationFrame(frame);
+  }
+
+  // a blank document opens with the whole sheet in view
+  var fitted = false;
+  function fitOnce() {
+    if (fitted) return;
+    var st = window.__state ? window.__state() : null;
+    if (!st || st.result) { fitted = true; return; }
+    if (window.__fit) { window.__fit(); fitted = true; }
+  }
+  buildHints();
+  fitOnce();
+  syncSnap();
+  drawRulers(); drawOverlay(); syncEmpty(); syncOptbar(); syncRulers();
+  requestAnimationFrame(frame);
+})();
+
 </script>
 <script>
 if ('serviceWorker' in navigator) {
