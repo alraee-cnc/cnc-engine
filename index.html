@@ -534,10 +534,20 @@
           <label class="ob-chk"><input type="checkbox" id="snCtr" checked> مراكز</label>
           <label class="ob-chk"><input type="checkbox" id="snQuad" checked> أرباع</label>
           <label class="ob-chk"><input type="checkbox" id="snInt" checked> تقاطعات</label>
+          <label class="ob-chk"><input type="checkbox" id="snPerp" checked> عمودي</label>
+          <label class="ob-chk"><input type="checkbox" id="snTan" checked> مماس</label>
           <div class="snapnote">F3 يقفل ويشغّل النقاط</div>
         </div>
         <span class="ob-lbl">·</span>
-        <label class="ob-chk"><input type="checkbox" id="ortho"> قيد 45°</label>
+        <span class="ob-lbl">تتبّع</span>
+        <select id="polar" title="تتبّع الزوايا (F10)">
+          <option value="0">بدون</option>
+          <option value="15">15°</option>
+          <option value="30">30°</option>
+          <option value="45" selected>45°</option>
+          <option value="90">90°</option>
+        </select>
+        <input type="checkbox" id="ortho" hidden>
       </div>
       <div class="ob-g" data-g="text">
         <span class="ob-lbl">الخط</span>
@@ -3836,7 +3846,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='99458eae6c40dd6c';</script>
+<script>window.__BUILD='791fcc9defe76a99';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -5672,7 +5682,16 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     }
     if (showVec) {
       var cs = result.contours;
+      // cull what cannot be on screen; below a few hundred contours the walk is cheaper
+      var vis = null;
+      if (cs.length > 400 && IDX_ON) {
+        var wx0 = screenToLocal(0, 0), wx1 = screenToLocal(W, H);
+        vis = idxQuery(Math.min(wx0[0], wx1[0]) - 2, Math.min(wx0[1], wx1[1]) - 2,
+                       Math.max(wx0[0], wx1[0]) + 2, Math.max(wx0[1], wx1[1]) + 2);
+        if (vis) vis = new Set(vis);
+      }
       for (var i = 0; i < cs.length; i++) {
+        if (vis && !vis.has(i)) continue;
         var c = cs[i], p = c.pts;
         ctx.beginPath();
         for (var j = 0; j < p.length; j += 2) {
@@ -5854,6 +5873,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     restore(redoStack.pop()); updBtns();
   }
   function refresh() {
+    idxInvalidate();
     if (!result || !result.contours) return;
     var bx = 0, by = 0, ax = Infinity, ay = Infinity;
     result.contours.forEach(function (c) {
@@ -5969,11 +5989,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
      Every visible object is fair game, not only the active one, because he
      draws across two pieces all the time. The tolerance is in screen pixels
      so the feel does not change with zoom. */
-  var SNAP = { end: true, mid: true, ctr: true, quad: true, int: true };
+  var SNAP = { end: true, mid: true, ctr: true, quad: true, int: true, perp: true, tan: true };
   var snapMark = null;
   var SNAP_PX = 11;
-  var SNAP_RANK = { int: 0, end: 1, mid: 2, ctr: 3, quad: 4 };
-  var SNAP_AR = { int: 'تقاطع', end: 'نهاية', mid: 'وسط', ctr: 'مركز', quad: 'ربع', grid: 'شبكة', polar: 'قيد' };
+  // perp and tan outrank a vertex, otherwise a circle's own vertices would always win
+  var SNAP_RANK = { int: 0, perp: 0.5, tan: 0.7, end: 1, mid: 2, ctr: 3, quad: 4 };
+  var SNAP_AR = { int: 'تقاطع', end: 'نهاية', perp: 'عمودي', tan: 'مماس', mid: 'وسط', ctr: 'مركز',
+                  quad: 'ربع', grid: 'شبكة', polar: 'تتبّع' };
   function segX(a, b) {
     var x1 = a[0], y1 = a[1], x2 = a[2], y2 = a[3], x3 = b[0], y3 = b[1], x4 = b[2], y4 = b[3];
     var d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3);
@@ -5985,6 +6007,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   function findSnap(x, y) {
     var tol = SNAP_PX / (cam.z || 1), best = null, segs = [];
+    // perpendicular and tangent need a start point: the point already picked
+    var from = (pend.length && (editTool === 'line' || editTool === 'pen' || editTool === 'arc')) ? pend[0] : null;
     function take(px, py, t) {
       var d = Math.hypot(px - x, py - y);
       if (d > tol) return;
@@ -5996,7 +6020,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       if (!o.visible || !o.result || !o.result.contours || !o.result.contours.length) continue;
       var ob = objExtent(o);
       if (x < ob[0] - tol * 6 || x > ob[2] + tol * 6 || y < ob[1] - tol * 6 || y > ob[3] + tol * 6) continue;
-      for (var ci = 0; ci < o.result.contours.length; ci++) {
+      var cand = (o.id === doc.activeId) ? idxQuery(x - tol * 5, y - tol * 5, x + tol * 5, y + tol * 5) : null;
+      var ccount = cand ? cand.length : o.result.contours.length;
+      for (var cq = 0; cq < ccount; cq++) {
+        var ci = cand ? cand[cq] : cq;
         var c = o.result.contours[ci], p = c.pts, n = p.length / 2;
         if (n < 1) continue;
         var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -6009,6 +6036,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
           if (j >= n) { if (c.closed === false) continue; j = 0; }
           var q2 = objPoint(o, p[j * 2], p[j * 2 + 1]);
           if (SNAP.mid) take((q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2, 'mid');
+          if (from && SNAP.perp) {
+            var pvx = q2[0] - q[0], pvy = q2[1] - q[1], pl2 = pvx * pvx + pvy * pvy;
+            if (pl2 > 1e-9) {
+              var pt = ((from[0] - q[0]) * pvx + (from[1] - q[1]) * pvy) / pl2;
+              if (pt >= 0 && pt <= 1) take(q[0] + pvx * pt, q[1] + pvy * pt, 'perp');
+            }
+          }
           if (SNAP.int && segs.length < 160) {
             if (Math.min(q[0], q2[0]) - tol * 3 < x && Math.max(q[0], q2[0]) + tol * 3 > x &&
                 Math.min(q[1], q2[1]) - tol * 3 < y && Math.max(q[1], q2[1]) + tol * 3 > y)
@@ -6016,6 +6050,26 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
           }
         }
         if (c.closed !== false) {
+          if (from && SNAP.tan && n > 2) {
+            // the contour's own circle: centre and radius from its box, then the two
+            // tangent points from the start point
+            var tcx = (x0 + x1) / 2, tcy = (y0 + y1) / 2, trr = ((x1 - x0) + (y1 - y0)) / 4;
+            var tdx = from[0] - tcx, tdy = from[1] - tcy, tdd = Math.hypot(tdx, tdy);
+            if (trr > 0 && tdd > trr * 1.001) {
+              var ta0 = Math.atan2(tdy, tdx), tal = Math.acos(trr / tdd);
+              [ta0 + tal, ta0 - tal].forEach(function (ang) {
+                var tpx = tcx + trr * Math.cos(ang), tpy = tcy + trr * Math.sin(ang);
+                // land on the contour itself, not on the ideal circle
+                var nb = null, nd = Infinity;
+                for (var pi = 0; pi < n; pi++) {
+                  var px2 = p[pi * 2], py2 = p[pi * 2 + 1];
+                  var dd2 = (px2 - tpx) * (px2 - tpx) + (py2 - tpy) * (py2 - tpy);
+                  if (dd2 < nd) { nd = dd2; nb = [px2, py2]; }
+                }
+                if (nb) take(objPoint(o, nb[0], nb[1])[0], objPoint(o, nb[0], nb[1])[1], 'tan');
+              });
+            }
+          }
           if (SNAP.ctr) take((x0 + x1) / 2, (y0 + y1) / 2, 'ctr');
           if (SNAP.quad) {
             take(x0, (y0 + y1) / 2, 'quad'); take(x1, (y0 + y1) / 2, 'quad');
@@ -6049,10 +6103,12 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       x = Math.round(x / st) * st; y = Math.round(y / st) * st;
     }
     if (snapOpt.ortho && pend.length && (editTool === 'line' || editTool === 'arc' || editTool === 'pen')) {
+      var step = (snapOpt.polarDeg || 45) * Math.PI / 180;
       var ox = pend[0][0], oy = pend[0][1], dx = x - ox, dy = y - oy, L = Math.hypot(dx, dy);
-      if (L > 0.001) {
-        var a2 = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+      if (L > 0.001 && step > 0) {
+        var a2 = Math.round(Math.atan2(dy, dx) / step) * step;
         x = ox + Math.cos(a2) * L; y = oy + Math.sin(a2) * L;
+        snapMark = { x: x, y: y, t: 'polar' };
       }
     }
     return [x, y];
@@ -6734,10 +6790,81 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     }
     return best;
   }
+  /* ---------- spatial index over the active object's contours ----------
+     A uniform grid on contour bounding boxes. Every hit test and every snap
+     asks the grid for the handful of contours near the cursor instead of
+     walking all of them, which is what keeps a 5,000-contour import usable. */
+  var sIdx = null;
+  var IDX_ON = true;
+  var IDX_CELL = 50;
+  function idxInvalidate() { sIdx = null; }
+  function idxEnsure() {
+    if (!IDX_ON) return null;
+    if (sIdx) return sIdx;
+    if (!result || !result.contours || !result.contours.length) { sIdx = { empty: true }; return sIdx; }
+    var cs = result.contours, i, b;
+    var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    for (i = 0; i < cs.length; i++) {
+      b = (cs[i].stats && cs[i].stats.bbox) ? cs[i].stats.bbox : CNCEngine.polyStats(cs[i].pts).bbox;
+      if (b[0] < bx0) bx0 = b[0]; if (b[1] < by0) by0 = b[1];
+      if (b[2] > bx1) bx1 = b[2]; if (b[3] > by1) by1 = b[3];
+    }
+    var span = Math.max(bx1 - bx0, by1 - by0, 1);
+    var cell = Math.max(IDX_CELL, span / Math.max(1, Math.round(Math.sqrt(cs.length))));
+    var cols = Math.max(1, Math.ceil((bx1 - bx0) / cell) + 1);
+    var rows = Math.max(1, Math.ceil((by1 - by0) / cell) + 1);
+    var buckets = new Array(cols * rows);
+    var big = [];
+    for (i = 0; i < cs.length; i++) {
+      b = cs[i].stats.bbox;
+      var c0 = Math.max(0, Math.floor((b[0] - bx0) / cell)), c1 = Math.min(cols - 1, Math.floor((b[2] - bx0) / cell));
+      var r0 = Math.max(0, Math.floor((b[1] - by0) / cell)), r1 = Math.min(rows - 1, Math.floor((b[3] - by0) / cell));
+      if ((c1 - c0 + 1) * (r1 - r0 + 1) > 64) { big.push(i); continue; }
+      for (var r = r0; r <= r1; r++) {
+        for (var k = c0; k <= c1; k++) {
+          var key = r * cols + k;
+          (buckets[key] || (buckets[key] = [])).push(i);
+        }
+      }
+    }
+    sIdx = { x0: bx0, y0: by0, cell: cell, cols: cols, rows: rows, buckets: buckets, big: big,
+             seen: new Int32Array(cs.length), stamp: 1 };
+    return sIdx;
+  }
+  function idxQuery(x0, y0, x1, y1) {
+    var I = idxEnsure();
+    if (!I || I.empty) return null;            // null means "no index, scan everything"
+    var out = [], st = I.stamp++;
+    if (st > 2000000000) { I.seen = new Int32Array(I.seen.length); I.stamp = 2; st = 1; }
+    var c0 = Math.max(0, Math.floor((x0 - I.x0) / I.cell)), c1 = Math.min(I.cols - 1, Math.floor((x1 - I.x0) / I.cell));
+    var r0 = Math.max(0, Math.floor((y0 - I.y0) / I.cell)), r1 = Math.min(I.rows - 1, Math.floor((y1 - I.y0) / I.cell));
+    for (var r = r0; r <= r1; r++) {
+      for (var k = c0; k <= c1; k++) {
+        var arr = I.buckets[r * I.cols + k];
+        if (!arr) continue;
+        for (var t = 0; t < arr.length; t++) {
+          var i = arr[t];
+          if (I.seen[i] !== st) { I.seen[i] = st; out.push(i); }
+        }
+      }
+    }
+    for (var t2 = 0; t2 < I.big.length; t2++) {
+      var j = I.big[t2];
+      if (I.seen[j] !== st) { I.seen[j] = st; out.push(j); }
+    }
+    return out;
+  }
+  window.__idx = { on: function (v) { IDX_ON = !!v; idxInvalidate(); return IDX_ON; },
+                   stats: function () { var I = idxEnsure(); return I && !I.empty ? { cols: I.cols, rows: I.rows, cell: Math.round(I.cell) } : null; },
+                   build: function () { idxInvalidate(); return idxEnsure(); } };
+
   function hitContour(wx, wy, tolPx) {
     var tol = tolPx / cam.z, best = -1, bd = tol;
     var cs = result.contours;
-    for (var i = 0; i < cs.length; i++) {
+    var cand = idxQuery(wx - tol * 2, wy - tol * 2, wx + tol * 2, wy + tol * 2);
+    var list = cand ? cand : null;
+    for (var ii = 0; ii < (list ? list.length : cs.length); ii++) {
+      var i = list ? list[ii] : ii;
       if (!layerVisible(cs[i].layer) || layerLocked(cs[i].layer)) continue;
       var p = cs[i].pts, n = p.length / 2;
       for (var j = 0, k = n - 1; j < n; k = j++) {
@@ -6752,7 +6879,9 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (best >= 0) return best;
     // nothing near an edge: take the smallest closed shape the click sits inside
     var insideBest = -1, insideArea = Infinity;
-    for (var k = 0; k < cs.length; k++) {
+    var inCand = idxQuery(wx, wy, wx, wy);
+    for (var kk = 0; kk < (inCand ? inCand.length : cs.length); kk++) {
+      var k = inCand ? inCand[kk] : kk;
       if (cs[k].closed === false || !cs[k].stats) continue;
       if (pointInPoly(cs[k].pts, wx, wy)) {
         var ar = Math.abs(cs[k].stats.area || 0);
@@ -7725,6 +7854,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     var h = handlesScreen();
     return h ? { box: h.box, pts: h.pts.map(function (p) { return { k: p.k, sx: p.sx, sy: p.sy }; }) } : null;
   };
+  window.__polar = function () {
+    if (!snapMark || snapMark.t !== 'polar' || !pend.length) return null;
+    var a = worldToScreen(pend[0][0], pend[0][1]);
+    var b = worldToScreen(snapMark.x, snapMark.y);
+    var deg = Math.atan2(snapMark.y - pend[0][1], snapMark.x - pend[0][0]) * 180 / Math.PI;
+    return { a: a, b: b, deg: deg };
+  };
   window.__snapMark = function () {
     if (!snapMark) return null;
     var q = worldToScreen(snapMark.x, snapMark.y);
@@ -7983,6 +8119,15 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   document.addEventListener('keydown', function (e) {
     var mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
     if (mod && k === 'k') { e.preventDefault(); if ($('pal').hidden) palOpen(); else palClose(); return; }
+    if (e.key === 'F10') {
+      e.preventDefault();
+      var psel = $('polar');
+      if (psel) {
+        psel.value = (parseFloat(psel.value) || 0) > 0 ? '0' : '45';
+        psel.dispatchEvent(new Event('change'));
+      }
+      return;
+    }
     if (e.key === 'F3') { e.preventDefault(); var c = $('snapEnd'); if (c) { c.checked = !c.checked; c.dispatchEvent(new Event('change')); } return; }
     if (e.key === 'Escape') {
       if ($('dlg') && !$('dlg').hidden) { closeDialog(false); return; }
@@ -8000,7 +8145,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (!pop || pop.hidden) return;
     if (!pop.contains(e.target) && e.target !== $('snapBtn')) pop.hidden = true;
   });
-  [['snEnd', 'end'], ['snMid', 'mid'], ['snCtr', 'ctr'], ['snQuad', 'quad'], ['snInt', 'int']].forEach(function (x) {
+  [['snEnd', 'end'], ['snMid', 'mid'], ['snCtr', 'ctr'], ['snQuad', 'quad'], ['snInt', 'int'],
+   ['snPerp', 'perp'], ['snTan', 'tan']].forEach(function (x) {
     var el = $(x[0]);
     if (el) el.addEventListener('change', function () { SNAP[x[1]] = el.checked; });
   });
@@ -8045,7 +8191,11 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       if (!d.add) { selSet.length = 0; sel = -1; }
       showSel(); render(); return;
     }
-    result.contours.forEach(function (c, i) {
+    var cand = idxQuery(r[0], r[1], r[2], r[3]);
+    var list = cand ? cand : result.contours.map(function (c, i) { return i; });
+    list.forEach(function (i) {
+      var c = result.contours[i];
+      if (!c) return;
       var b = c.stats.bbox;
       if (b[2] >= r[0] && b[0] <= r[2] && b[3] >= r[1] && b[1] <= r[3] && selSet.indexOf(i) < 0) selSet.push(i);
     });
@@ -8176,6 +8326,19 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   window.__selOps = { align: alignSel, distribute: distributeSel, nest: nestSelection, list: selList };
 
+  window.__perf = function (n) {
+    n = n || 200;
+    var pts = [], i;
+    for (i = 0; i < n; i++) pts.push([Math.random() * doc.board.w, Math.random() * doc.board.h]);
+    var t0 = performance.now(), j;
+    for (j = 0; j < n; j++) hitContour(pts[j][0], pts[j][1], 7);
+    var t1 = performance.now();
+    for (j = 0; j < n; j++) { pend = []; snapWorld(pts[j]); }
+    var t2 = performance.now();
+    for (j = 0; j < 12; j++) render();
+    var t3 = performance.now();
+    return { n: n, hitMs: +((t1 - t0) / n).toFixed(3), snapMs: +((t2 - t1) / n).toFixed(3), renderMs: +((t3 - t2) / 12).toFixed(2) };
+  };
   window.__tool = function () { return editTool; };
   window.__pend = function () { return pend.slice(); };
   window.__cvMs = 0;
@@ -8331,6 +8494,22 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       g.restore();
     }
 
+    /* polar tracking: the constrained ray from the point already picked */
+    var pl = window.__polar ? window.__polar() : null;
+    if (pl) {
+      var dxp = pl.b[0] - pl.a[0], dyp = pl.b[1] - pl.a[1], lp = Math.hypot(dxp, dyp) || 1;
+      g.save();
+      g.strokeStyle = a; g.globalAlpha = 0.75; g.lineWidth = 1;
+      g.setLineDash([2, 4]);
+      g.beginPath();
+      g.moveTo(pl.a[0] - dxp / lp * 60, pl.a[1] - dyp / lp * 60);
+      g.lineTo(pl.b[0] + dxp / lp * 60, pl.b[1] + dyp / lp * 60);
+      g.stroke();
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+      g.restore();
+    }
+
     /* dimension annotations: extension lines, arrow line, value chip */
     var dm = window.__dims ? window.__dims() : [];
     if (dm && dm.length) {
@@ -8405,6 +8584,14 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       } else if (sm.t === 'int') {
         g.moveTo(sm.sx - 4, sm.sy - 4); g.lineTo(sm.sx + 4, sm.sy + 4);
         g.moveTo(sm.sx + 4, sm.sy - 4); g.lineTo(sm.sx - 4, sm.sy + 4);
+      } else if (sm.t === 'perp') {
+        // the right-angle glyph
+        g.moveTo(sm.sx - 5, sm.sy + 5); g.lineTo(sm.sx - 5, sm.sy - 2); g.lineTo(sm.sx + 2, sm.sy - 2);
+        g.moveTo(sm.sx - 5, sm.sy - 5); g.lineTo(sm.sx + 5, sm.sy - 5);
+      } else if (sm.t === 'tan') {
+        // a circle with its tangent bar
+        g.arc(sm.sx, sm.sy, 4, 0, 6.2832);
+        g.moveTo(sm.sx - 6, sm.sy - 6); g.lineTo(sm.sx + 6, sm.sy - 6);
       } else {
         g.moveTo(sm.sx - 3, sm.sy); g.lineTo(sm.sx + 3, sm.sy);
         g.moveTo(sm.sx, sm.sy - 3); g.lineTo(sm.sx, sm.sy + 3);
@@ -8563,9 +8750,11 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     S.grid = !!($('snapGrid') && $('snapGrid').checked);
     S.step = parseFloat($('snapStep') && $('snapStep').value) || 10;
     S.end = !!($('snapEnd') && $('snapEnd').checked);
-    S.ortho = !!($('ortho') && $('ortho').checked);
+    var pv = parseFloat(($('polar') && $('polar').value) || 0) || 0;
+    S.polarDeg = pv;
+    S.ortho = pv > 0;
   }
-  ['snapGrid', 'snapStep', 'snapEnd', 'ortho'].forEach(function (id) {
+  ['snapGrid', 'snapStep', 'snapEnd', 'polar', 'ortho'].forEach(function (id) {
     var el = $(id);
     if (el) { el.addEventListener('change', syncSnap); el.addEventListener('input', syncSnap); }
   });
