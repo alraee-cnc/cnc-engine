@@ -555,6 +555,9 @@
       <div class="ob-g on" data-g="select draw">
         <span class="ob-lbl" id="obLayer"></span>
         <button class="mini" id="dupBtn" title="امسح الأشكال المكررة">امسح المكرر</button>
+        <input id="fitTol" type="number" step="0.05" min="0.01" value="0.1" title="سماحية تسوية المنحنيات بالمليمتر">
+        <span class="ob-lbl">مم</span>
+        <button class="mini" id="fitBtn" title="حوّل النقط لمنحنيات داخل السماحية">منحنيات</button>
         <label class="ob-chk"><input type="checkbox" id="snapGrid"> شبكة</label>
         <select id="snapStep" title="خطوة الشبكة بالمليمتر">
           <option value="1">1 مم</option>
@@ -1607,6 +1610,10 @@
       g(10, '0.0'); g(20, '0.0'); g(30, '0.0');
       for (var i = 0; i < n; i++) {
         g(0, 'VERTEX'); g(8, nm(c.layer)); g(10, f(pts[i * 2])); g(20, f(pts[i * 2 + 1])); g(30, '0.0');
+        /* a fitted contour carries one bulge per vertex: the arc from this vertex
+           to the next. 0 means a straight segment, which is what a plain polyline
+           has always written, so nothing changes for a contour without bulges. */
+        if (c.bulges && c.bulges[i] && Math.abs(c.bulges[i]) > 1e-9) g(42, f(c.bulges[i]));
       }
       g(0, 'SEQEND'); g(8, nm(c.layer));
     });
@@ -3938,7 +3945,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='c62445c4bb18a837';</script>
+<script>window.__BUILD='815a95ba8f3f956f';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4093,7 +4100,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       { t: 'تدوير الأركان', k: '', act: function () { filletStart(); }, on: function () { return !!(result && result.contours && sel >= 0); } },
       { t: 'مصفوفة', k: '', act: function () { arrayStart(); }, on: function () { return !!(result && result.contours && result.contours.length); } },
       { t: 'عكس', k: '', act: function () { mirrorStart(); }, on: function () { return !!(result && result.contours && result.contours.length); } },
-      { t: 'امسح المكرر', k: '', act: function () { removeDuplicates(); }, on: function () { return !!(result && result.contours && result.contours.length); } }
+      { t: 'امسح المكرر', k: '', act: function () { removeDuplicates(); }, on: function () { return !!(result && result.contours && result.contours.length); } },
+      { t: 'حوّل لمنحنيات', k: '', act: function () { fitCurves($('fitTol') ? $('fitTol').value : 0.1); }, on: function () { return !!(result && result.contours && result.contours.length); } }
     ] },
     { label: 'مساعدة', items: [
       { t: 'امسح كل الأبعاد', k: '', act: function () { clearDims(); },
@@ -8404,10 +8412,136 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     $('editHint').textContent = msg + ' Ctrl+Z يرجّع.';
     return true;
   }
+  /* ---------- fit curves to vectors ----------
+     A traced curve arrives as hundreds of short chords. This walks the points and
+     replaces a run with one circular arc whenever every point of the run sits
+     within the tolerance of that arc, so the DXF carries bulges instead of a
+     staircase. Straight runs stay straight. Nothing moves by more than the
+     tolerance he sets. */
+  function fitCircle(a, b, c) {
+    var ax = a[0], ay = a[1], bx = b[0], by = b[1], cx = c[0], cy = c[1];
+    var d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    if (Math.abs(d) < 1e-12) return null;
+    var ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / d;
+    var uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d;
+    return { c: [ux, uy], r: Math.hypot(ax - ux, ay - uy) };
+  }
+  function segDist(p, a, b) {
+    var vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy;
+    var t = L > 1e-12 ? ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - (a[0] + vx * t), p[1] - (a[1] + vy * t));
+  }
+  function tryArcFit(Q, i, j, tol) {
+    var A = Q[i], B = Q[j], k, bestK = -1, bestD = -1;
+    for (k = i + 1; k < j; k++) {
+      var d = segDist(Q[k], A, B);
+      if (d > bestD) { bestD = d; bestK = k; }
+    }
+    if (bestK < 0 || bestD < 1e-9) return null;          /* a straight run */
+    var cir = fitCircle(A, Q[bestK], B);
+    if (!cir || cir.r > 1e7) return null;
+    var dev = 0;
+    for (k = i; k <= j; k++) {
+      var dd = Math.abs(Math.hypot(Q[k][0] - cir.c[0], Q[k][1] - cir.c[1]) - cir.r);
+      if (dd > dev) dev = dd;
+      if (dev > tol) return null;
+    }
+    function norm(a) { while (a < 0) a += 2 * Math.PI; while (a >= 2 * Math.PI) a -= 2 * Math.PI; return a; }
+    var a0 = Math.atan2(A[1] - cir.c[1], A[0] - cir.c[0]);
+    var a1 = Math.atan2(B[1] - cir.c[1], B[0] - cir.c[0]);
+    var am = Math.atan2(Q[bestK][1] - cir.c[1], Q[bestK][0] - cir.c[0]);
+    var ccwMid = norm(am - a0), ccwEnd = norm(a1 - a0);
+    var dir = (ccwMid <= ccwEnd) ? 1 : -1;
+    var sweep = dir === 1 ? ccwEnd : (2 * Math.PI - ccwEnd);
+    if (sweep <= 1e-9 || sweep >= 2 * Math.PI - 1e-9) return null;
+    return { sweep: sweep, dir: dir, dev: dev, r: cir.r };
+  }
+  function fitContour(c, tol) {
+    var P = [], i;
+    for (i = 0; i + 1 < c.pts.length; i += 2) P.push([c.pts[i], c.pts[i + 1]]);
+    var closed = c.closed !== false;
+    if (closed && P.length > 1 &&
+        Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6) P.pop();
+    var n = P.length;
+    if (n < 3) return null;
+    var Q = closed ? P.concat([P[0], P[1]]) : P;
+    var endIdx = closed ? n : n - 1;
+    var out = [P[0]], bul = [], devMax = 0, cur = 0, guard = 0;
+    while (cur < endIdx && guard++ < 200000) {
+      var bestJ = -1, bestArc = null, j;
+      for (j = cur + 2; j <= endIdx && j <= cur + 160; j++) {
+        var arc = tryArcFit(Q, cur, j, tol);
+        if (arc) { bestJ = j; bestArc = arc; } else if (bestJ >= 0) break;
+      }
+      if (bestJ >= 0) {
+        out.push([Q[bestJ][0], Q[bestJ][1]]);
+        bul.push(bestArc.dir * Math.tan(bestArc.sweep / 4));
+        if (bestArc.dev > devMax) devMax = bestArc.dev;
+        cur = bestJ;
+      } else {
+        out.push([Q[cur + 1][0], Q[cur + 1][1]]);
+        bul.push(0);
+        cur++;
+      }
+    }
+    if (closed && out.length > 1 &&
+        Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < 1e-6) {
+      out.pop(); bul.pop();
+    }
+    return { out: out, bul: bul, dev: devMax };
+  }
+  function fitCurves(tol) {
+    if (!result || !result.contours || !result.contours.length) {
+      $('editHint').textContent = 'مفيش أشكال في الرسمة.';
+      return false;
+    }
+    var T = Math.abs(parseFloat(tol) || 0.1);
+    var idxs = selList && selList().length ? selList() : result.contours.map(function (c, i) { return i; });
+    var before = 0, after = 0, devMax = 0, fitted = 0, i;
+    var plan = [];
+    for (i = 0; i < idxs.length; i++) {
+      var c = result.contours[idxs[i]];
+      if (!c) continue;
+      before += c.pts.length / 2;
+      if (c.shape || (c.nodes && c.nodes.length)) { plan.push(null); after += c.pts.length / 2; continue; }
+      var r = fitContour(c, T);
+      if (!r || r.out.length >= c.pts.length / 2) { plan.push(null); after += c.pts.length / 2; continue; }
+      plan.push(r);
+      after += r.out.length;
+      if (r.dev > devMax) devMax = r.dev;
+      fitted++;
+    }
+    if (!fitted) {
+      $('editHint').textContent = 'مفيش خط محتاج تسوية على ' + fmt(T, 2) + ' مم — الشكل خفيف أصلاً.';
+      return false;
+    }
+    pushUndo();
+    for (i = 0; i < idxs.length; i++) {
+      var rr = plan[i];
+      if (!rr) continue;
+      var cc = result.contours[idxs[i]];
+      var flat = [];
+      rr.out.forEach(function (p) { flat.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000); });
+      cc.pts = flat;
+      cc.bulges = rr.bul.slice();
+      cc.stats = CNCEngine.polyStats(flat);
+    }
+    result.points = result.contours.reduce(function (a, x) { return a + x.stats.n; }, 0);
+    sel = -1; selNode = -1;
+    if (result.contours.length) geomRefresh(result.contours[0]);
+    refresh(); showSel(); render();
+    var msg = 'اتحوّل ' + fitted + ' خط لمنحنيات: النقط ' + before + ' بقت ' + after +
+              ' · أقصى انحراف ' + fmt(devMax, 3) + ' مم من أصل ' + fmt(T, 2) + ' مم.';
+    $('editHint').textContent = msg + ' Ctrl+Z يرجّع.';
+    return true;
+  }
+  window.__fitCurves = function (t) { return fitCurves(t); };
   window.__removeDuplicates = function () { return removeDuplicates(); };
   window.__joinAll = function (t) { return joinAll(t); };
   if ($('joinAll')) $('joinAll').addEventListener('click', function () { joinAll($('joinTol') ? $('joinTol').value : 0.2); });
   if ($('dupBtn')) $('dupBtn').addEventListener('click', function () { removeDuplicates(); });
+  if ($('fitBtn')) $('fitBtn').addEventListener('click', function () { fitCurves($('fitTol') ? $('fitTol').value : 0.1); });
   function delNode() {
     if (selNode < 0 || sel < 0 || !result.contours[sel]) return;
     var c = result.contours[sel];
