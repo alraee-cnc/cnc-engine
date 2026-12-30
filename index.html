@@ -558,6 +558,16 @@
         <input id="fitTol" type="number" step="0.05" min="0.01" value="0.1" title="سماحية تسوية المنحنيات بالمليمتر">
         <span class="ob-lbl">مم</span>
         <button class="mini" id="fitBtn" title="حوّل النقط لمنحنيات داخل السماحية">منحنيات</button>
+        <button class="mini" id="tabBtn" title="ألسنة تثبيت — القطعة ما تتقطعش">ألسنة</button>
+        <span id="tabBox" hidden>
+          <input id="tabW" type="number" step="0.5" min="0.5" value="6" title="عرض اللسان بالمليمتر">
+          <select id="tabMode" title="العدد أو المسافة">
+            <option value="count">عدد</option>
+            <option value="space">مسافة</option>
+          </select>
+          <input id="tabN" type="number" step="1" min="1" value="4" title="عدد الألسنة أو المسافة بينها (مم)">
+          <button class="mini" id="tabApply">طبّق</button>
+        </span>
         <label class="ob-chk"><input type="checkbox" id="snapGrid"> شبكة</label>
         <select id="snapStep" title="خطوة الشبكة بالمليمتر">
           <option value="1">1 مم</option>
@@ -3947,7 +3957,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='336e5866d8ce6585';</script>
+<script>window.__BUILD='1059e06c5cb341ba';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -8563,12 +8573,154 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     $('editHint').textContent = msg + ' Ctrl+Z يرجّع.';
     return true;
   }
+  /* ---------- tabs (holding bridges) ----------
+     A tab is a span of the contour left uncut so the part stays attached. The
+     contour is written open at every gap, and each span is drawn on its own TAB
+     layer so he can see where the bridge is. ArtCAM can also hold tabs in its own
+     profile toolpath, in which case the DXF stays closed and he should not use
+     this at all — the panel says so. */
+  function ensureLayerNamed(name) {
+    var L = null;
+    doc.layers.forEach(function (x) { if (x.name === name) L = x; });
+    if (L) return L;
+    var PAL = [['#ff9f1c', 30], ['#2ecc71', 3], ['#ffd24a', 2], ['#00bcd4', 4], ['#9b59b6', 6]];
+    var col = PAL.filter(function (x) { return !doc.layers.some(function (L2) { return L2.color === x[0]; }); })[0] || PAL[0];
+    L = { name: name, color: col[0], aci: col[1], visible: true, locked: false, exportable: true };
+    doc.layers.push(L);
+    if (typeof updateLayers === 'function') updateLayers();
+    return L;
+  }
+  function tabPlan(c, w, mode, val) {
+    var o = openPts(c), P = o.P, closed = o.closed;
+    if (P.length < 2) return null;
+    var cum = [0], i, total = 0, segs = closed ? P.length : P.length - 1;
+    for (i = 0; i < segs; i++) {
+      var a = P[i], b = P[(i + 1) % P.length];
+      total += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      cum.push(total);
+    }
+    if (total < w * 2) return null;
+    function pointAt(t) {
+      t = ((t % total) + total) % total;
+      for (var k = 0; k + 1 < cum.length; k++) {
+        if (t >= cum[k] - 1e-9 && t <= cum[k + 1] + 1e-9) {
+          var A = P[k], B = P[(k + 1) % P.length], L = cum[k + 1] - cum[k];
+          var u = L > 1e-9 ? (t - cum[k]) / L : 0;
+          return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u];
+        }
+      }
+      return [P[0][0], P[0][1]];
+    }
+    function vertsBetween(t0, t1) {
+      var out = [], end = t1 <= t0 ? t1 + total : t1;
+      for (var k = 0; k < P.length; k++) {
+        [cum[k], cum[k] + total].forEach(function (ct) {
+          if (ct > t0 + 1e-9 && ct < end - 1e-9) out.push({ t: ct, p: P[k] });
+        });
+      }
+      out.sort(function (x, y) { return x.t - y.t; });
+      return out.map(function (x) { return [x.p[0], x.p[1]]; });
+    }
+    var pos = [], n;
+    if (mode === 'space') {
+      var step = Math.max(w * 1.5, val);
+      for (n = step / 2; n < total; n += step) pos.push(n);
+    } else {
+      n = Math.max(1, Math.round(val));
+      for (i = 0; i < n; i++) pos.push((i + 0.5) * total / n);
+    }
+    /* a tab that lands on a corner is a tab that does not hold: move it to the
+       middle of the segment it fell on */
+    pos = pos.map(function (t) {
+      for (var k = 0; k + 1 < cum.length; k++) {
+        if (t >= cum[k] && t <= cum[k + 1]) {
+          var near = Math.min(t - cum[k], cum[k + 1] - t);
+          if (near < w / 2 + 2) return (cum[k] + cum[k + 1]) / 2;
+          return t;
+        }
+      }
+      return t;
+    });
+    var spans = pos.map(function (t) { return [t - w / 2, t + w / 2]; })
+      .sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    spans.forEach(function (sp) {
+      var last = merged[merged.length - 1];
+      if (last && sp[0] <= last[1] + 1e-6) { last[1] = Math.max(last[1], sp[1]); }
+      else merged.push([sp[0], sp[1]]);
+    });
+    if (!merged.length) return null;
+    var pieces = [], tabs = [], k2;
+    for (k2 = 0; k2 < merged.length; k2++) {
+      var t0 = merged[k2][1], t1 = (k2 + 1 < merged.length) ? merged[(k2 + 1) % merged.length][0] : merged[0][0] + total;
+      var pts = [pointAt(t0)].concat(vertsBetween(t0, t1)).concat([pointAt(t1)]);
+      if (pts.length >= 2) pieces.push(pts);
+      tabs.push([pointAt(merged[k2][0]), pointAt(merged[k2][1])]);
+    }
+    return { pieces: pieces, tabs: tabs, total: total, count: merged.length };
+  }
+  function applyTabs(w, mode, val) {
+    if (!result || !result.contours || !result.contours.length) {
+      $('editHint').textContent = 'مفيش أشكال في الرسمة.';
+      return false;
+    }
+    var W = Math.max(0.5, Math.abs(parseFloat(w) || 6));
+    var V = Math.abs(parseFloat(val) || 4);
+    var idxs = (selList && selList().length) ? selList() : result.contours.map(function (c, i) { return i; });
+    var plans = [], made = 0, tabCount = 0, i;
+    for (i = 0; i < idxs.length; i++) {
+      var c = result.contours[idxs[i]];
+      if (!c) { plans.push(null); continue; }
+      if (c.layer === 'TAB') { plans.push(null); continue; }   /* a tab marker is not a cut path */
+      var pl = tabPlan(c, W, mode, V);
+      plans.push(pl);
+      if (pl) { made++; tabCount += pl.count; }
+    }
+    if (!made) {
+      $('editHint').textContent = 'مفيش شكل ينفع عليه ألسنة — لازم يكون أطول من عرض اللسان مرتين.';
+      return false;
+    }
+    pushUndo();
+    var tabLayer = ensureLayerNamed('TAB');
+    var fresh = [];
+    for (i = 0; i < idxs.length; i++) {
+      var ci = idxs[i], cc = result.contours[ci], plan = plans[i];
+      if (!plan) { fresh.push(cc); continue; }
+      plan.pieces.forEach(function (p, k) {
+        var flat = [];
+        p.forEach(function (q) { flat.push(Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000); });
+        if (flat.length < 4) return;
+        fresh.push({ pts: flat, closed: false, layer: cc.layer, generated: cc.generated,
+                     stats: CNCEngine.polyStats(flat) });
+      });
+      plan.tabs.forEach(function (t) {
+        var flat = [Math.round(t[0][0] * 1000) / 1000, Math.round(t[0][1] * 1000) / 1000,
+                    Math.round(t[1][0] * 1000) / 1000, Math.round(t[1][1] * 1000) / 1000];
+        fresh.push({ pts: flat, closed: false, layer: tabLayer.name, generated: true,
+                     stats: CNCEngine.polyStats(flat) });
+      });
+    }
+    result.contours = fresh;
+    result.points = fresh.reduce(function (a, x) { return a + x.stats.n; }, 0);
+    sel = -1; selNode = -1;
+    if (fresh.length) geomRefresh(fresh[0]);
+    refresh(); showSel(); render();
+    $('editHint').textContent = 'اتعمل ' + tabCount + ' لسان عرض ' + fmt(W, 1) +
+      ' مم — الخط اتفتح عند كل لسان، والألسنة في طبقة ' + tabLayer.name +
+      '. لو ArtCAM بيعمل الألسنة في مسار القطع نفسه، سيب الرسمة مقفولة ومتستخدمش ده. Ctrl+Z يرجّع.';
+    return true;
+  }
+  window.__applyTabs = function (w, m, v) { return applyTabs(w, m, v); };
   window.__fitCurves = function (t) { return fitCurves(t); };
   window.__removeDuplicates = function () { return removeDuplicates(); };
   window.__joinAll = function (t) { return joinAll(t); };
   if ($('joinAll')) $('joinAll').addEventListener('click', function () { joinAll($('joinTol') ? $('joinTol').value : 0.2); });
   if ($('dupBtn')) $('dupBtn').addEventListener('click', function () { removeDuplicates(); });
   if ($('fitBtn')) $('fitBtn').addEventListener('click', function () { fitCurves($('fitTol') ? $('fitTol').value : 0.1); });
+  if ($('tabBtn')) $('tabBtn').addEventListener('click', function () { if ($('tabBox')) $('tabBox').hidden = !$('tabBox').hidden; });
+  if ($('tabApply')) $('tabApply').addEventListener('click', function () {
+    applyTabs($('tabW').value, $('tabMode').value, $('tabN').value);
+  });
   function delNode() {
     if (selNode < 0 || sel < 0 || !result.contours[sel]) return;
     var c = result.contours[sel];
