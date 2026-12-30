@@ -88,7 +88,26 @@
   .hint b{color:var(--ink)}
   .note{background:#2a2113; border:1px solid #5a4520; color:#f0d9a8; padding:8px 10px; border-radius:8px; font-size:12px}
   footer{flex:0 0 auto; padding:8px 18px 10px; border-top:1px solid var(--line); color:var(--dim); font-size:11.5px; background:var(--panel)}
-  .mini.on{background:#2f6feb;color:#fff;border-color:#2f6feb}
+  .ltools{position:absolute;left:6px;top:6px;bottom:6px;width:44px;display:flex;flex-direction:column;gap:4px;
+  background:#141a22;border:1px solid #232b36;border-radius:10px;padding:6px;z-index:6;overflow:auto}
+.ltool{width:32px;height:32px;border-radius:8px;border:1px solid #2b3542;background:#1b2330;color:#c8d3e0;
+  font-size:16px;line-height:1;cursor:pointer}
+.ltool:hover{background:#243040}
+.ltool.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.ltool:disabled{opacity:.35;cursor:default}
+.lsep{height:1px;background:#2b3542;margin:3px 0}
+.objbox{border:1px solid #232b36;border-radius:10px;padding:8px;margin-bottom:10px;background:#111722}
+.objhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px}
+.objlist{max-height:150px;overflow:auto;margin-bottom:6px}
+.objrow{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:6px;font-size:12px}
+.objrow.on{background:#1d2a3d}
+.objrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.objrow input.nm{border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:1px 2px}
+.objrow input.nm:focus{border-color:#2f6feb;background:#0d1117}
+.objrow .ib{width:20px;height:20px;border-radius:5px;border:1px solid #2b3542;background:#1b2330;color:#c8d3e0;
+  font-size:11px;line-height:1;cursor:pointer;padding:0}
+.objrow .ib.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.mini.on{background:#2f6feb;color:#fff;border-color:#2f6feb}
 .mini{width:auto;padding:4px 9px;font-size:12px;font-weight:600;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
   .mini:disabled{opacity:.35}
   .selpanel{
@@ -128,6 +147,30 @@
 </header>
 <main>
   <aside>
+    <div class="objbox">
+      <div class="objhead"><b>الكائنات</b> <span id="objCount" class="hintline"></span>
+        <button class="ib" id="objNew" title="كائن جديد (لوح فاضي للرسم)">＋</button></div>
+      <div id="objList" class="objlist"></div>
+      <div class="row"><label>اللوح</label>
+        <select id="boardsel">
+          <option value="1220x2440">لوح 1220 × 2440</option>
+          <option value="1350x3000" selected>مساحة الماكينة 1350 × 3000</option>
+          <option value="custom">مقاس مخصص…</option>
+        </select>
+      </div>
+      <div id="props" hidden>
+        <div class="row"><label>X (مم)</label><input id="pX" type="number" step="1"></div>
+        <div class="row"><label>Y (مم)</label><input id="pY" type="number" step="1"></div>
+        <div class="row"><label>العرض (مم)</label><input id="pW" type="number" step="1" min="0.5"></div>
+        <div class="row"><label>الدوران (°)</label><input id="pR" type="number" step="1"></div>
+        <div class="acts"><button class="mini" id="pDup" title="Ctrl+D">نسخة</button>
+          <button class="mini" id="pFwd">لقدام</button><button class="mini" id="pBack">لورا</button></div>
+      </div>
+      <div class="row" id="boardCustom" hidden>
+        <input id="bw" type="number" value="1350" min="50" step="10" style="width:74px">
+        <input id="bh" type="number" value="3000" min="50" step="10" style="width:74px">
+      </div>
+    </div>
     <div id="restoreBar" class="note" hidden>
       <div id="restoreMsg">فيه شغل محفوظ من آخر مرة.</div>
       <div style="display:flex;gap:6px;margin-top:7px">
@@ -225,7 +268,7 @@
     <button id="export" disabled>نزّل DXF</button>
     <button id="exportPng" hidden>نزّل خريطة الارتفاع PNG</button>
     <button id="exportSvg" disabled>نزّل SVG</button>
-    <button id="saveProject" disabled>احفظ المشروع</button>
+    <button id="saveProject" disabled title="Ctrl+S">احفظ المشروع</button>
     <button id="openProject">افتح مشروع</button>
     <input type="file" id="projectFile" accept=".cncproj,.json,application/json" hidden>
     <div id="stats"></div>
@@ -236,17 +279,28 @@
   </aside>
 
   <section class="stage" id="stage">
+    <div class="ltools" id="ltools">
+      <button class="ltool on" id="tSel" title="اختيار وتحريك (Esc)">⬉</button>
+      <button class="ltool" id="tNode" title="تعديل النقط — Delete يمسح النقطة">⌗</button>
+      <button class="ltool" id="tLine" title="خط">／</button>
+      <button class="ltool" id="tArc" title="قوس">◜</button>
+      <button class="ltool" id="tRect" title="مستطيل">▭</button>
+      <button class="ltool" id="tCircle" title="دايرة">◯</button>
+      <button class="ltool" id="tJoin" title="اوصل طرفين">⇄</button>
+      <button class="ltool" id="tText" title="نص لمسارات">T</button>
+      <button class="ltool" id="tImport" title="استورد صورة">⬆</button>
+      <button class="ltool" id="tMeasure" title="قياس المسافة">↔</button>
+      <span class="lsep"></span>
+      <button class="ltool" id="lUndo" title="تراجع (Ctrl+Z)">↶</button>
+      <button class="ltool" id="lRedo" title="إعادة (Ctrl+Y)">↷</button>
+      <button class="ltool" id="lFit" title="ملاءمة (Ctrl+0)">⤢</button>
+      <button class="ltool" id="l3d" title="معاينة 3D">◫</button>
+    </div>
     <div class="hintline" id="editHint" style="margin:0 0 4px"></div>
     <canvas id="view"></canvas>
     <div class="toolbar">
       <label><input type="checkbox" id="showSrc" checked> الصورة الأصلية</label>
       <label><input type="checkbox" id="showVec" checked> الخطوط</label>
-      <span class="edtools">
-        <button class="mini" id="tSel" title="اختيار وتحريك">↖ اختيار</button>
-        <button class="mini" id="tLine" title="ارسم خط: كليك أول نقطة وكليك تاني">／ خط</button>
-        <button class="mini" id="tArc" title="ارسم قوس: ٣ كليكات (بداية، وسط، نهاية)">◜ قوس</button>
-        <button class="mini" id="tJoin" title="اوصل طرفين مفتوحين ببعض">⇄ وصل</button>
-      </span>
       <button class="mini" id="toggle3d">معاينة 3D</button>
       <button class="mini" id="fit" title="ملاءمة">ملاءمة</button>
       <button class="mini" id="undo" title="تراجع" disabled>↶</button>
@@ -2879,7 +2933,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DXFIO;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='fde2de484978980c';</script>
+<script>window.__BUILD='9f03f61e16c4d544';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -3037,10 +3091,50 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         classifyAndApply(); render(); process();
       });
   }
-  ['tSel', 'tLine', 'tArc', 'tJoin'].forEach(function (id) {
+  var TOOLMAP = { tSel: 'select', tNode: 'select', tLine: 'line', tArc: 'arc', tJoin: 'join',
+                  tRect: 'rect', tCircle: 'circle', tMeasure: 'measure' };
+  Object.keys(TOOLMAP).forEach(function (id) {
     if ($(id)) $(id).addEventListener('click', function () {
-      setEditTool(id === 'tSel' ? 'select' : (id === 'tLine' ? 'line' : (id === 'tArc' ? 'arc' : 'join')));
+      Object.keys(TOOLMAP).forEach(function (k) { if ($(k)) $(k).className = 'ltool' + (k === id ? ' on' : ''); });
+      setEditTool(TOOLMAP[id]);
     });
+  });
+  if ($('tText')) $('tText').addEventListener('click', function () {
+    var box = $('textBox'); if (box) { box.open = true; box.scrollIntoView({ block: 'nearest' }); }
+    $('txt').focus();
+  });
+  if ($('tImport')) $('tImport').addEventListener('click', function () { $('file').click(); });
+  [['lUndo', 'undo'], ['lRedo', 'redo'], ['lFit', 'fit'], ['l3d', 'toggle3d']].forEach(function (x) {
+    if ($(x[0])) $(x[0]).addEventListener('click', function () { var b = $(x[1]); if (b && !b.disabled) b.click(); });
+  });
+  function applyBoard() {
+    var v = $('boardsel').value;
+    if (v === 'custom') { $('boardCustom').hidden = false; return; }
+    $('boardCustom').hidden = true;
+    var p2 = v.split('x');
+    doc.board.w = parseFloat(p2[0]); doc.board.h = parseFloat(p2[1]);
+    fitView(); render(); autoSaveSoon();
+  }
+  ['pX', 'pY', 'pW', 'pR'].forEach(function (id) { if ($(id)) $(id).addEventListener('change', applyProps); });
+  if ($('pDup')) $('pDup').addEventListener('click', duplicateObj);
+  if ($('pFwd')) $('pFwd').addEventListener('click', function () { moveOrder(1); });
+  if ($('pBack')) $('pBack').addEventListener('click', function () { moveOrder(-1); });
+  if ($('objNew')) $('objNew').addEventListener('click', function () {
+    doc.activeId = null; result = null; sel = -1; selNode = -1;
+    updateObjList(); showSel(); render();
+    setEditTool('line');
+    $('editHint').textContent = 'كائن جديد: ارسم أو استورد، وأول شكل هيتحفظ ككائن لوحده.';
+  });
+  if ($('boardsel')) $('boardsel').addEventListener('change', applyBoard);
+  if ($('bw')) ['bw', 'bh'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var w = parseFloat($('bw').value), h = parseFloat($('bh').value);
+      if (w > 0 && h > 0) { doc.board.w = w; doc.board.h = h; fitView(); render(); autoSaveSoon(); }
+    });
+  });
+  if ($('boardw')) $('boardw').addEventListener('change', function () {
+    var w = parseFloat($('boardw').value), h = parseFloat($('boardh').value);
+    if (w > 0 && h > 0) { doc.board.w = w; doc.board.h = h; fitView(); render(); }
   });
   if ($('editHint')) setEditTool('select');
   txtFillFonts();
@@ -3168,6 +3262,20 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       if (result.clearanceGroove) d.geometry.extra.clearanceGroove = result.clearanceGroove;
       if (result.field) d.geometry.extra.field = { f: Array.prototype.slice.call(result.field.f), w: result.field.w, h: result.field.h };
     }
+    d.doc = {
+      board: { w: doc.board.w, h: doc.board.h }, active: doc.activeId,
+      objects: doc.objects.map(function (o) {
+        return {
+          id: o.id, name: o.name, kind: o.kind, x: o.x || 0, y: o.y || 0,
+          s: objScale(o), rot: o.rot || 0, visible: o.visible !== false, locked: !!o.locked,
+          mode: o.result ? (o.result.mode || 'cut') : 'cut',
+          bbox: o.result ? o.result.bbox : null,
+          contours: (o.result && o.result.contours) ? o.result.contours.map(function (c) {
+            return { p: Array.prototype.slice.call(c.pts), l: c.layer || 'DECOR', c: c.closed !== false, w: c.widthMM || 0 };
+          }) : []
+        };
+      })
+    };
     return d;
   }
   function autoSave() {
@@ -3237,6 +3345,41 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       $('exportPng').disabled = !result.field;
       render();
     };
+    if (obj.doc && obj.doc.objects && obj.doc.objects.length) {
+      doc.board.w = (obj.doc.board && obj.doc.board.w) || 1350;
+      doc.board.h = (obj.doc.board && obj.doc.board.h) || 3000;
+      doc.nextId = 1;
+      doc.objects = obj.doc.objects.map(function (o) {
+        var res = null;
+        if (o.contours && o.contours.length) {
+          res = {
+            mode: o.mode || 'cut', bbox: o.bbox,
+            contours: o.contours.map(function (c) {
+              return { pts: c.p.slice(), closed: c.c !== false, layer: c.l || 'DECOR', widthMM: c.w || 0,
+                       stats: CNCEngine.polyStats(c.p) };
+            })
+          };
+          res.points = res.contours.reduce(function (a, c) { return a + c.stats.n; }, 0);
+        }
+        var id = doc.nextId++;
+        if (id >= (doc.nextId)) doc.nextId = id + 1;
+        return { id: id, name: o.name || 'كائن', kind: o.kind || 'trace', x: o.x || 0, y: o.y || 0,
+                 s: o.s || 1, rot: o.rot || 0, visible: o.visible !== false, locked: !!o.locked, result: res };
+      });
+      doc.activeId = doc.objects[0].id;
+      result = doc.objects[0].result;
+      $('boardsel').value = (doc.board.w === 1220 ? '1220x2440' : (doc.board.w === 1350 ? '1350x3000' : 'custom'));
+      if ($('boardsel').value === 'custom') { $('boardCustom').hidden = false; $('bw').value = doc.board.w; $('bh').value = doc.board.h; }
+      if (result) {
+        result.bit = CNCEngine.bitReport(result.contours, parseFloat($('bit').value) || 3);
+        computeDiag();
+      }
+      sel = -1; undoStack.length = 0; redoStack.length = 0; updBtns();
+      updateObjList(); updateProps(); showSel(); fitView();
+      if (result) { showStats(result); $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false; }
+      render();
+      return;
+    }
     if (obj.image) {
       loadImage(obj.image, imgName, 'من المشروع', restoreGeometry);
     } else {
@@ -3602,6 +3745,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       $('stats').innerHTML = '<div class="note">حصل خطأ: ' + (err && err.message ? err.message : err) + '</div>';
     }
     busy = false;
+    if (result) syncActive();
     $('run').disabled = false;
     updateModeUI();
   }
@@ -3660,7 +3804,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (!r || !r.contours) return;
     var pts = r.points || 0, cs = r.contours.length, sz = '';
     try {
-      if (pts < 220000) sz = ' · DXF ' + Math.round(CNCEngine.buildDXF(r.contours).length / 1024) + ' كيلوبايت';
+      if (pts < 220000) sz = ' · DXF ' + Math.round(CNCEngine.buildDXF(doc.objects.length <= 1 ? r.contours : boardContours()).length / 1024) + ' كيلوبايت';
     } catch (e) { }
     $('detInfo').textContent = 'المستوى ' + $('detail').value + ': ' + cs + ' مسار · ' + pts + ' نقطة' + sz;
   }
@@ -3841,6 +3985,191 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     return m === Infinity ? 0 : m;
   }
 
+  /* ---------- document: board + objects ---------- */
+  var doc = { board: { w: 1350, h: 3000 }, objects: [], activeId: null, nextId: 1 };
+  function activeObj() {
+    for (var i = 0; i < doc.objects.length; i++) if (doc.objects[i].id === doc.activeId) return doc.objects[i];
+    return null;
+  }
+  function objOff() { var o = activeObj(); return o ? [o.x || 0, o.y || 0] : [0, 0]; }
+  function objBBox(o) { return (o && o.result && o.result.bbox) ? o.result.bbox : [0, 0, 0, 0]; }
+  function objScale(o) { return (o && o.s > 0) ? o.s : 1; }
+  function objPlain(o) { return !o || ((!o.x && !o.y) && objScale(o) === 1 && !(o.rot)); }
+  // local point -> board point (scale about the object's own centre, then rotate, then move)
+  function objPoint(o, px, py) {
+    if (objPlain(o)) return [px, py];
+    var b = objBBox(o), cx = b[2] / 2, cy = b[3] / 2, s = objScale(o), r = (o.rot || 0) * Math.PI / 180;
+    var lx = (px - cx) * s, ly = (py - cy) * s;
+    var rx = lx * Math.cos(r) - ly * Math.sin(r), ry = lx * Math.sin(r) + ly * Math.cos(r);
+    return [rx + cx + (o.x || 0), ry + cy + (o.y || 0)];
+  }
+  function objExtent(o) {
+    var b = objBBox(o), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    [[0, 0], [b[2], 0], [0, b[3]], [b[2], b[3]]].forEach(function (p) {
+      var q = objPoint(o, p[0], p[1]);
+      if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0];
+      if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1];
+    });
+    return [x0, y0, x1, y1];
+  }
+  function addObject(kind, name, res) {
+    var o = { id: doc.nextId++, name: name || ('كائن ' + doc.nextId), kind: kind, x: 0, y: 0,
+              visible: true, locked: false, result: res || null };
+    doc.objects.push(o);
+    doc.activeId = o.id;
+    if (res) res.objId = o.id;
+    updateObjList();
+    return o;
+  }
+  function selectObject(id) {
+    var o = null;
+    for (var i = 0; i < doc.objects.length; i++) if (doc.objects[i].id === id) o = doc.objects[i];
+    if (!o) return;
+    doc.activeId = id;
+    result = o.result || result;
+    sel = -1; selNode = -1;
+    updateObjList();
+    if (result) { showSel(); render(); showStats(result); }
+    else { render(); }
+  }
+  function syncActive() {
+    var o = activeObj();
+    if (!o) o = addObject(srcKind === 'dxf' ? 'dxf' : 'trace', imgName || 'رسمة', result);
+    o.result = result;
+    result.objId = o.id;
+    if (!o.name || o.name === 'رسمة' || /^كائن /.test(o.name)) o.name = imgName || o.name;
+    updateObjList();
+  }
+  function updateProps() {
+    var o = activeObj(), box = $('props');
+    if (!box) return;
+    if (!o) { box.hidden = true; return; }
+    box.hidden = false;
+    var ext = objExtent(o);
+    $('pX').value = Math.round(ext[0] * 10) / 10;
+    $('pY').value = Math.round(ext[1] * 10) / 10;
+    $('pW').value = Math.round((ext[2] - ext[0]) * 10) / 10;
+    $('pR').value = Math.round((o.rot || 0) * 10) / 10;
+  }
+  function applyProps() {
+    var o = activeObj(); if (!o) return;
+    var b = objBBox(o), s = objScale(o);
+    var ext = objExtent(o);
+    var nx = parseFloat($('pX').value), ny = parseFloat($('pY').value);
+    var nw = parseFloat($('pW').value), nr = parseFloat($('pR').value);
+    pushUndo();
+    var extW = ext[2] - ext[0];
+    if (isFinite(nw) && nw > 0 && extW > 0) { o.s = objScale(o) * (nw / extW); }
+    if (isFinite(nr)) o.rot = nr;
+    if (isFinite(nx) || isFinite(ny)) {
+      var e2 = objExtent(o);
+      if (isFinite(nx)) o.x = (o.x || 0) + (nx - e2[0]);
+      if (isFinite(ny)) o.y = (o.y || 0) + (ny - e2[1]);
+    }
+    updateProps(); updateObjList(); render(); autoSaveSoon();
+    if (typeof P3 !== 'undefined' && P3.on) p3Build();
+  }
+  function snapObj(o) {
+    var ext = objExtent(o), tol = 6 / cam.z, dx = 0, dy = 0, bx = tol + 1, by = tol + 1;
+    var xs = [0, doc.board.w], ys = [0, doc.board.h];
+    doc.objects.forEach(function (q) {
+      if (q.id === o.id || !q.visible || !q.result) return;
+      var e = objExtent(q);
+      xs.push(e[0], e[2]); ys.push(e[1], e[3]);
+    });
+    xs.forEach(function (v) {
+      var d1 = Math.abs(ext[0] - v), d2 = Math.abs(ext[2] - v);
+      if (d1 < bx) { bx = d1; dx = v - ext[0]; }
+      if (d2 < bx) { bx = d2; dx = v - ext[2]; }
+    });
+    ys.forEach(function (v) {
+      var d1 = Math.abs(ext[1] - v), d2 = Math.abs(ext[3] - v);
+      if (d1 < by) { by = d1; dy = v - ext[1]; }
+      if (d2 < by) { by = d2; dy = v - ext[3]; }
+    });
+    if (bx > tol) dx = 0;
+    if (by > tol) dy = 0;
+    return [dx, dy];
+  }
+  function nudgeObj(dx, dy) {
+    var o = activeObj(); if (!o || o.locked) return;
+    pushUndo();
+    o.x = Math.round(((o.x || 0) + dx) * 100) / 100;
+    o.y = Math.round(((o.y || 0) + dy) * 100) / 100;
+    updateProps(); render(); autoSaveSoon();
+  }
+  function duplicateObj() {
+    var o = activeObj(); if (!o || !o.result) return;
+    pushUndo();
+    var copy = { id: doc.nextId++, name: o.name + ' — نسخة', kind: o.kind, x: (o.x || 0) + 20, y: (o.y || 0) + 20,
+      s: o.s, rot: o.rot, visible: true, locked: false,
+      result: { mode: o.result.mode, bbox: o.result.bbox.slice(), points: o.result.points,
+        contours: o.result.contours.map(function (c) {
+          return { pts: c.pts.slice(), closed: c.closed, layer: c.layer, stats: c.stats, widthMM: c.widthMM, w: c.w ? c.w.slice() : null };
+        }) } };
+    doc.objects.push(copy); doc.activeId = copy.id; result = copy.result;
+    updateObjList(); updateProps(); sel = -1; showSel(); render();
+  }
+  function moveOrder(dir) {
+    var o = activeObj(); if (!o) return;
+    var i = doc.objects.indexOf(o), j = i + dir;
+    if (j < 0 || j >= doc.objects.length) return;
+    pushUndo();
+    doc.objects[i] = doc.objects[j]; doc.objects[j] = o;
+    updateObjList(); render(); autoSaveSoon();
+  }
+  function updateObjList() {
+    var box = $('objList'); if (!box) return;
+    $('objCount').textContent = doc.objects.length ? doc.objects.length + ' كائن' : 'فاضي';
+    if (typeof updateProps === 'function') updateProps();
+    box.innerHTML = '';
+    doc.objects.forEach(function (o, i) {
+      var row = document.createElement('div');
+      row.className = 'objrow' + (o.id === doc.activeId ? ' on' : '');
+      var nm = document.createElement('input');
+      nm.className = 'nm'; nm.value = o.name; nm.title = o.name;
+      nm.onchange = function () { o.name = nm.value || o.name; updateObjList(); autoSaveSoon(); };
+      nm.onclick = function (e) { e.stopPropagation(); selectObject(o.id); };
+      var eye = document.createElement('button');
+      eye.className = 'ib' + (o.visible ? ' on' : ''); eye.textContent = o.visible ? '👁' : '—';
+      eye.title = o.visible ? 'إخفاء' : 'إظهار';
+      eye.onclick = function (e) { e.stopPropagation(); o.visible = !o.visible; updateObjList(); render(); autoSaveSoon(); };
+      var lock = document.createElement('button');
+      lock.className = 'ib' + (o.locked ? ' on' : ''); lock.textContent = o.locked ? '🔒' : '🔓';
+      lock.title = o.locked ? 'فك القفل' : 'قفل';
+      lock.onclick = function (e) { e.stopPropagation(); o.locked = !o.locked; updateObjList(); autoSaveSoon(); };
+      var del = document.createElement('button');
+      del.className = 'ib'; del.textContent = '✕'; del.title = 'امسح الكائن';
+      del.onclick = function (e) {
+        e.stopPropagation();
+        doc.objects = doc.objects.filter(function (x) { return x.id !== o.id; });
+        if (doc.activeId === o.id) { doc.activeId = doc.objects.length ? doc.objects[doc.objects.length - 1].id : null;
+          var a = activeObj(); result = a ? a.result : null; }
+        updateObjList(); showSel(); render(); autoSaveSoon();
+      };
+      row.appendChild(nm); row.appendChild(eye); row.appendChild(lock); row.appendChild(del);
+      row.onclick = function () { selectObject(o.id); };
+      box.appendChild(row);
+    });
+  }
+  function boardContours() {
+    var out = [];
+    doc.objects.forEach(function (o) {
+      if (!o.visible || !o.result || !o.result.contours) return;
+      var plain = objPlain(o);
+      o.result.contours.forEach(function (c) {
+        if (plain) { out.push(c); return; }
+        var q = c.pts.slice(), i, t;
+        for (i = 0; i < q.length; i += 2) {
+          t = objPoint(o, q[i], q[i + 1]);
+          q[i] = Math.round(t[0] * 1000) / 1000; q[i + 1] = Math.round(t[1] * 1000) / 1000;
+        }
+        out.push({ pts: q, closed: c.closed, layer: c.layer, stats: c.stats });
+      });
+    });
+    return out;
+  }
+
   /* ---------- preview + editing ---------- */
   var cam = { z: 1, tx: 0, ty: 0 };
   var sel = -1, drag = null, hoverNode = -1, hoverContour = -1;
@@ -3848,10 +4177,19 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
 
   // geometry is y-up everywhere (DXF convention); the screen is y-down
   function worldToScreen(x, y) {
-    return [x * cam.z + cam.tx, (result.bbox[3] - y) * cam.z + cam.ty];
+    return [x * cam.z + cam.tx, (doc.board.h - y) * cam.z + cam.ty];
   }
   function screenToWorld(sx, sy) {
-    return [(sx - cam.tx) / cam.z, result.bbox[3] - (sy - cam.ty) / cam.z];
+    return [(sx - cam.tx) / cam.z, doc.board.h - (sy - cam.ty) / cam.z];
+  }
+  // screen -> the active object's own coordinates (objects keep their own geometry)
+  function screenToLocal(sx, sy) {
+    var w = screenToWorld(sx, sy), o = activeObj();
+    if (!o || objPlain(o)) { var of = objOff(); return [w[0] - of[0], w[1] - of[1]]; }
+    var b = objBBox(o), cx = b[2] / 2, cy = b[3] / 2, s = objScale(o), r = -(o.rot || 0) * Math.PI / 180;
+    var dx = w[0] - (o.x || 0) - cx, dy = w[1] - (o.y || 0) - cy;
+    var rx = dx * Math.cos(r) - dy * Math.sin(r), ry = dx * Math.sin(r) + dy * Math.cos(r);
+    return [rx / s + cx, ry / s + cy];
   }
   function imgRectMM() {
     if (result && result.imgRect) return result.imgRect;
@@ -3863,14 +4201,17 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
             (img.naturalWidth - bb[0]) / kx, H + bb[1] / ky];
   }
   function fitView() {
-    var W = view.clientWidth, H = view.clientHeight;
-    var bw, bh;
-    if (result && result.bbox && result.bbox[2] > 0) { bw = result.bbox[2]; bh = result.bbox[3]; }
-    else if (img) { bw = img.naturalWidth; bh = img.naturalHeight; }
-    else return;
-    var pad = 26;
+    var W = view.clientWidth - 58, H = view.clientHeight, pad = 26;
+    var bw = doc.board.w, bh = doc.board.h;
+    doc.objects.forEach(function (o) {
+      if (!o.visible || !o.result || !o.result.bbox) return;
+      var b = o.result.bbox;
+      if ((o.x || 0) + b[2] > bw) bw = o.x + b[2];
+      if ((o.y || 0) + b[3] > bh) bh = o.y + b[3];
+    });
+    if (!(bw > 0) || !(bh > 0)) return;
     cam.z = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
-    cam.tx = (W - bw * cam.z) / 2;
+    cam.tx = 52 + (W - bw * cam.z) / 2;
     cam.ty = (H - bh * cam.z) / 2;
   }
 
@@ -3891,16 +4232,41 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       return;
     }
     var showSrc = $('showSrc').checked, showVec = $('showVec').checked;
+    var off = objOff(), ox = off[0], oy = off[1], act = activeObj();
+    function SW(px, py) { var t = objPoint(act, px, py); return worldToScreen(t[0], t[1]); }
+    function WO(ob, px, py) { var t = objPoint(ob, px, py); return worldToScreen(t[0], t[1]); }
+    // the board he is building on
+    var b0 = worldToScreen(0, doc.board.h), b1 = worldToScreen(doc.board.w, 0);
+    ctx.fillStyle = '#141a22';
+    ctx.fillRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
+    ctx.strokeStyle = '#3a4a5f'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
+    ctx.fillStyle = '#7d8ea3'; ctx.font = '11px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(fmt(doc.board.w, 0) + ' × ' + fmt(doc.board.h, 0) + ' مم', b0[0] + 6, b0[1] - 5);
+    // the other objects, faint
+    doc.objects.forEach(function (o) {
+      if (o.id === doc.activeId || !o.visible || !o.result || !o.result.contours) return;
+      ctx.beginPath();
+      o.result.contours.forEach(function (c) {
+        var p = c.pts;
+        for (var j = 0; j < p.length; j += 2) {
+          var q = WO(o, p[j], p[j + 1]);
+          if (!j) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+        }
+        if (c.closed !== false) ctx.closePath();
+      });
+      ctx.strokeStyle = '#4f6b8a'; ctx.lineWidth = 1; ctx.stroke();
+    });
     if (result.mode === 'relief' && showSrc && result.field) {
       var hc = result._hc || (result._hc = CNCEngine.heightCanvas(result));
       if (hc) {
-        var q0 = worldToScreen(0, result.bbox[3]), q1 = worldToScreen(result.bbox[2], 0);
+        var q0 = SW(0, result.bbox[3]), q1 = SW(result.bbox[2], 0);
         ctx.drawImage(hc, q0[0], q0[1], q1[0] - q0[0], q1[1] - q0[1]);
       }
     } else if (img && showSrc) {
       var r = imgRectMM();
       if (r) {
-        var p0 = worldToScreen(r[0], r[3]), p1 = worldToScreen(r[2], r[1]);
+        var p0 = SW(r[0], r[3]), p1 = SW(r[2], r[1]);
         ctx.fillStyle = '#fff';
         ctx.fillRect(Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.abs(p1[0] - p0[0]), Math.abs(p1[1] - p0[1]));
         ctx.drawImage(img, Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.abs(p1[0] - p0[0]), Math.abs(p1[1] - p0[1]));
@@ -3912,7 +4278,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         var c = cs[i], p = c.pts;
         ctx.beginPath();
         for (var j = 0; j < p.length; j += 2) {
-          var q = worldToScreen(p[j], p[j + 1]);
+          var q = SW(p[j], p[j + 1]);
           if (j === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
         }
         if (c.closed !== false) ctx.closePath();
@@ -3926,7 +4292,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         var drawC = function (pts, col, w, closed) {
           ctx.beginPath();
           for (var k = 0; k < pts.length; k += 2) {
-            var q = worldToScreen(pts[k], pts[k + 1]);
+            var q = SW(pts[k], pts[k + 1]);
             if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
           }
           if (closed) ctx.closePath();
@@ -3937,16 +4303,27 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
           dg.narrow.forEach(function (n) {
             var c = cs[n.i]; if (!c) return;
             drawC(c.pts, '#ff4d4d', 1.8, c.closed !== false);
-            var s2 = worldToScreen(n.cx, n.cy);
+            var s2 = SW(n.cx, n.cy);
             ctx.beginPath(); ctx.arc(s2[0], s2[1], 4, 0, 6.2832); ctx.fillStyle = '#ff4d4d'; ctx.fill();
           });
         }
         var bitR = (parseFloat($('bit').value) || 3) / 2;
         dg.close.forEach(function (p) {
-          var s3 = worldToScreen(p.x, p.y);
+          var s3 = SW(p.x, p.y);
           ctx.beginPath(); ctx.arc(s3[0], s3[1], Math.max(3, bitR * cam.z), 0, 6.2832);
           ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 1.6; ctx.stroke();
         });
+      }
+      if (editTool === 'measure' && measure) {
+        var q0 = SW(measure[0], measure[1]);
+        var q1 = q0;
+        if (window.__measure) { q1 = SW(measure[0] + window.__measure.dx, measure[1] + window.__measure.dy); }
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#5ec8ff'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        var qm = SW(measure[0], measure[1]);
+        ctx.beginPath(); ctx.arc(qm[0], qm[1], 4, 0, 6.2832); ctx.fillStyle = '#5ec8ff'; ctx.fill();
       }
       if (editTool !== 'select') {
         var marks = pend.slice();
@@ -3955,7 +4332,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
           marks.push([jc.pts[joinPick.end ? (jn - 1) * 2 : 0], jc.pts[joinPick.end ? (jn - 1) * 2 + 1 : 1]]);
         }
         marks.forEach(function (pp) {
-          var q = worldToScreen(pp[0], pp[1]);
+          var q = SW(pp[0], pp[1]);
           ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, 6.2832);
           ctx.fillStyle = '#5ec8ff'; ctx.fill();
         });
@@ -3964,7 +4341,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         var sp = cs[sel].pts, n = sp.length / 2;
         if (n <= 600) {
           for (var k = 0; k < n; k++) {
-            var s2 = worldToScreen(sp[k * 2], sp[k * 2 + 1]);
+            var s2 = SW(sp[k * 2], sp[k * 2 + 1]);
             var rad = (k === hoverNode) ? 5 : 3;
             ctx.beginPath();
             ctx.arc(s2[0], s2[1], rad, 0, 6.2832);
@@ -3983,8 +4360,33 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       return { layer: c.layer, closed: c.closed, generated: c.generated, pts: c.pts.slice(), stats: c.stats };
     });
   }
+  function snapshotDoc() {
+    return {
+      objects: doc.objects.map(function (o) {
+        return { id: o.id, name: o.name, kind: o.kind, x: o.x, y: o.y, s: o.s, rot: o.rot,
+          visible: o.visible, locked: o.locked,
+          result: o.result ? {
+            mode: o.result.mode, bbox: o.result.bbox ? o.result.bbox.slice() : null, points: o.result.points,
+            contours: o.result.contours.map(function (c) {
+              return { pts: c.pts.slice(), closed: c.closed, layer: c.layer, stats: c.stats,
+                       widthMM: c.widthMM, w: c.w ? c.w.slice() : null };
+            })
+          } : null };
+      }),
+      activeId: doc.activeId, nextId: doc.nextId
+    };
+  }
+  function restoreDoc(d) {
+    doc.objects = d.objects;
+    doc.activeId = d.activeId;
+    doc.nextId = d.nextId;
+    var a = activeObj();
+    result = a ? a.result : null;
+    if (typeof updateObjList === 'function') updateObjList();
+    if (typeof updateProps === 'function') updateProps();
+  }
   function pushUndo() {
-    undoStack.push({ c: snapshot(), sel: sel });
+    undoStack.push({ c: snapshot(), sel: sel, d: snapshotDoc() });
     if (undoStack.length > 30) undoStack.shift();
     redoStack.length = 0;
     updBtns();
@@ -3992,19 +4394,29 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   function updBtns() {
     $('undo').disabled = !undoStack.length;
     $('redo').disabled = !redoStack.length;
+    if ($('lUndo')) $('lUndo').disabled = !undoStack.length;
+    if ($('lRedo')) $('lRedo').disabled = !redoStack.length;
+    if ($('l3d')) $('l3d').disabled = !(result && result.contours && result.contours.length);
   }
   function restore(snap) {
+    if (snap.d) {
+      restoreDoc(snap.d);
+      if (result) result.contours = snap.c;
+      sel = snap.sel;
+      refresh();
+      return;
+    }
     result.contours = snap.c; sel = snap.sel;
     refresh();
   }
   function doUndo() {
     if (!undoStack.length) return;
-    redoStack.push({ c: snapshot(), sel: sel });
+    redoStack.push({ c: snapshot(), sel: sel, d: snapshotDoc() });
     restore(undoStack.pop()); updBtns();
   }
   function doRedo() {
     if (!redoStack.length) return;
-    undoStack.push({ c: snapshot(), sel: sel });
+    undoStack.push({ c: snapshot(), sel: sel, d: snapshotDoc() });
     restore(redoStack.pop()); updBtns();
   }
   function refresh() {
@@ -4062,10 +4474,11 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
 
   /* ---------- direct editing tools ---------- */
-  var editTool = 'select', pend = [], joinPick = null, selNode = -1;
+  var editTool = 'select', pend = [], joinPick = null, selNode = -1, measure = null;
   function setEditTool(t) {
-    editTool = t; pend = []; joinPick = null;
-    [['tSel', 'select'], ['tLine', 'line'], ['tArc', 'arc'], ['tJoin', 'join']].forEach(function (x) {
+    editTool = t; pend = []; joinPick = null; measure = null;
+    [['tSel', 'select'], ['tNode', 'select'], ['tLine', 'line'], ['tArc', 'arc'], ['tJoin', 'join'],
+     ['tRect', 'rect'], ['tCircle', 'circle'], ['tMeasure', 'measure']].forEach(function (x) {
       var el = $(x[0]); if (el) el.className = 'mini' + (x[1] === t ? ' on' : '');
     });
     var hint = t === 'line' ? 'خط: كليك أول نقطة، وكليك تاني يخلص الخط.'
@@ -4081,10 +4494,38 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     return o;
   }
   function addContour(pts, closed) {
+    if (!result) {
+      result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+      var fresh = addObject('draw', 'شكل مرسوم', result);
+      $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+    }
     result.contours.push({ pts: pts, closed: !!closed, layer: 'DECOR', stats: CNCEngine.polyStats(pts) });
     sel = result.contours.length - 1;
     ensureOuter();
     refresh();
+  }
+  function drawRect(a, b) {
+    var x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+    var y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+    if (x1 - x0 < 0.1 || y1 - y0 < 0.1) { $('editHint').textContent = 'المستطيل ده أصغر من 0.1 مم — مش اترسم.'; return; }
+    pushUndo();
+    addContour([x0, y0, x1, y0, x1, y1, x0, y1], true);
+    $('editHint').textContent = 'مستطيل ' + fmt(x1 - x0, 2) + ' × ' + fmt(y1 - y0, 2) + ' مم.';
+  }
+  function drawCircle(ctr, edge) {
+    var r = Math.hypot(edge[0] - ctr[0], edge[1] - ctr[1]);
+    if (r < 0.05) { $('editHint').textContent = 'نصف القطر صفر — مش اترسمت.'; return; }
+    var tolMM = 0.05;
+    var stepAng = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tolMM / Math.max(r, tolMM))));
+    var steps = Math.max(12, Math.min(720, Math.ceil(Math.PI * 2 / Math.max(stepAng, 1e-6))));
+    var pts = [], i, t;
+    for (i = 0; i < steps; i++) {
+      t = Math.PI * 2 * i / steps;
+      pts.push(Math.round((ctr[0] + r * Math.cos(t)) * 1000) / 1000, Math.round((ctr[1] + r * Math.sin(t)) * 1000) / 1000);
+    }
+    pushUndo();
+    addContour(pts, true);
+    $('editHint').textContent = 'دايرة نصف قطرها ' + fmt(r, 2) + ' مم · ' + steps + ' نقطة.';
   }
   function drawLine(a, b) {
     pushUndo();
@@ -4213,13 +4654,40 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     return [e.clientX - r.left, e.clientY - r.top];
   }
   view.addEventListener('mousedown', function (e) {
-    if (!result || !result.contours) return;
-    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    var drawingTool = (editTool === 'line' || editTool === 'arc' || editTool === 'rect' ||
+                       editTool === 'circle' || editTool === 'measure');
+    if (!result || !result.contours) {
+      if (!drawingTool) return;
+      result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+      addObject('draw', 'شكل مرسوم', result);
+      $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+    }
+    var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
     if (e.button === 1 || e.button === 2 || e.shiftKey) {
       drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
       e.preventDefault(); return;
     }
     if (editTool !== 'select') {
+      if (editTool === 'measure') {
+        if (!measure) { measure = w; $('editHint').textContent = 'دوس النقطة التانية للقياس.'; render(); return; }
+        var mdx = w[0] - measure[0], mdy = w[1] - measure[1];
+        var mm = Math.hypot(mdx, mdy);
+        var ang = Math.atan2(mdy, mdx) * 180 / Math.PI;
+        $('editHint').textContent = 'المسافة ' + fmt(mm, 2) + ' مم · أفقي ' + fmt(Math.abs(mdx), 2) +
+          ' · رأسي ' + fmt(Math.abs(mdy), 2) + ' · الزاوية ' + fmt(ang, 1) + '°  (القياس مش بيتحول لخط)';
+        window.__measure = { d: mm, dx: mdx, dy: mdy, ang: ang };
+        render(); return;
+      }
+      if (editTool === 'rect') {
+        if (!pend.length) { pend = [w]; $('editHint').textContent = 'دوس الزاوية المقابلة.'; }
+        else { var r0 = pend[0]; pend = []; drawRect(r0, w); }
+        render(); return;
+      }
+      if (editTool === 'circle') {
+        if (!pend.length) { pend = [w]; $('editHint').textContent = 'دوس على حرف الدايرة.'; }
+        else { var c0 = pend[0]; pend = []; drawCircle(c0, w); }
+        render(); return;
+      }
       if (editTool === 'line') {
         if (!pend.length) { pend = [w]; $('editHint').textContent = 'دوس النقطة التانية يخلص الخط.'; }
         else { var ln0 = pend[0]; pend = []; drawLine(ln0, w); }
@@ -4262,12 +4730,25 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       drag = { type: 'move', i: hit, lx: w[0], ly: w[1], moved: false };
       return;
     }
+    // nothing of the active object here: try to grab another object
+    var bw = screenToWorld(sp[0], sp[1]);
+    for (var oi = doc.objects.length - 1; oi >= 0; oi--) {
+      var ob = doc.objects[oi];
+      if (!ob.visible || ob.locked || !ob.result) continue;
+      var e = objExtent(ob);
+      if (bw[0] >= e[0] && bw[0] <= e[2] && bw[1] >= e[1] && bw[1] <= e[3]) {
+        selectObject(ob.id);
+        pushUndo();
+        drag = { type: 'obj', id: ob.id, lx: bw[0], ly: bw[1], moved: false };
+        return;
+      }
+    }
     sel = -1; showSel(); render();
     drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
   });
   view.addEventListener('mousemove', function (e) {
     if (!result || !result.contours) return;
-    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
     if (drag) {
       if (drag.type === 'pan') {
         cam.tx = drag.tx + (sp[0] - drag.sx);
@@ -4279,6 +4760,19 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         p[drag.n * 2 + 1] = Math.round(w[1] * 1000) / 1000;
         selNode = drag.n;
         render();
+      } else if (drag.type === 'obj') {
+        var ob2 = null;
+        for (var k2 = 0; k2 < doc.objects.length; k2++) if (doc.objects[k2].id === drag.id) ob2 = doc.objects[k2];
+        if (ob2) {
+          var bw2 = screenToWorld(sp[0], sp[1]);
+          ob2.x = Math.round(((ob2.x || 0) + (bw2[0] - drag.lx)) * 100) / 100;
+          ob2.y = Math.round(((ob2.y || 0) + (bw2[1] - drag.ly)) * 100) / 100;
+          var sn = snapObj(ob2);
+          ob2.x = Math.round((ob2.x + sn[0]) * 100) / 100;
+          ob2.y = Math.round((ob2.y + sn[1]) * 100) / 100;
+          drag.lx = bw2[0]; drag.ly = bw2[1]; drag.moved = true;
+          updateProps(); render();
+        }
       } else if (drag.type === 'move') {
         var c = result.contours[drag.i], dx = w[0] - drag.lx, dy = w[1] - drag.ly;
         if (dx || dy) {
@@ -4298,6 +4792,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     render();
   });
   window.addEventListener('mouseup', function () {
+    if (drag && drag.type === 'obj') { if (!drag.moved) undoStack.pop(); updBtns(); autoSaveSoon(); }
     if (drag && (drag.type === 'node' || (drag.type === 'move' && drag.moved))) {
       refresh();
     } else if (drag && drag.type === 'move') {
@@ -4307,7 +4802,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
   view.addEventListener('dblclick', function (e) {
     if (!result || sel < 0) return;
-    var sp = localPos(e), w = screenToWorld(sp[0], sp[1]);
+    var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
     var seg = nearestSegment(w[0], w[1]);
     if (!seg) return;
     pushUndo();
@@ -4328,8 +4823,22 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }, { passive: false });
   window.addEventListener('keydown', function (e) {
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
+    var mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
+    if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
+    if (mod && k === 'y') { e.preventDefault(); doRedo(); return; }
+    if (mod && k === 'd') { e.preventDefault(); duplicateObj(); return; }
+    if (mod && k === 's') { e.preventDefault(); if ($('saveProject') && !$('saveProject').disabled) $('saveProject').click(); return; }
+    if (mod && k === 'o') { e.preventDefault(); if ($('openProject')) $('openProject').click(); return; }
+    if (mod && k === '0') { e.preventDefault(); fitView(); render(); return; }
+    if (k === 'escape') { setEditTool('select'); pend = []; measure = null; joinPick = null; selNode = -1; render(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!activeObj()) return;
+      e.preventDefault();
+      var step = e.shiftKey ? 10 : 1;
+      nudgeObj(e.key === 'ArrowLeft' ? -step : (e.key === 'ArrowRight' ? step : 0),
+               e.key === 'ArrowDown' ? -step : (e.key === 'ArrowUp' ? step : 0));
+      return;
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (selNode >= 0) { e.preventDefault(); delNode(); return; }
       if (sel >= 0) { e.preventDefault(); delSel(); }
@@ -4358,13 +4867,14 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   $('export').addEventListener('click', function () {
     if (!result || !result.contours.length) return;
-    var dxf = CNCEngine.buildDXF(result.contours);
+    var dxf = CNCEngine.buildDXF((doc.objects.length <= 1 && objPlain(activeObj())) ? result.contours : boardContours());
     saveBlob(new Blob([dxf], { type: 'application/dxf' }),
       imgName + '_' + modeTag() + '_R12_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.dxf');
   });
   $('exportSvg').addEventListener('click', function () {
     if (!result || !result.contours.length) return;
-    var svg = CNCEngine.buildSVG(result.contours, {
+    var one = doc.objects.length <= 1 && objPlain(activeObj());
+    var svg = CNCEngine.buildSVG(one ? result.contours : boardContours(), {
       widthMM: result.bbox[2], heightMM: result.bbox[3],
       title: (imgName || 'CNC') + ' — ' + modeTag()
     });
@@ -4629,9 +5139,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     setTimeout(function () {
       var t0 = performance.now();
       try {
-        var f = CNCEngine.buildHeightField(result.contours, {
+        var whole = doc.objects.length > 1;
+        var f = CNCEngine.buildHeightField(whole ? boardContours() : result.contours, {
           mode: mode,
-          widthMM: result.bbox[2], heightMM: result.bbox[3],
+          widthMM: whole ? doc.board.w : result.bbox[2], heightMM: whole ? doc.board.h : result.bbox[3],
           thickness: parseFloat($('thickness').value) || 18,
           bit: parseFloat($('bit').value) || 3,
           tipFlat: parseFloat($('tipflat').value),
@@ -4694,6 +5205,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
 
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__cam = cam;
+  window.__doc = doc;
+  window.__boardContours = boardContours;
+  window.__project = function () { return projectData(); };
+  window.__applyProject = function (o) { applyProject(o); };
   window.__mode = function () { return modeOf(); };
   window.__setMode = function (m) {
     var el = document.querySelector('input[name=jobmode][value=' + m + ']');
