@@ -15,6 +15,7 @@
     --warn:#e0a63a; --bad:#e05a5a;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html,body{height:100%;margin:0}
   body{
     background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
@@ -120,6 +121,12 @@
       <span id="dropSub">صورة PNG/JPG تحوّلها لخطوط، أو ملف DXF جاهز تحوّله R12 بمقاسات مم</span>
     </label>
 
+    <div id="kindBox" hidden>
+      <div class="stat" style="margin-bottom:6px"><span class="k">نوع المدخل</span><span class="v" id="kindVal">—</span></div>
+      <div class="hintline" id="kindWhy"></div>
+      <button class="mini" id="kindSwap" style="margin-top:6px">اعتبرها النوع التاني</button>
+    </div>
+
     <div class="modes" id="modes">
       <label class="on"><input type="radio" name="jobmode" value="cut" checked><b>قص</b><span>خطين مقفولين حول كل خط</span></label>
       <label><input type="radio" name="jobmode" value="engrave"><b>نقش</b><span>خط واحد في النص (V-bit)</span></label>
@@ -134,7 +141,16 @@
     <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="1600" min="10" step="10"></div>
     <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="800" min="10" step="10"></div>
     <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
-    <div class="row"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
+    <div class="row" id="rowBitFlat"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
+    <div class="row" id="rowBitType"><label>نوع البنطة</label>
+      <select id="bittype"><option value="v" selected>V-bit (سن)</option><option value="flat">بنطة عادية</option></select>
+    </div>
+    <div class="row" id="rowAngle"><label>زاوية السن</label>
+      <select id="bitangle"><option value="120" selected>V120</option><option value="90">V90</option><option value="60">V60</option><option value="free">مخصص</option></select>
+    </div>
+    <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
+    <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
+    <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
 
     <details>
       <summary>إعدادات متقدمة</summary>
@@ -1225,11 +1241,11 @@
   }
 
   /* ---------------- Zhang-Suen thinning ---------------- */
-  function thin(mask, w, h) {
+  function thin(mask, w, h, maxIter) {
     var m = new Uint8Array(mask.length), ink = [];
     for (var i = 0; i < mask.length; i++) { if (mask[i]) { m[i] = 1; ink.push(i); } }
-    var changed = true, guard = 0;
-    while (changed && guard < 80) {
+    var changed = true, guard = 0, cap = maxIter > 0 ? maxIter : 80;
+    while (changed && guard < cap) {
       changed = false;
       for (var step = 0; step < 2; step++) {
         var del = [];
@@ -1251,11 +1267,9 @@
         if (del.length) { changed = true; for (var k = 0; k < del.length; k++) m[del[k]] = 0; }
       }
       guard++;
-      if (guard % 4 === 0) {
-        var n2 = [];
-        for (var q2 = 0; q2 < ink.length; q2++) if (m[ink[q2]]) n2.push(ink[q2]);
-        ink = n2;
-      }
+      var n2 = [];
+      for (var q2 = 0; q2 < ink.length; q2++) if (m[ink[q2]]) n2.push(ink[q2]);
+      ink = n2;
     }
     return { sk: m, ink: ink };
   }
@@ -1390,6 +1404,210 @@
     return paths;
   }
 
+  /* ---------- distance to the nearest background pixel, in pixels ----------
+     Chamfer 3-4: half the value at a stroke's centreline is the stroke's half
+     width, which is what decides whether a V-bit can follow it. */
+  function distTransform(mask, w, h) {
+    var INF = 1e6, d = new Float32Array(w * h), x, y, i;
+    for (i = 0; i < d.length; i++) d[i] = mask[i] ? INF : 0;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        if (!d[i]) continue;
+        var v = d[i];
+        if (x > 0) v = Math.min(v, d[i - 1] + 3);
+        if (y > 0) v = Math.min(v, d[i - w] + 3);
+        if (x > 0 && y > 0) v = Math.min(v, d[i - w - 1] + 4);
+        if (x < w - 1 && y > 0) v = Math.min(v, d[i - w + 1] + 4);
+        d[i] = v;
+      }
+    }
+    for (y = h - 1; y >= 0; y--) {
+      for (x = w - 1; x >= 0; x--) {
+        i = y * w + x;
+        if (!d[i]) continue;
+        var v2 = d[i];
+        if (x < w - 1) v2 = Math.min(v2, d[i + 1] + 3);
+        if (y < h - 1) v2 = Math.min(v2, d[i + w] + 3);
+        if (x < w - 1 && y < h - 1) v2 = Math.min(v2, d[i + w + 1] + 4);
+        if (x > 0 && y < h - 1) v2 = Math.min(v2, d[i + w - 1] + 4);
+        d[i] = v2;
+      }
+    }
+    for (i = 0; i < d.length; i++) d[i] /= 3;
+    return d;
+  }
+
+  /* ---------- close thin holes inside a stroke ----------
+     A thick line in a scan or a JPEG often has a slightly lighter core. The
+     threshold leaves a sliver hole, the ink becomes a ring, and thinning then
+     gives two parallel centrelines for one stroke - exactly the doubled line a
+     V-bit must never get. Thin slivers are filled; a real counter (the hole in
+     an O) is wide, so it stays open. */
+  function fillThinHoles(mask, w, h, maxMeanWidthPx) {
+    var seen = new Uint8Array(w * h), stack = new Int32Array(w * h);
+    var filledPx = 0, filledRegions = 0, regions = 0, x, y, i, top, c, cx, cy;
+    // 1. everything reachable from the border is outside, never a hole
+    top = 0;
+    for (x = 0; x < w; x++) {
+      if (!mask[x] && !seen[x]) { seen[x] = 1; stack[top++] = x; }
+      var b1 = (h - 1) * w + x;
+      if (!mask[b1] && !seen[b1]) { seen[b1] = 1; stack[top++] = b1; }
+    }
+    for (y = 0; y < h; y++) {
+      var l = y * w, r = y * w + w - 1;
+      if (!mask[l] && !seen[l]) { seen[l] = 1; stack[top++] = l; }
+      if (!mask[r] && !seen[r]) { seen[r] = 1; stack[top++] = r; }
+    }
+    while (top) {
+      c = stack[--top]; cx = c % w; cy = (c / w) | 0;
+      if (cx > 0 && !seen[c - 1] && !mask[c - 1]) { seen[c - 1] = 1; stack[top++] = c - 1; }
+      if (cx < w - 1 && !seen[c + 1] && !mask[c + 1]) { seen[c + 1] = 1; stack[top++] = c + 1; }
+      if (cy > 0 && !seen[c - w] && !mask[c - w]) { seen[c - w] = 1; stack[top++] = c - w; }
+      if (cy < h - 1 && !seen[c + w] && !mask[c + w]) { seen[c + w] = 1; stack[top++] = c + w; }
+    }
+    // 2. what is left unvisited is an enclosed hole
+    var maxArea = w * h * 0.05;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        if (seen[i] || mask[i]) continue;
+        var area = 0, minx = x, maxx = x, miny = y, maxy = y;
+        top = 0; stack[top++] = i; seen[i] = 1;
+        while (top) {
+          c = stack[--top]; area++; cx = c % w; cy = (c / w) | 0;
+          if (cx < minx) minx = cx; if (cx > maxx) maxx = cx;
+          if (cy < miny) miny = cy; if (cy > maxy) maxy = cy;
+          if (cx > 0 && !seen[c - 1] && !mask[c - 1]) { seen[c - 1] = 1; stack[top++] = c - 1; }
+          if (cx < w - 1 && !seen[c + 1] && !mask[c + 1]) { seen[c + 1] = 1; stack[top++] = c + 1; }
+          if (cy > 0 && !seen[c - w] && !mask[c - w]) { seen[c - w] = 1; stack[top++] = c - w; }
+          if (cy < h - 1 && !seen[c + w] && !mask[c + w]) { seen[c + w] = 1; stack[top++] = c + w; }
+        }
+        regions++;
+        var span = Math.max(maxx - minx + 1, maxy - miny + 1);
+        if (area <= maxArea && area / span <= maxMeanWidthPx) {
+          top = 0; stack[top++] = i; mask[i] = 1; filledPx++; filledRegions++;
+          while (top) {
+            c = stack[--top]; cx = c % w; cy = (c / w) | 0;
+            var nb = [c - 1, c + 1, c - w, c + w];
+            for (var k = 0; k < 4; k++) {
+              var n = nb[k];
+              if (n < 0 || n >= mask.length) continue;
+              if (k === 0 && cx === 0) continue;
+              if (k === 1 && cx === w - 1) continue;
+              if (mask[n]) continue;
+              mask[n] = 1; stack[top++] = n;
+            }
+          }
+        }
+      }
+    }
+    return { filled: filledRegions, px: filledPx, regions: regions };
+  }
+
+  /* ---------- clearance between open paths, against the V-bit's tip flat ---------- */
+  function segSeg(ax, ay, bx, by, cx, cy, dx, dy) {
+    function ptSeg(px, py, x1, y1, x2, y2) {
+      var vx = x2 - x1, vy = y2 - y1, l2 = vx * vx + vy * vy;
+      var t = l2 > 1e-12 ? ((px - x1) * vx + (py - y1) * vy) / l2 : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      var qx = x1 + t * vx, qy = y1 + t * vy;
+      return Math.hypot(px - qx, py - qy);
+    }
+    // cheap reject: bounding circles
+    var d1 = ptSeg(ax, ay, cx, cy, dx, dy), d2 = ptSeg(bx, by, cx, cy, dx, dy);
+    var d3 = ptSeg(cx, cy, ax, ay, bx, by), d4 = ptSeg(dx, dy, ax, ay, bx, by);
+    return Math.min(d1, d2, d3, d4);
+  }
+
+  /* Two paths that cross are not a problem - the bit carves through the
+     crossing. The problem is two paths running side by side closer than the
+     tip flat, because the V cannot fit between them and the work is ruined.
+     So a pair only counts when the two nearest segments are also parallel. */
+  function pathClearance(paths, limit) {
+    var cell = Math.max(limit, 1.5), grid = {}, i, j, k;
+    function key(ix, iy) { return ix + ',' + iy; }
+    var trim = Math.max(2.0, limit * 1.5);
+    var segs = [];
+    for (i = 0; i < paths.length; i++) {
+      var p = paths[i].pts, run = 0, keep = [], total = polyLen(p);
+      for (j = 0; j + 3 < p.length; j += 2) {
+        run += Math.hypot(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+        keep.push(run > trim && (total - run) > trim);
+      }
+      for (j = 0; j + 3 < p.length; j += 2) {
+        if (!keep[j / 2]) continue;
+        var s = { i: i, x1: p[j], y1: p[j + 1], x2: p[j + 2], y2: p[j + 3] };
+        segs.push(s);
+        var mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
+        var k1 = key(Math.floor(mx / cell), Math.floor(my / cell));
+        (grid[k1] || (grid[k1] = [])).push(s);
+        var k2 = key(Math.floor(s.x2 / cell), Math.floor(s.y2 / cell));
+        if (k2 !== k1) (grid[k2] || (grid[k2] = [])).push(s);
+      }
+    }
+    var pairs = {}, count = 0, best = Infinity, bestAt = null, doubled = 0;
+    for (i = 0; i < segs.length; i++) {
+      var a = segs[i];
+      var alen = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
+      if (alen < 1e-9) continue;
+      var aux = (a.x2 - a.x1) / alen, auy = (a.y2 - a.y1) / alen;
+      var gx = Math.floor((a.x1 + a.x2) / 2 / cell), gy = Math.floor((a.y1 + a.y2) / 2 / cell);
+      var hit = false;
+      for (var ox = -1; ox <= 1; ox++) for (var oy = -1; oy <= 1; oy++) {
+        var lst = grid[key(gx + ox, gy + oy)];
+        if (!lst) continue;
+        for (k = 0; k < lst.length; k++) {
+          var b = lst[k];
+          if (b.i === a.i) continue;
+          var blen = Math.hypot(b.x2 - b.x1, b.y2 - b.y1);
+          if (blen < 1e-9) continue;
+          // parallel? the sine of the angle between the two directions
+          var cross = Math.abs(aux * (b.y2 - b.y1) / blen - auy * (b.x2 - b.x1) / blen);
+          if (cross > 0.5) continue;
+          var d = segSeg(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1, b.x2, b.y2);
+          if (d < limit) {
+            hit = true;
+            var pk = a.i < b.i ? a.i + '-' + b.i : b.i + '-' + a.i;
+            if (!pairs[pk]) { pairs[pk] = d; count++; }
+            if (d < best) { best = d; bestAt = [(a.x1 + b.x1) / 2, (a.y1 + b.y1) / 2]; }
+          }
+        }
+      }
+      if (hit) doubled += alen;
+    }
+    return { pairs: count, closest: isFinite(best) ? best : null, at: bestAt,
+             doubledMM: Math.round(doubled * 10) / 10, segs: segs.length };
+  }
+
+  /* ---------- what kind of input is this: line art (2D) or shaded (3D) ---------- */
+  function classifyInput(gray, w, h) {
+    var hist = new Uint32Array(256), n = 0, i, step = Math.max(1, Math.floor((w * h) / 200000));
+    for (i = 0; i < w * h; i += step) { hist[gray[i]]++; n++; }
+    // stretch to the used range so a dark photo is not called 3D just for being dark
+    var lo = 0, hi = 255, acc = 0;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
+    acc = 0;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.02) { hi = i; break; } }
+    var span = Math.max(1, hi - lo), mid = 0, dark = 0;
+    for (i = 0; i < 256; i++) {
+      if (!hist[i]) continue;
+      var v = (i - lo) / span;
+      if (v < 0.28) dark += hist[i];
+      else if (v > 0.72) { /* paper */ }
+      else mid += hist[i];
+    }
+    var midFrac = mid / n, darkFrac = dark / n;
+    var kind = midFrac > 0.22 ? '3d' : '2d';
+    return {
+      kind: kind, midFrac: Math.round(midFrac * 1000) / 1000, darkFrac: Math.round(darkFrac * 1000) / 1000,
+      range: [lo, hi],
+      why: kind === '3d'
+        ? 'الصورة فيها ' + Math.round(midFrac * 100) + '% درجات نصية (ظلال)، فدي صورة مجسّمة مش خطوط'
+        : 'الصورة أبيض وأسود بنسبة ' + Math.round((1 - midFrac) * 100) + '%، فدي خطوط (2D)'
+    };
+  }
+
   /* ---------------- ENGRAVE ---------------- */
   /* Every stroke becomes ONE open polyline down its middle.
      This is the opposite of cut mode, which wraps each stroke in an outer and
@@ -1408,9 +1626,20 @@
       var src = (yy + minY) * mw + minX;
       cm.set(mask.subarray(src, src + cw), yy * cw);
     }
-    var th = thin(cm, cw, ch);
     var pxMM = o.widthMM / cw;
-    var raw = skelPaths(th.sk, cw, ch, 2);
+    var tipFlat = o.tipFlat > 0 ? o.tipFlat : 0.2;
+    // one pixel of background all round: a stroke that fills its own crop has
+    // no edge inside it, and thinning needs an edge to work from
+    var pw = cw + 2, ph = ch + 2, pm = new Uint8Array(pw * ph);
+    for (var py2 = 0; py2 < ch; py2++) pm.set(cm.subarray(py2 * cw, (py2 + 1) * cw), (py2 + 1) * pw + 1);
+    // a thick stroke whose middle came out lighter than its edges would thin
+    // into a ring - two parallel lines for one stroke. Close those slivers first.
+    var holes = fillThinHoles(pm, pw, ph, 2.5);
+    var dt = distTransform(pm, pw, ph);
+    var maxDt = 0;
+    for (var q3 = 0; q3 < dt.length; q3++) if (dt[q3] > maxDt) maxDt = dt[q3];
+    var th = thin(pm, pw, ph, Math.min(600, Math.ceil(maxDt) + 8));
+    var raw = skelPaths(th.sk, pw, ph, 2);
     var beforeMerge = raw.length;
     raw = mergePaths(raw);
     var merged = raw.length;
@@ -1428,9 +1657,9 @@
       if (n < 2) { dropped++; continue; }
       var mm = new Array(p.length);
       for (var j = 0; j < p.length; j += 2) {
-        mm[j] = p[j] * sx;
+        mm[j] = (p[j] - 1) * sx;
         // image rows run down, DXF y runs up: the one flip, same as cut mode
-        mm[j + 1] = (ch - p[j + 1]) * sy;
+        mm[j + 1] = (ch - (p[j + 1] - 1)) * sy;
       }
       var closed = (mm[0] === mm[mm.length - 2] && mm[1] === mm[mm.length - 1]);
       if (closed) { mm.length -= 2; closedCount++; }
@@ -1443,7 +1672,13 @@
       var sm = IN.chaikinOpen(simp, 1);
       sm = IN.dedupe(sm, 0.001);
       if (sm.length < 4) { dropped++; continue; }
-      out.push({ pts: sm, closed: false, layer: 'DECOR', stats: E.polyStats(sm), lenMM: polyLen(sm) });
+      // the stroke's own width: twice the distance to the nearest background
+      // pixel, read at the centreline
+      var ws = [];
+      for (var q2 = 0; q2 < p.length; q2 += 2) ws.push(dt[p[q2 + 1] * pw + p[q2]]);
+      ws.sort(function (a, b) { return a - b; });
+      var widthMM = ws.length ? 2 * ws[Math.floor(ws.length / 2)] * pxMM : 0;
+      out.push({ pts: sm, closed: false, layer: 'DECOR', stats: E.polyStats(sm), lenMM: polyLen(sm), widthMM: widthMM });
     }
     // lengths + a couple of summary numbers the panel shows
     var totalLen = 0, shortest = Infinity;
@@ -1451,11 +1686,17 @@
     var bx = [0, 0, 0, 0];
     out.forEach(function (c) { var b = c.stats.bbox; bx[2] = Math.max(bx[2], b[2]); bx[3] = Math.max(bx[3], b[3]); });
     out.sort(function (a, b) { return b.lenMM - a.lenMM; });
+    var narrow = 0, narrowest = Infinity;
+    out.forEach(function (c) { if (c.widthMM < tipFlat) { narrow++; if (c.widthMM < narrowest) narrowest = c.widthMM; } });
+    var clr = pathClearance(out, tipFlat);
     return {
       mode: 'engrave', contours: out, bbox: bx, points: out.reduce(function (a, c) { return a + c.stats.n; }, 0),
       openContours: out.length, closedContours: 0, loops: closedCount, dropped: dropped,
       pieces: beforeMerge, mergedTo: merged,
       totalLenMM: totalLen, shortestMM: isFinite(shortest) ? shortest : 0, minLenMM: o.minLenMM > 0 ? o.minLenMM : 0.8,
+      tipFlat: tipFlat, bitAngle: o.bitAngle || 120, vbit: o.vbit !== false,
+      narrowCount: narrow, narrowestMM: isFinite(narrowest) ? narrowest : 0,
+      clearance: clr, holesFilled: holes.filled,
       threshold: A.threshold, upscale: A.upscale, ms: Math.round(now() - t0),
       srcBBox: [minX / (A.upscale || 1), minY / (A.upscale || 1), (maxX + 1) / (A.upscale || 1), (maxY + 1) / (A.upscale || 1)],
       // where the source image sits in mm, so the preview can line the two up:
@@ -1663,6 +1904,10 @@
   }
 
   E.engraveFromGray = engraveFromGray;
+  E.classifyInput = classifyInput;
+  E.pathClearance = pathClearance;
+  E.fillThinHoles = fillThinHoles;
+  E.distTransform = distTransform;
   E.reliefFromGray = reliefFromGray;
   E.heightCanvas = heightCanvas;
   E.detailK = detailK;
@@ -2187,6 +2432,7 @@
       var fr = new FileReader();
       fr.onload = function () {
         dxfText = fr.result; img = null; gray = null; srcKind = 'dxf'; freshDXF = false;
+        $('kindBox').hidden = true; inputKind = null;
         $('dropTitle').textContent = name;
         $('dropSub').textContent = 'ملف DXF — ' + Math.round(file.size / 1024) + ' KB';
         $('run').disabled = false;
@@ -2220,6 +2466,8 @@
       $('dropTitle').textContent = name;
       $('dropSub').textContent = c.width + ' × ' + c.height + ' بكسل — ' + Math.round(file.size / 1024) + ' KB';
       $('run').disabled = false;
+      kindOverride = false;
+      classifyAndApply();
       render();
       process();
     };
@@ -2253,6 +2501,10 @@
       widthMM: parseFloat($('wmm').value) || 1600,
       heightMM: parseFloat($('hmm').value) || 800,
       bit: parseFloat($('bit').value) || 3,
+      bitType: $('bittype').value,
+      bitAngle: ($('bitangle').value === 'free') ? (parseFloat($('bitanglefree').value) || 120) : (parseFloat($('bitangle').value) || 120),
+      tipFlat: parseFloat($('tipflat').value),
+      engraveDepthMM: parseFloat($('engravedepth').value) || 3,
       lockAspect: $('lock').checked,
       upscale: parseInt($('up').value, 10) || 6,
       threshold: thrRaw === '' ? null : parseFloat(thrRaw),
@@ -2275,9 +2527,46 @@
     }
     $('reliefBox').hidden = (m !== 'relief');
     $('exportPng').hidden = (m !== 'relief');
-    $('bit').parentNode.style.display = (m === 'relief') ? 'none' : '';
+    var vbit = $('bittype').value === 'v';
+    $('rowBitFlat').hidden = (m !== 'cut');
+    $('rowBitType').hidden = (m !== 'engrave');
+    $('rowAngle').hidden = !(m === 'engrave' && vbit);
+    $('rowAngleFree').hidden = !(m === 'engrave' && vbit && $('bitangle').value === 'free');
+    $('rowTip').hidden = !(m === 'engrave' && vbit);
+    $('rowDepth').hidden = (m !== 'engrave' || !vbit);
     $('run').textContent = m === 'engrave' ? 'حوّل للنقش' : (m === 'relief' ? 'حوّل للحفر البارز' : 'حوّل الرسمة');
   }
+
+  /* ---------- 2D or 3D? say what the input looks like, let him override ---------- */
+  var inputKind = null, kindOverride = false;
+  function classifyAndApply() {
+    if (!gray || !img) return;
+    var c = CNCEngine.classifyInput(gray, img.naturalWidth, img.naturalHeight);
+    inputKind = c.kind;
+    window.__kind = c;
+    $('kindBox').hidden = false;
+    $('kindVal').textContent = c.kind === '3d' ? 'صورة مجسّمة (3D)' : 'خطوط (2D)';
+    $('kindVal').className = 'v ' + (c.kind === '3d' ? 'warn' : 'good');
+    $('kindWhy').textContent = c.why;
+    $('kindSwap').textContent = c.kind === '3d' ? 'دي خطوط 2D — حوّلها للقص' : 'دي صورة 3D — حوّلها للحفر البارز';
+    if (!kindOverride) {
+      var want = c.kind === '3d' ? 'relief' : 'cut';
+      var el = document.querySelector('input[name=jobmode][value=' + want + ']');
+      if (el) { el.checked = true; updateModeUI(); }
+    }
+  }
+  $('kindSwap').addEventListener('click', function () {
+    if (!inputKind) return;
+    kindOverride = true;
+    inputKind = inputKind === '3d' ? '2d' : '3d';
+    var want = inputKind === '3d' ? 'relief' : 'cut';
+    var el = document.querySelector('input[name=jobmode][value=' + want + ']');
+    if (el) el.checked = true;
+    $('kindVal').textContent = inputKind === '3d' ? 'صورة مجسّمة (3D) — بقرارك' : 'خطوط (2D) — بقرارك';
+    $('kindSwap').textContent = inputKind === '3d' ? 'دي خطوط 2D — حوّلها للقص' : 'دي صورة 3D — حوّلها للحفر البارز';
+    updateModeUI();
+    if (srcKind) process();
+  });
 
   /* ---------- OpenCV photo path: loaded only when it is switched on ---------- */
   function ensureCV() {
@@ -2379,7 +2668,15 @@
         var iw = img.naturalWidth, ih = img.naturalHeight;
         if (mode === 'engrave') {
           o.upscale = Math.min(o.upscale, 3);
+          o.vbit = o.bitType === 'v';
+          o.tipFlat = o.vbit ? (isFinite(o.tipFlat) ? o.tipFlat : 0.2) : o.bit;
           res = CNCEngine.engraveFromGray(gray, iw, ih, o);
+          // the V is much wider than its tip once it is in the material: how
+          // many centrelines sit closer than the groove it would cut at depth
+          if (res && res.contours && res.contours.length && o.vbit) {
+            var gw = o.tipFlat + 2 * (o.engraveDepthMM || 3) * Math.tan(((o.bitAngle || 120) / 2) * Math.PI / 180);
+            if (gw > o.tipFlat) { res.grooveMM = gw; res.clearanceGroove = CNCEngine.pathClearance(res.contours, gw); }
+          }
         } else if (mode === 'relief') {
           res = CNCEngine.reliefFromGray(gray, iw, ih, o);
         } else {
@@ -2430,9 +2727,29 @@
       rows.push(['عدد النقاط', r.points, '']);
       rows.push(['أقصر مسار', fmt(r.shortestMM, 1) + ' مم  (تحت ' + fmt(r.minLenMM, 1) + ' مم بيتشال)', '']);
       if (r.dropped) rows.push(['مسارات صغيرة اتشالت', r.dropped + ' مسار', 'warn']);
+      var depth = parseFloat($('engravedepth').value) || 3;
+      var ang = r.bitAngle || 120;
+      var groove = r.tipFlat + 2 * depth * Math.tan((ang / 2) * Math.PI / 180);
+      rows.push([r.vbit ? ('طرف السن V' + ang) : 'قطر البنطة', fmt(r.tipFlat, 2) + ' مم  ·  عرض الحفرة على عمق ' + fmt(depth, 1) + ' مم = ' + fmt(groove, 2) + ' مم', '']);
+      rows.push(['خطوط مزدوجة أقرب من ' + fmt(r.tipFlat, 2) + ' مم',
+        r.clearance.pairs ? (r.clearance.pairs + ' زوج  ·  طولها ' + fmt(r.clearance.doubledMM, 1) + ' مم') : 'ولا زوج',
+        r.clearance.pairs ? 'bad' : 'good']);
+      rows.push(['خطوط أرفع من طرف السن', r.narrowCount ? (r.narrowCount + '  أرفعهم ' + fmt(r.narrowestMM, 2) + ' مم') : 'ولا خط',
+        r.narrowCount ? 'warn' : 'good']);
+      if (r.holesFilled) rows.push(['فتحات رقيقة جوّه الخطوط اتقفلت', r.holesFilled + ' (عشان الخط مايطلعش خطين)', 'warn']);
       rows.push(['وقت التحويل', r.ms + ' مللي', '']);
-      extra = '<div class="note">النقش بيطلع <b>مسار واحد</b> في نص كل خط، مش خطين حواليه. ' +
-        'ده اللي بيمشي عليه V-bit أو بنطة صغيرة. عمق النقش والـ pass depth إنت بتظبطهم في ArtCAM.</div>';
+      extra = '<div class="note">النقش بيطلع <b>مسار واحد</b> في نص كل خط، مهما كان تخين، مش خطين حواليه. ' +
+        'ده اللي بيمشي عليه V-bit. عمق النقش والـ pass depth إنت بتظبطهم في ArtCAM.</div>';
+      if (r.clearanceGroove) {
+        rows.push(['أقرب من عرض الحفرة على عمق ' + fmt(depth, 1) + ' مم',
+          r.clearanceGroove.pairs ? (r.clearanceGroove.pairs + ' زوج  ·  طولها ' + fmt(r.clearanceGroove.doubledMM, 1) + ' مم') : 'ولا زوج',
+          r.clearanceGroove.pairs ? 'warn' : 'good']);
+      }
+      if (r.clearance.pairs) {
+        extra += '<div class="note">فيه ' + r.clearance.pairs + ' زوج خطوط أقرب من طرف السن (' +
+          fmt(r.tipFlat, 2) + ' مم)، بطول ' + fmt(r.clearance.doubledMM, 1) +
+          ' مم. السن مش هيدخل بينهم، فالحتة دي هتتحفر كتلة واحدة. لو مش عايزها كده، قلّل التفاصيل أو كبّر المقاس.</div>';
+      }
     } else {
       rows.push(['وضع الشغل', 'حفر بارز — السطوع = عمق', 'good']);
       rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 1) + ' × ' + fmt(r.bbox[3], 1), 'good']);
@@ -2887,10 +3204,12 @@
 
   $('run').addEventListener('click', process);
   ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'units', 'speck', 'dotscreen',
-   'detail', 'rdepth', 'rlevels', 'rinv', 'photo'].forEach(function (id) {
+   'detail', 'rdepth', 'rlevels', 'rinv', 'photo', 'bittype', 'bitangle', 'bitanglefree',
+   'tipflat', 'engravedepth'].forEach(function (id) {
     $(id).addEventListener('change', function () { if (srcKind) process(); });
   });
   $('detail').addEventListener('input', function () { $('detVal').textContent = $('detail').value; });
+  ['bittype', 'bitangle'].forEach(function (id) { $(id).addEventListener('change', updateModeUI); });
   var modeInputs = document.querySelectorAll('input[name=jobmode]');
   for (var mi = 0; mi < modeInputs.length; mi++) {
     modeInputs[mi].addEventListener('change', function () { updateModeUI(); if (srcKind) process(); });
