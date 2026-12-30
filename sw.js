@@ -1,5 +1,5 @@
 // الراعي ل CNC — offline shell + self-update
-const CACHE = 'alraee-cnc-v3';
+const CACHE = 'alraee-cnc-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 const SHELL_PATHS = SHELL.map(function (p) { return new URL(p, self.registration.scope).pathname; });
 
@@ -17,9 +17,12 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Open from the stored copy instantly, refresh it in the background. The newest
-// build is what opens on the next launch. Only the app's own files are stored,
-// and every navigation maps to one key, so query strings cannot grow the cache.
+// A plain launch opens from the stored copy instantly and refreshes it in the
+// background. A request that carries a query string is the app asking the
+// server which build is current, or reloading onto a new one: that must never
+// read the cache, or the app would compare a stale build against itself and
+// never update. Only the app's own files are stored, one entry per file, so
+// query strings cannot grow the cache.
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -34,6 +37,8 @@ self.addEventListener('fetch', function (event) {
     : (SHELL_PATHS.indexOf(url.pathname) !== -1 ? url.origin + url.pathname : null);
   if (!key) return;
 
+  const fresh = url.search.length > 1;
+
   const network = fetch(req).then(function (res) {
     if (res && res.ok) {
       const copy = res.clone();
@@ -46,14 +51,15 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith(
     caches.open(CACHE).then(function (c) {
-      return c.match(key).then(function (cached) {
-        if (cached) return cached;
-        return network.catch(function () {
-          return c.match('./').then(function (shell) {
+      function fallback() {
+        return c.match(key).then(function (hit) {
+          return hit || c.match('./').then(function (shell) {
             return shell || new Response('offline', { status: 503, headers: { 'content-type': 'text/plain' } });
           });
         });
-      });
+      }
+      if (fresh) return network.catch(fallback);
+      return c.match(key).then(function (cached) { return cached || network.catch(fallback); });
     })
   );
 });
