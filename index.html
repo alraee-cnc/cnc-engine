@@ -115,6 +115,14 @@
 </header>
 <main>
   <aside>
+    <div id="restoreBar" class="note" hidden>
+      <div id="restoreMsg">فيه شغل محفوظ من آخر مرة.</div>
+      <div style="display:flex;gap:6px;margin-top:7px">
+        <button class="mini" id="restoreYes">استرجعه</button>
+        <button class="mini" id="restoreNo">امسحه</button>
+      </div>
+    </div>
+
     <label class="drop" id="drop">
       <input type="file" id="file" accept="image/*,.dxf,application/dxf" hidden>
       <b id="dropTitle">اسحب صورة الرسمة أو ملف DXF هنا</b>
@@ -186,6 +194,10 @@
     <button class="primary" id="run" disabled>حوّل الرسمة</button>
     <button id="export" disabled>نزّل DXF</button>
     <button id="exportPng" hidden>نزّل خريطة الارتفاع PNG</button>
+    <button id="exportSvg" disabled>نزّل SVG</button>
+    <button id="saveProject" disabled>احفظ المشروع</button>
+    <button id="openProject">افتح مشروع</button>
+    <input type="file" id="projectFile" accept=".cncproj,.json,application/json" hidden>
     <div id="stats"></div>
     <div class="hint">
       البرنامج بيطلّع <b>الشكل فقط</b>: خطوط مقفولة، من غير مسارات بنطة ومن غير offsets.
@@ -2058,8 +2070,55 @@
     };
   }
 
+  /* ---------- SVG: the same numbers as the DXF, in mm ----------
+     Path coordinates are the DXF coordinates verbatim; one outer group flips
+     the y axis for the screen. So the two files cannot drift apart. */
+  function buildSVG(contours, o) {
+    o = o || {};
+    var f = function (v) { var s = v.toFixed(3); if (s === '-0.000') s = '0.000'; return s; };
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, i, c;
+    for (i = 0; i < contours.length; i++) {
+      var pts = contours[i].pts;
+      for (var k = 0; k < pts.length; k += 2) {
+        if (pts[k] < minX) minX = pts[k]; if (pts[k] > maxX) maxX = pts[k];
+        if (pts[k + 1] < minY) minY = pts[k + 1]; if (pts[k + 1] > maxY) maxY = pts[k + 1];
+      }
+    }
+    if (!contours.length) { minX = minY = 0; maxX = maxY = 1; }
+    var W = o.widthMM > 0 ? o.widthMM : maxX;
+    var H = o.heightMM > 0 ? o.heightMM : maxY;
+    var byLayer = {}, order = [];
+    for (i = 0; i < contours.length; i++) {
+      c = contours[i];
+      var L = c.layer || 'DECOR';
+      if (!byLayer[L]) { byLayer[L] = []; order.push(L); }
+      byLayer[L].push(c);
+    }
+    var out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8"?>');
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" ' +
+      'version="1.1" width="' + f(W) + 'mm" height="' + f(H) + 'mm" viewBox="0 0 ' + f(W) + ' ' + f(H) + '">');
+    out.push('<title>' + (o.title || 'CNC') + '</title>');
+    // y runs up in the DXF and down in SVG: flip once, here, and nowhere else
+    out.push('<g transform="translate(0,' + f(H) + ') scale(1,-1)" fill="none" stroke="#000000" stroke-width="0.2">');
+    order.forEach(function (name) {
+      out.push('<g id="' + name + '" inkscape:groupmode="layer" inkscape:label="' + name + '">');
+      byLayer[name].forEach(function (cc) {
+        var d = ['M', f(cc.pts[0]), f(cc.pts[1])];
+        for (var j = 2; j < cc.pts.length; j += 2) { d.push('L', f(cc.pts[j]), f(cc.pts[j + 1])); }
+        if (cc.closed !== false) d.push('Z');
+        out.push('<path d="' + d.join(' ') + '"/>');
+      });
+      out.push('</g>');
+    });
+    out.push('</g>');
+    out.push('</svg>');
+    return out.join('\n');
+  }
+
   E.engraveFromGray = engraveFromGray;
   E.classifyInput = classifyInput;
+  E.buildSVG = buildSVG;
   E.diagnose = diagnose;
   E.pathClearance = pathClearance;
   E.fillThinHoles = fillThinHoles;
@@ -2583,7 +2642,7 @@
     var name = file.name || 'drawing';
     var isDXF = /\.dxf$/i.test(name);
     imgName = name.replace(/\.[^.]+$/, '');
-    result = null; $('export').disabled = true; $('stats').innerHTML = '';
+    result = null; $('export').disabled = true; $('exportSvg').disabled = true; $('saveProject').disabled = true; $('stats').innerHTML = '';
     if (isDXF) {
       var fr = new FileReader();
       fr.onload = function () {
@@ -2607,7 +2666,10 @@
       return;
     }
     if (!/^image\//.test(file.type)) { $('dropSub').textContent = 'الملف ده مش صورة ولا DXF'; return; }
-    var url = URL.createObjectURL(file);
+    loadImage(URL.createObjectURL(file), name, Math.round(file.size / 1024) + ' KB', null);
+  }
+
+  function loadImage(url, name, sizeText, after) {
     var im = new Image();
     im.onload = function () {
       img = im; dxfText = null; srcKind = 'image';
@@ -2620,8 +2682,9 @@
       gray = CNCEngine.grayFromRGBA(d.data, c.width, c.height);
       srcData = d;
       $('dropTitle').textContent = name;
-      $('dropSub').textContent = c.width + ' × ' + c.height + ' بكسل — ' + Math.round(file.size / 1024) + ' KB';
+      $('dropSub').textContent = c.width + ' × ' + c.height + ' بكسل' + (sizeText ? ' — ' + sizeText : '');
       $('run').disabled = false;
+      if (after) { after(); return; }
       kindOverride = false;
       classifyAndApply();
       render();
@@ -2646,6 +2709,150 @@
   window.addEventListener('drop', function (e) { e.preventDefault(); });
 
   /* ---------- processing ---------- */
+  /* ---------- project file + autosave ---------- */
+  var AUTOKEY = 'alraee-cnc-autosave-v1';
+  function settingsSnapshot() {
+    var o = {};
+    ['wmm', 'hmm', 'boardw', 'boardh', 'bit', 'bittype', 'bitangle', 'bitanglefree',
+     'tipflat', 'engravedepth', 'fittol', 'feed', 'detail', 'up', 'thr', 'speck'].forEach(function (id) {
+      var el = $(id); if (el) o[id] = el.value;
+    });
+    ['lock', 'close', 'dotscreen', 'photo', 'rinv'].forEach(function (id) {
+      var el = $(id); if (el) o[id] = el.checked;
+    });
+    o.mode = modeOf();
+    return o;
+  }
+  function imageDataURL() {
+    if (!srcData) return null;
+    var c = document.createElement('canvas');
+    c.width = srcData.width; c.height = srcData.height;
+    c.getContext('2d').putImageData(srcData, 0, 0);
+    return c.toDataURL('image/png');
+  }
+  function projectData() {
+    var d = { app: 'alraee-cnc', version: 1, savedAt: new Date().toISOString(),
+              settings: settingsSnapshot(), imageName: imgName, kind: inputKind, kindOverride: kindOverride };
+    if (srcData) d.image = imageDataURL();
+    if (result && result.contours && result.contours.length) {
+      d.geometry = {
+        mode: result.mode || 'cut', bbox: result.bbox,
+        contours: result.contours.map(function (c) {
+          return { p: Array.prototype.slice.call(c.pts), l: c.layer || 'DECOR', c: c.closed !== false, w: c.widthMM || 0 };
+        }),
+        extra: {}
+      };
+      ['travelAfterMM', 'pathsBeforeJoin', 'pathsAfterJoin', 'nodesBeforeFit', 'nodesAfterFit',
+       'fitTolMM', 'joinTolMM', 'tipFlat', 'bitAngle', 'levels', 'depthMM', 'totalLenMM',
+       'narrowCount', 'narrowestMM', 'minLenMM', 'vbit', 'holesFilled', 'pxMM'].forEach(function (k) {
+        if (result[k] != null) d.geometry.extra[k] = result[k];
+      });
+      if (result.clearance) d.geometry.extra.clearance = result.clearance;
+      if (result.clearanceGroove) d.geometry.extra.clearanceGroove = result.clearanceGroove;
+      if (result.field) d.geometry.extra.field = { f: Array.prototype.slice.call(result.field.f), w: result.field.w, h: result.field.h };
+    }
+    return d;
+  }
+  function autoSave() {
+    try {
+      if (!result || !result.contours || !result.contours.length) return;
+      var str = JSON.stringify(projectData());
+      if (str.length > 3.6e6) { try { localStorage.removeItem(AUTOKEY); } catch (e2) { } window.__autosave = 'too-big'; return; }
+      localStorage.setItem(AUTOKEY, str);
+      window.__autosave = str.length;
+    } catch (e) { window.__autosave = 'failed:' + (e && e.name); }
+  }
+  var autoTimer = null;
+  function autoSaveSoon() { if (autoTimer) clearTimeout(autoTimer); autoTimer = setTimeout(autoSave, 700); }
+
+  function applyProject(obj) {
+    if (!obj || obj.app !== 'alraee-cnc') {
+      $('stats').innerHTML = '<div class="note">الملف ده مش مشروع من البرنامج.</div>';
+      return;
+    }
+    var st = obj.settings || {};
+    Object.keys(st).forEach(function (k) {
+      var el = $(k);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    });
+    var mEl = document.querySelector('input[name=jobmode][value=' + (st.mode || 'cut') + ']');
+    if (mEl) mEl.checked = true;
+    inputKind = obj.kind || null;
+    kindOverride = !!obj.kindOverride;
+    imgName = obj.imageName || 'project';
+    $('detVal').textContent = $('detail').value;
+    updateModeUI();
+    updateBoardInfo();
+    if (inputKind) {
+      $('kindBox').hidden = false;
+      $('kindVal').textContent = inputKind === '3d' ? 'صورة مجسّمة (3D)' : 'خطوط (2D)';
+      $('kindWhy').textContent = 'من المشروع المحفوظ';
+    }
+    var g = obj.geometry;
+    var restoreGeometry = function () {
+      if (!g || !g.contours || !g.contours.length) {
+        if (srcKind === 'image') { classifyAndApply(); process(); }
+        return;
+      }
+      result = {
+        mode: g.mode || 'cut', bbox: g.bbox,
+        contours: g.contours.map(function (c) {
+          return { pts: c.p.slice(), closed: c.c !== false, layer: c.l || 'DECOR', widthMM: c.w || 0,
+                   stats: CNCEngine.polyStats(c.p) };
+        })
+      };
+      var ex = g.extra || {};
+      Object.keys(ex).forEach(function (k) { result[k] = ex[k]; });
+      result.points = result.contours.reduce(function (a, c) { return a + c.stats.n; }, 0);
+      result.openContours = result.contours.filter(function (c) { return c.closed === false; }).length;
+      if (result.field) result._hc = null;
+      result.bit = CNCEngine.bitReport(result.contours, parseFloat($('bit').value) || 3);
+      computeDiag();
+      sel = -1; undoStack.length = 0; redoStack.length = 0; updBtns();
+      showSel();
+      fitView();
+      showStats(result);
+      $('export').disabled = false;
+      $('exportSvg').disabled = false;
+      $('saveProject').disabled = false;
+      $('exportPng').disabled = !result.field;
+      render();
+    };
+    if (obj.image) {
+      loadImage(obj.image, imgName, 'من المشروع', restoreGeometry);
+    } else {
+      srcKind = null;
+      restoreGeometry();
+    }
+  }
+  function checkAutosave() {
+    var raw = null;
+    try { raw = localStorage.getItem(AUTOKEY); } catch (e) { return; }
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      var when = d.savedAt ? new Date(d.savedAt) : null;
+      $('restoreMsg').textContent = 'فيه شغل محفوظ من آخر مرة' +
+        (when && !isNaN(when.getTime()) ? ' (' + when.toLocaleString('ar-EG') + ')' : '') + ' — تحب ترجعه؟';
+    } catch (e) { return; }
+    $('restoreBar').hidden = false;
+    window.__hasAutosave = raw.length;
+  }
+  $('restoreYes').onclick = function () {
+    try {
+      var raw = localStorage.getItem(AUTOKEY);
+      if (raw) applyProject(JSON.parse(raw));
+    } catch (e) {
+      $('stats').innerHTML = '<div class="note">الشغل المحفوظ مش مقروء.</div>';
+    }
+    $('restoreBar').hidden = true;
+  };
+  $('restoreNo').onclick = function () {
+    try { localStorage.removeItem(AUTOKEY); } catch (e) { }
+    $('restoreBar').hidden = true;
+  };
+
   /* ---------- job modes ---------- */
   function modeOf() {
     var el = document.querySelector('input[name=jobmode]:checked');
@@ -2865,14 +3072,17 @@
       if (!res.error) computeDiag();
       if (res.error) {
         $('stats').innerHTML = '<div class="note">' + res.error + '</div>';
-        $('export').disabled = true; $('exportPng').disabled = true;
+        $('export').disabled = true; $('exportSvg').disabled = true; $('saveProject').disabled = true; $('exportPng').disabled = true;
       } else {
         undoStack.length = 0; redoStack.length = 0; updBtns();
         sel = -1; showSel();
         fitView();
         showStats(res);
         $('export').disabled = res.contours.length === 0;
+        $('exportSvg').disabled = res.contours.length === 0;
+        $('saveProject').disabled = res.contours.length === 0;
         $('exportPng').disabled = !res.field;
+        autoSaveSoon();
       }
       render();
     } catch (err) {
@@ -3288,6 +3498,7 @@
     showStats(result);
     showSel();
     render();
+    autoSaveSoon();
   }
   function ensureOuter() {
     var has = result.contours.some(function (c) { return c.layer === 'OUTER_CUT'; });
@@ -3491,6 +3702,33 @@
     saveBlob(new Blob([dxf], { type: 'application/dxf' }),
       imgName + '_' + modeTag() + '_R12_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.dxf');
   });
+  $('exportSvg').addEventListener('click', function () {
+    if (!result || !result.contours.length) return;
+    var svg = CNCEngine.buildSVG(result.contours, {
+      widthMM: result.bbox[2], heightMM: result.bbox[3],
+      title: (imgName || 'CNC') + ' — ' + modeTag()
+    });
+    saveBlob(new Blob([svg], { type: 'image/svg+xml' }),
+      imgName + '_' + modeTag() + '_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.svg');
+  });
+  $('saveProject').addEventListener('click', function () {
+    if (!result || !result.contours.length) return;
+    var str = JSON.stringify(projectData());
+    saveBlob(new Blob([str], { type: 'application/json' }), imgName + '_project.cncproj');
+    $('stats').insertAdjacentHTML('afterbegin', '<div class="note">اتحفظ المشروع: ' + Math.round(str.length / 1024) + ' كيلوبايت.</div>');
+  });
+  $('openProject').addEventListener('click', function () { $('projectFile').click(); });
+  $('projectFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try { applyProject(JSON.parse(fr.result)); }
+      catch (err) { $('stats').innerHTML = '<div class="note">الملف ده مش مشروع صالح.</div>'; }
+    };
+    fr.readAsText(f);
+    e.target.value = '';
+  });
   $('exportPng').addEventListener('click', function () {
     if (!result || !result.field) return;
     var c = CNCEngine.heightCanvas(result);
@@ -3517,6 +3755,7 @@
   }
   updateModeUI();
   updateBoardInfo();
+  checkAutosave();
 
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__mode = function () { return modeOf(); };
