@@ -16,6 +16,8 @@
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
+  #updateBar{position:fixed;top:0;left:0;right:0;z-index:99;background:#1f2a3a;border-bottom:1px solid var(--accent);
+    color:var(--ink);font-size:12.5px;padding:7px 14px;display:flex;gap:8px;align-items:center;justify-content:center}
   html,body{height:100%;margin:0}
   body{
     background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
@@ -105,6 +107,9 @@
 </style>
 </head>
 <body>
+<div id="updateBar" hidden>
+  <span class="spin"></span> <span id="updateMsg">بيتحدّث لأحدث نسخة…</span>
+</div>
 <header>
   <h1>الراعي ل CNC</h1>
   <span class="sub">صورة الرسمة ← خطوط مقفولة ← DXF يفتح في ArtCAM 2008 (R12، مم، Z=0)</span>
@@ -2629,6 +2634,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DXFIO;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
+<script>window.__BUILD='742b4632d8768593';</script>
 <script>
 (function () {
   'use strict';
@@ -2826,6 +2832,76 @@
       restoreGeometry();
     }
   }
+  /* ---------- one open, newest build ----------
+     The service worker serves the copy it already has, which is what made an
+     update take two opens. So the page asks the server for the current file
+     itself, compares the build stamp, and if it is newer it saves the work,
+     says so, and reloads straight onto the new build. */
+  var PENDING = 'alraee-cnc-pending-reload';
+  var TRIES = 'alraee-cnc-update-tries';
+  function stampFrom(text) {
+    var m = /__BUILD='([0-9a-f]{6,40})'/.exec(text || '');
+    return m ? m[1] : null;
+  }
+  function triesLeft() {
+    try { return 2 - (parseInt(sessionStorage.getItem(TRIES) || '0', 10) || 0); } catch (e) { return 0; }
+  }
+  function bumpTries() {
+    try { sessionStorage.setItem(TRIES, String((parseInt(sessionStorage.getItem(TRIES) || '0', 10) || 0) + 1)); } catch (e) { }
+  }
+  function checkForUpdate() {
+    if (!window.fetch || location.protocol.indexOf('http') !== 0) return;
+    if (triesLeft() <= 0) return;
+    var url = location.pathname + '?v=' + Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      return r && r.ok ? r.text() : null;
+    }).then(function (txt) {
+      if (!txt) return;
+      var remote = stampFrom(txt);
+      if (!remote || remote === window.__BUILD) return;
+      goToNewBuild(remote);
+    }).catch(function () { /* offline or blocked: stay on the current build, say nothing */ });
+  }
+  function goToNewBuild(remote) {
+    var hasWork = !!(result && result.contours && result.contours.length);
+    var savedAt = null;
+    if (hasWork) {
+      autoSave();                       // synchronous, before anything reloads
+      try { var s = JSON.parse(localStorage.getItem(AUTOKEY)); savedAt = s && s.savedAt; } catch (e) { }
+      if (!savedAt) return;             // could not save his work: do not reload
+    } else {
+      // nothing open right now: carry whatever he saved last time through the
+      // reload, so it comes back without a prompt
+      try { var s2 = JSON.parse(localStorage.getItem(AUTOKEY) || 'null'); savedAt = s2 && s2.savedAt; } catch (e) { }
+    }
+    try { localStorage.setItem(PENDING, JSON.stringify({ at: savedAt, to: remote })); } catch (e) { return; }
+    bumpTries();
+    $('updateMsg').textContent = 'بيتحدّث لأحدث نسخة… ثانية واحدة';
+    $('updateBar').hidden = false;
+    setTimeout(function () {
+      try { location.replace(location.pathname + '?v=' + encodeURIComponent(remote)); }
+      catch (e) { $('updateBar').hidden = true; }
+    }, 600);
+  }
+  /* after such a reload: put the work back without asking him anything */
+  function resumeAfterUpdate() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PENDING) || 'null'); } catch (e) { return false; }
+    if (!p) return false;
+    try { localStorage.removeItem(PENDING); } catch (e) { }
+    if (p.to && p.to === window.__BUILD) {
+      try { sessionStorage.removeItem(TRIES); } catch (e) { }
+      try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    }
+    if (!p.at) return false;
+    var raw = null, d = null;
+    try { raw = localStorage.getItem(AUTOKEY); } catch (e) { return false; }
+    try { d = raw ? JSON.parse(raw) : null; } catch (e) { return false; }
+    if (!d || d.savedAt !== p.at) return false;   // a newer state exists: leave it to the normal prompt
+    applyProject(d);
+    return true;
+  }
+
   function checkAutosave() {
     var raw = null;
     try { raw = localStorage.getItem(AUTOKEY); } catch (e) { return; }
@@ -3755,7 +3831,8 @@
   }
   updateModeUI();
   updateBoardInfo();
-  checkAutosave();
+  if (!resumeAfterUpdate()) checkAutosave();
+  setTimeout(checkForUpdate, 800);
 
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__mode = function () { return modeOf(); };
