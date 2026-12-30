@@ -525,6 +525,14 @@
   .palrow.on{background:var(--sel); color:var(--ink)}
   .palfoot{color:var(--muted); font-size:max(10px,calc(10 * var(--u))); padding:calc(5 * var(--u)) calc(12 * var(--u));
     border-top:1px solid var(--line)}
+  #dyn{position:fixed; z-index:70; pointer-events:none; display:none;
+    background:var(--panel); border:1px solid var(--accent); border-radius:calc(6 * var(--u));
+    padding:calc(4 * var(--u)) calc(9 * var(--u)); box-shadow:0 6px 18px rgba(0,0,0,.35);
+    font-size:max(11px,calc(12 * var(--u))); color:var(--ink); direction:rtl; white-space:nowrap}
+  #dyn .dlbl{color:var(--muted)}
+  #dyn .dval{font-weight:700; direction:ltr; unicode-bidi:isolate; color:var(--accent); margin-inline-start:calc(6 * var(--u))}
+  #dyn .dnext{display:block; color:var(--muted); font-size:max(10px,calc(10 * var(--u))); margin-top:calc(2 * var(--u))}
+  #dyn .dnext b{direction:ltr; unicode-bidi:isolate; color:var(--ink2); font-weight:600}
 </style>
 </head>
 <body>
@@ -1004,6 +1012,7 @@
   </div>
 </div>
 <div id="tip"></div>
+<div id="dyn"><span class="dlbl"></span><span class="dval"></span><span class="dnext"></span></div>
 <div id="dlg" hidden>
   <div class="dlgbox" role="dialog" aria-modal="true">
     <div class="dlgt" id="dlgT"></div>
@@ -3918,7 +3927,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='db530cbd9197573e';</script>
+<script>window.__BUILD='6fed337b74dfdffa';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -6446,7 +6455,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     box.innerHTML =
       '<div class="row2"><span class="k">النوع</span><span class="v">' + (c.closed !== false ? 'مقفول' : 'مفتوح') + '</span></div>' +
       '<div class="row2"><span class="k">الطبقة</span><span class="v">' + c.layer + '</span></div>' +
-      '<div class="row2"><span class="k">المقاس</span><span class="v">' + isoNums(fmt(bw, 1) + ' × ' + fmt(bh, 1)) + ' مم</span></div>' +
+      '<div class="row2"><span class="k">المقاس</span><span class="v" id="selSize">' + isoNums(fmt(bw, 1) + ' × ' + fmt(bh, 1)) + ' مم</span></div>' +
       (c.nodes && c.nodes.length && selNode >= 0 ? '<div class="acts"><button class="mini" id="nodeCorner">ركن / ناعم</button></div>' : '') +
       '<div class="row2"><span class="k">' + (c.nodes && c.nodes.length ? 'العقد' : 'النقط') + '</span><span class="v">' +
         (c.nodes && c.nodes.length ? c.nodes.length : st.n) + '</span></div>' +
@@ -6651,7 +6660,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   window.__toolHint = function (id) { return toolHint(id); };
   function setEditTool(t, btnId) {
     if (t !== 'pen' && penNodes && penNodes.length) penReset();   /* leaving the pen drops the half-drawn path */
-    editTool = t; pend = []; joinPick = null; measure = null; drawDown = null; drawLast = null;
+    editTool = t; pend = []; joinPick = null; measure = null; drawDown = null; drawLast = null; dynClear();
     // exactly one icon is lit: the one that was clicked (tSel and tNode both mean
     // "select", but two lit icons looked like two tools)
     var all = document.querySelectorAll('#ltools .ltool');
@@ -6666,6 +6675,133 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     for (var i = 0; i < all.length; i++) all[i].className = 'ltool';
     if (id && $(id)) $(id).className = 'ltool on';
   }
+  /* ---------- dynamic input: type the size while drawing ----------
+     Once the first point is down the digits go into the live dimension, Tab moves
+     to the next one, Enter builds the shape at exactly those numbers. A drag after
+     typing releases the typed value, the way AutoCAD does. */
+  var DYN_FIELDS = {
+    line: ['الطول', 'الزاوية'],
+    rect: ['العرض', 'الطول'],
+    circle: ['نصف القطر', 'القطر'],
+    arc: ['نصف القطر', 'الزاوية']
+  };
+  var dyn = null, dynW = null, dynCur = null;
+  function dynFields() { return DYN_FIELDS[editTool] || null; }
+  function dynReady() { return !!(pend.length && dynFields()); }
+  function dynEnsure() {
+    if (!dyn || dyn.tool !== editTool) dyn = { tool: editTool, idx: 0, buf: '', vals: [], at: null };
+    window.__dynOn = true; window.__dynAt = dyn.at;
+    return dyn;
+  }
+  function dynHas(d) { return !!(d && d.vals.some(function (v) { return v != null; })); }
+  function dynUnit(tool, i) {
+    if (tool === 'line') return i ? '°' : 'مم';
+    if (tool === 'arc') return i ? '°' : 'مم';
+    return 'مم';
+  }
+  function dynCommit() {
+    var d = dynEnsure(), v = parseFloat(d.buf);
+    if (d.buf !== '' && isFinite(v)) d.vals[d.idx] = v;
+    d.buf = '';
+    d.at = (window.__dynCur || dynCur) ? (window.__dynCur || dynCur).slice() : null;
+    window.__dynAt = d.at;
+  }
+  function dynPaint() {
+    var el = $('dyn'); if (!el) return;
+    var f = dynFields();
+    if (!f || !pend.length || !dyn || (dyn.buf === '' && !dynHas(dyn))) { el.style.display = 'none'; return; }
+    var i = dyn.idx;
+    var v = dyn.buf !== '' ? dyn.buf : (dyn.vals[i] != null ? fmt(dyn.vals[i], 2) : '');
+    el.querySelector('.dlbl').textContent = f[i];
+    el.querySelector('.dval').textContent = v === '' ? '—' : (v + ' ' + dynUnit(editTool, i));
+    var other = dyn.vals[(i + 1) % f.length];
+    el.querySelector('.dnext').innerHTML = 'Tab: ' + f[(i + 1) % f.length] +
+      (other != null ? ' · <b>' + fmt(other, 2) + '</b>' : '') + ' · Enter يخلص';
+    el.style.display = 'block';
+    var c = window.__dynCur || dynCur || [0, 0];
+    var x = c[0] + 18, y = c[1] + 20, w = el.offsetWidth, h = el.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = c[0] - w - 14;
+    if (y + h > window.innerHeight - 8) y = c[1] - h - 14;
+    el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+  }
+  function dynClear() { dyn = null; window.__dynOn = false; window.__dynAt = null; var el = $('dyn'); if (el) el.style.display = 'none'; }
+  /* the size row in the selection panel follows the geometry while a point is dragged */
+  function liveSize() {
+    var el = $('selSize'); if (!el) return;
+    var o = activeObj(); if (!o) return;
+    var e = objExtent(o);                       /* the same numbers the width and height fields show */
+    el.textContent = isoNums(fmt(e[2] - e[0], 1) + ' × ' + fmt(e[3] - e[1], 1)) + ' مم';
+  }
+  function dynFinish() {
+    if (!dyn || !pend.length) return false;
+    dynCommit();
+    var A = pend[0], W = window.__dynW || dynW || A, f = dynFields(), v = dyn.vals;
+    if (!dynHas(dyn)) { $('editHint').textContent = 'اكتب رقم الأول (' + f[0] + ') وبعدين Enter.'; return false; }
+    pend = []; drawDown = null; drawLast = null;
+    var v0 = v[0], v1 = v[1];
+    if (editTool === 'line') {
+      var dx0 = W[0] - A[0], dy0 = W[1] - A[1], L0 = Math.hypot(dx0, dy0);
+      var ang = v1 != null ? v1 * Math.PI / 180 : (L0 > 1e-9 ? Math.atan2(dy0, dx0) : 0);
+      var len = v0 != null ? Math.abs(v0) : L0;
+      drawLine(A, [A[0] + Math.cos(ang) * len, A[1] + Math.sin(ang) * len]);
+    } else if (editTool === 'rect') {
+      var sx = (W[0] - A[0]) < 0 ? -1 : 1, sy = (W[1] - A[1]) < 0 ? -1 : 1;
+      var w = v0 != null ? Math.abs(v0) : Math.abs(W[0] - A[0]);
+      var h = v1 != null ? Math.abs(v1) : Math.abs(W[1] - A[1]);
+      drawRect(A, [A[0] + sx * w, A[1] + sy * h]);
+    } else if (editTool === 'circle') {
+      var r = v0 != null ? Math.abs(v0) : (v1 != null ? Math.abs(v1) / 2 : Math.hypot(W[0] - A[0], W[1] - A[1]));
+      var dxc = W[0] - A[0], dyc = W[1] - A[1], Lc = Math.hypot(dxc, dyc);
+      var ux = Lc > 1e-9 ? dxc / Lc : 1, uy = Lc > 1e-9 ? dyc / Lc : 0;
+      drawCircle(A, [A[0] + ux * r, A[1] + uy * r]);
+    } else if (editTool === 'arc') {
+      var ra = v0 != null ? Math.abs(v0) : Math.hypot(W[0] - A[0], W[1] - A[1]);
+      var sw = (v1 != null ? v1 : 90) * Math.PI / 180;
+      var dxa = W[0] - A[0], dya = W[1] - A[1], La = Math.hypot(dxa, dya);
+      var cx0 = La > 1e-9 ? dxa / La : 1, cy0 = La > 1e-9 ? dya / La : 0;   /* the cursor aims the chord */
+      var Cx = A[0] - cy0 * ra, Cy = A[1] + cx0 * ra;
+      var vx0 = A[0] - Cx, vy0 = A[1] - Cy;
+      var c2 = Math.cos(sw / 2), s2 = Math.sin(sw / 2), c3 = Math.cos(sw), s3 = Math.sin(sw);
+      var mid = [Cx + vx0 * c2 - vy0 * s2, Cy + vx0 * s2 + vy0 * c2];
+      var end = [Cx + vx0 * c3 - vy0 * s3, Cy + vx0 * s3 + vy0 * c3];
+      drawArc(A, mid, end);
+    }
+    dynClear(); render();
+    return true;
+  }
+  window.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (!dynReady()) return;
+    var k = e.key;
+    if (k === 'Tab') {
+      dynEnsure(); dynCommit(); dyn.idx = (dyn.idx + 1) % dynFields().length;
+      dynPaint(); e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (k === 'Enter') {
+      var de = dynEnsure();
+      if (de.buf !== '') dynCommit();      /* Enter takes the number he just typed, without a Tab first */
+      if (dynHas(de)) { e.preventDefault(); e.stopPropagation(); dynFinish(); }
+      return;
+    }
+    if (k === 'Escape' && dyn) {
+      e.preventDefault(); e.stopPropagation(); dynClear();
+      $('editHint').textContent = 'اتلغى الرقم — الشكل لسه مستني.'; return;
+    }
+    if (k === 'Backspace' && dyn && dyn.buf) {
+      e.preventDefault(); e.stopPropagation(); dyn.buf = dyn.buf.slice(0, -1); dynPaint(); return;
+    }
+    if (/^[0-9.]$/.test(k) || (k === '-' && dyn && dyn.buf === '')) {
+      var d = dynEnsure();
+      if (d.buf === '' && dynHas(d)) d.vals[d.idx] = null;   /* a fresh number for this field */
+      if (d.buf === '' && (window.__dynCur || dynCur)) d.at = (window.__dynCur || dynCur).slice();   /* where he started typing: moving from here releases it */
+      window.__dynAt = d.at;
+      d.buf += k; dynPaint(); e.preventDefault(); e.stopPropagation(); return;
+    }
+  }, true);
+  window.__dyn = function () { return dyn ? { tool: dyn.tool, idx: dyn.idx, buf: dyn.buf, vals: dyn.vals.slice(), at: dyn.at } : null; };
+  window.__dynClear = function () { dynClear(); };
+  window.__liveSize = liveSize;
+  window.__dynFinish = function () { return dynFinish(); };
   function revPts(p) {
     var o = [], i;
     for (i = p.length - 2; i >= 0; i -= 2) { o.push(p[i], p[i + 1]); }
@@ -7367,6 +7503,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
 
   function drawRect(a, b) {
+    dynClear();
     var x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
     var y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
     if (x1 - x0 < 0.1 || y1 - y0 < 0.1) { $('editHint').textContent = 'المستطيل ده أصغر من 0.1 مم — مش اترسم.'; return; }
@@ -7393,6 +7530,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     return nodes;
   }
   function drawCircle(ctr, edge) {
+    dynClear();
     var r = Math.hypot(edge[0] - ctr[0], edge[1] - ctr[1]);
     if (r < 0.05) { $('editHint').textContent = 'نصف القطر صفر — مش اترسمت.'; return; }
     var kk = (4 / 3) * Math.tan(Math.PI / 8) * r, nodes = [];
@@ -7733,11 +7871,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     ctx.restore();
   }
   function drawLine(a, b) {
+    dynClear();
     pushUndo();
     addContour([Math.round(a[0] * 1000) / 1000, Math.round(a[1] * 1000) / 1000,
                 Math.round(b[0] * 1000) / 1000, Math.round(b[1] * 1000) / 1000], false);
   }
   function drawArc(a, m, b) {
+    dynClear();
     // circle through the three points; if they are in line, draw the straight line instead
     var ax = a[0], ay = a[1], bx = m[0], by = m[1], cx = b[0], cy = b[1];
     var d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
@@ -8395,6 +8535,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
   view.addEventListener('mouseleave', function () { if (typeof setCursorReadout === 'function') setCursorReadout(null, null); });
   view.addEventListener('mousemove', function (e) {
+    window.__dynCur = [e.clientX, e.clientY]; dynCur = window.__dynCur;
     var _cp = localPos(e), _cw = screenToLocal(_cp[0], _cp[1]);
     if (typeof setCursorReadout === 'function') setCursorReadout(_cw[0], _cw[1]);
     if (editTool === 'pen' && penDrag != null) {
@@ -8468,6 +8609,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         }
         nodeReflatten(cnd);
         if (typeof updateProps === 'function') updateProps();   /* the size he watches moves with the point */
+        liveSize();
         render();
       } else if (drag.type === 'node') {
         var p = result.contours[drag.i].pts;
@@ -8476,6 +8618,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         selNode = drag.n;
         geomRefresh(result.contours[drag.i]);   /* the box and the size follow the point, not the old bbox */
         if (typeof updateProps === 'function') updateProps();
+        liveSize();
         render();
       } else if (drag.type === 'obj') {
         var ob2 = null;
@@ -8506,7 +8649,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (editTool === 'line' || editTool === 'rect' || editTool === 'circle' ||
         editTool === 'arc' || editTool === 'pen' || editTool === 'measure') {
       var hv = snapWorld(w);
+      if (pend.length) { dynW = hv; window.__dynW = hv; }      /* where the shape would land right now */
       if (drawDown) drawLast = { sp: [sp[0], sp[1]], w: hv };   /* the preview follows the snapped cursor */
+      /* moving the mouse after typing releases the typed value, the way AutoCAD does */
+      if (window.__dynOn && window.__dynAt &&
+          Math.hypot(e.clientX - window.__dynAt[0], e.clientY - window.__dynAt[1]) > 6) {
+        window.__dynClear();     /* moving the mouse after typing releases the typed value */
+      }
       if (!pend.length) {
         if (snapMark) {
           var sl = 'نقطة ' + (SNAP_AR[snapMark.t] || '') + ' · X ' + fmt(snapMark.x, 1) + ' · Y ' + fmt(snapMark.y, 1) + ' مم';
@@ -8543,6 +8692,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       drawDown = null; drawLast = null;
       if (dl && pend.length && Math.hypot(dl.sp[0] - dd[0], dl.sp[1] - dd[1]) > 4) {
         var da = pend[0]; pend = [];
+        dynClear();
         if (editTool === 'rect') drawRect(da, dl.w);
         else if (editTool === 'circle') drawCircle(da, dl.w);
         else if (editTool === 'line') drawLine(da, dl.w);
