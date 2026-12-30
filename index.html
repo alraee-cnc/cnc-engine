@@ -151,6 +151,9 @@
     <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
     <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
     <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
+    <div class="row" id="rowFit"><label>أقصى انحراف (مم)</label>
+      <select id="fittol"><option value="0.05">0.05</option><option value="0.1" selected>0.10</option><option value="0.2">0.20</option></select>
+    </div>
 
     <details>
       <summary>إعدادات متقدمة</summary>
@@ -1608,6 +1611,45 @@
     };
   }
 
+  /* Join paths whose ends meet within tol into one continuous polyline and
+     walk them in nearest-end order, so the machine lifts as few times as
+     possible. Every break in an engraving is a plunge. */
+  function chainPaths(list, tol) {
+    var n = list.length, used = new Uint8Array(n), chains = [], travel = 0;
+    if (!n) return { chains: chains, travel: 0 };
+    var order = [];
+    for (var i = 0; i < n; i++) order.push(i);
+    order.sort(function (a, b) { return polyLen(list[b].pts) - polyLen(list[a].pts); });
+    var lastTail = null;
+    for (var oi = 0; oi < n; oi++) {
+      var idx = order[oi];
+      if (used[idx]) continue;
+      var pts = list[idx].pts.slice();
+      used[idx] = 1;
+      if (lastTail) travel += Math.hypot(pts[0] - lastTail[0], pts[1] - lastTail[1]);
+      var guard = 0;
+      while (guard++ < n) {
+        var tx = pts[pts.length - 2], ty = pts[pts.length - 1];
+        var best = -1, bestD = Infinity, flip = false, j, q;
+        for (j = 0; j < n; j++) {
+          if (used[j]) continue;
+          q = list[j].pts;
+          var d0 = Math.hypot(q[0] - tx, q[1] - ty);
+          if (d0 < bestD) { bestD = d0; best = j; flip = false; }
+          var d1 = Math.hypot(q[q.length - 2] - tx, q[q.length - 1] - ty);
+          if (d1 < bestD) { bestD = d1; best = j; flip = true; }
+        }
+        if (best < 0 || bestD > tol) break;
+        var add = flip ? revPath(list[best].pts) : list[best].pts.slice();
+        pts = pts.concat(add);
+        used[best] = 1;
+      }
+      chains.push(pts);
+      lastTail = [pts[pts.length - 2], pts[pts.length - 1]];
+    }
+    return { chains: chains, travel: travel };
+  }
+
   /* ---------------- ENGRAVE ---------------- */
   /* Every stroke becomes ONE open polyline down its middle.
      This is the opposite of cut mode, which wraps each stroke in an outer and
@@ -1688,15 +1730,57 @@
     out.sort(function (a, b) { return b.lenMM - a.lenMM; });
     var narrow = 0, narrowest = Infinity;
     out.forEach(function (c) { if (c.widthMM < tipFlat) { narrow++; if (c.widthMM < narrowest) narrowest = c.widthMM; } });
+    // ---- nodes: fit curves at a stated tolerance, then say how many went ----
+    var nodesBefore = 0;
+    out.forEach(function (c) { nodesBefore += c.pts.length / 2; });
+    var fitTol = o.fitTol > 0 ? o.fitTol : 0.2;
+    if (o.fit !== false) {
+      out.forEach(function (c) {
+        var f2 = E.fitAndFlatten(c.pts, fitTol, fitTol);
+        if (f2 && f2.length >= 4) {
+          // flattening a fitted curve brings a point back per chord; collapse
+          // them again at the same tolerance so the node count actually drops
+          var f3 = IN.dpOpen(f2, fitTol);
+          f3 = IN.dedupe(f3, 0.001);
+          if (f3.length >= 4) { c.pts = f3; c.stats = E.polyStats(f3); c.lenMM = polyLen(f3); }
+        }
+      });
+    }
+    var nodesAfter = 0;
+    out.forEach(function (c) { nodesAfter += c.pts.length / 2; });
+    // clearance is measured on the real strokes, before they are chained:
+    // a join bridge is not a line the drawing has
     var clr = pathClearance(out, tipFlat);
+    var clrGroove = null, grooveMM = 0;
+    if (o.vbit !== false && o.grooveMM > tipFlat) {
+      grooveMM = o.grooveMM;
+      clrGroove = pathClearance(out, grooveMM);
+    }
+    // ---- join the strokes and put them in travel order ----
+    var joinTol = o.joinTol > 0 ? o.joinTol : 0.6;
+    var pathsBeforeJoin = out.length;
+    var travelBefore = 0;
+    for (var ti = 1; ti < out.length; ti++) {
+      var pv = out[ti - 1].pts, cu = out[ti].pts;
+      travelBefore += Math.hypot(cu[0] - pv[pv.length - 2], cu[1] - pv[pv.length - 1]);
+    }
+    var chained = (o.join === false) ? { chains: out.map(function (c) { return c.pts; }), travel: travelBefore }
+                                     : chainPaths(out, joinTol);
+    var joined = chained.chains.map(function (pts2) {
+      return { pts: pts2, closed: false, layer: 'DECOR', stats: E.polyStats(pts2), lenMM: polyLen(pts2) };
+    });
+    joined.sort(function (a, b) { return b.lenMM - a.lenMM; });
     return {
-      mode: 'engrave', contours: out, bbox: bx, points: out.reduce(function (a, c) { return a + c.stats.n; }, 0),
-      openContours: out.length, closedContours: 0, loops: closedCount, dropped: dropped,
+      mode: 'engrave', contours: joined, bbox: bx, points: joined.reduce(function (a, c) { return a + c.stats.n; }, 0),
+      openContours: joined.length, closedContours: 0, loops: closedCount, dropped: dropped,
+      pathsBeforeJoin: pathsBeforeJoin, pathsAfterJoin: joined.length,
+      travelBeforeMM: Math.round(travelBefore), travelAfterMM: Math.round(chained.travel),
+      joinTolMM: joinTol, fitTolMM: fitTol, nodesBeforeFit: nodesBefore, nodesAfterFit: nodesAfter,
       pieces: beforeMerge, mergedTo: merged,
       totalLenMM: totalLen, shortestMM: isFinite(shortest) ? shortest : 0, minLenMM: o.minLenMM > 0 ? o.minLenMM : 0.8,
       tipFlat: tipFlat, bitAngle: o.bitAngle || 120, vbit: o.vbit !== false,
       narrowCount: narrow, narrowestMM: isFinite(narrowest) ? narrowest : 0,
-      clearance: clr, holesFilled: holes.filled,
+      clearance: clr, clearanceGroove: clrGroove, grooveMM: grooveMM, holesFilled: holes.filled,
       threshold: A.threshold, upscale: A.upscale, ms: Math.round(now() - t0),
       srcBBox: [minX / (A.upscale || 1), minY / (A.upscale || 1), (maxX + 1) / (A.upscale || 1), (maxY + 1) / (A.upscale || 1)],
       // where the source image sits in mm, so the preview can line the two up:
@@ -2504,6 +2588,7 @@
       bitType: $('bittype').value,
       bitAngle: ($('bitangle').value === 'free') ? (parseFloat($('bitanglefree').value) || 120) : (parseFloat($('bitangle').value) || 120),
       tipFlat: parseFloat($('tipflat').value),
+      fitTol: parseFloat($('fittol').value) || 0.1,
       engraveDepthMM: parseFloat($('engravedepth').value) || 3,
       lockAspect: $('lock').checked,
       upscale: parseInt($('up').value, 10) || 6,
@@ -2534,6 +2619,7 @@
     $('rowAngleFree').hidden = !(m === 'engrave' && vbit && $('bitangle').value === 'free');
     $('rowTip').hidden = !(m === 'engrave' && vbit);
     $('rowDepth').hidden = (m !== 'engrave' || !vbit);
+    $('rowFit').hidden = (m !== 'engrave');
     $('run').textContent = m === 'engrave' ? 'حوّل للنقش' : (m === 'relief' ? 'حوّل للحفر البارز' : 'حوّل الرسمة');
   }
 
@@ -2670,13 +2756,9 @@
           o.upscale = Math.min(o.upscale, 3);
           o.vbit = o.bitType === 'v';
           o.tipFlat = o.vbit ? (isFinite(o.tipFlat) ? o.tipFlat : 0.2) : o.bit;
+          // the V is much wider than its tip once it is in the material
+          if (o.vbit) o.grooveMM = o.tipFlat + 2 * (o.engraveDepthMM || 3) * Math.tan(((o.bitAngle || 120) / 2) * Math.PI / 180);
           res = CNCEngine.engraveFromGray(gray, iw, ih, o);
-          // the V is much wider than its tip once it is in the material: how
-          // many centrelines sit closer than the groove it would cut at depth
-          if (res && res.contours && res.contours.length && o.vbit) {
-            var gw = o.tipFlat + 2 * (o.engraveDepthMM || 3) * Math.tan(((o.bitAngle || 120) / 2) * Math.PI / 180);
-            if (gw > o.tipFlat) { res.grooveMM = gw; res.clearanceGroove = CNCEngine.pathClearance(res.contours, gw); }
-          }
         } else if (mode === 'relief') {
           res = CNCEngine.reliefFromGray(gray, iw, ih, o);
         } else {
@@ -2722,9 +2804,11 @@
     if (r.mode === 'engrave') {
       rows.push(['وضع الشغل', 'نقش — خط واحد في نص كل خط', 'good']);
       rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 1) + ' × ' + fmt(r.bbox[3], 1), 'good']);
-      rows.push(['عدد المسارات', r.contours.length + ' مسار مفتوح', '']);
+      rows.push(['عدد المسارات', r.contours.length + (r.pathsBeforeJoin ? '  (كانت ' + r.pathsBeforeJoin + ' قبل الوصل)' : ''), r.pathsAfterJoin < r.pathsBeforeJoin ? 'good' : '']);
+      rows.push(['عدد النود', r.points + (r.nodesBeforeFit ? '  (كانت ' + r.nodesBeforeFit + ')' : ''), 'good']);
+      rows.push(['الشكل جوّه كام؟', 'أقصى انحراف ' + fmt(r.fitTolMM, 2) + ' مم عن الخط الأصلي  ·  الوصل بمسافة ' + fmt(r.joinTolMM, 2) + ' مم', '']);
+      rows.push(['طول المشوار (بين المسارات)', fmt(r.travelAfterMM / 1000, 1) + ' متر' + (r.travelBeforeMM ? '  (كان ' + fmt(r.travelBeforeMM / 1000, 1) + ' متر)' : ''), 'good']);
       rows.push(['إجمالي طول النقش', fmt(r.totalLenMM / 1000, 2) + ' متر', '']);
-      rows.push(['عدد النقاط', r.points, '']);
       rows.push(['أقصر مسار', fmt(r.shortestMM, 1) + ' مم  (تحت ' + fmt(r.minLenMM, 1) + ' مم بيتشال)', '']);
       if (r.dropped) rows.push(['مسارات صغيرة اتشالت', r.dropped + ' مسار', 'warn']);
       var depth = parseFloat($('engravedepth').value) || 3;
@@ -3205,7 +3289,7 @@
   $('run').addEventListener('click', process);
   ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'units', 'speck', 'dotscreen',
    'detail', 'rdepth', 'rlevels', 'rinv', 'photo', 'bittype', 'bitangle', 'bitanglefree',
-   'tipflat', 'engravedepth'].forEach(function (id) {
+   'tipflat', 'engravedepth', 'fittol'].forEach(function (id) {
     $(id).addEventListener('change', function () { if (srcKind) process(); });
   });
   $('detail').addEventListener('input', function () { $('detVal').textContent = $('detail').value; });
