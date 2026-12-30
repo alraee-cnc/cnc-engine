@@ -13,150 +13,212 @@
     --bg:#12161c; --panel:#1a2029; --panel2:#212936; --line:#2d3746;
     --ink:#e8edf4; --dim:#9aa7b8; --accent:#3d8bfd; --good:#2fb87a;
     --warn:#e0a63a; --bad:#e05a5a;
+    --ui:1;
+    --canvas:#0d1117; --panel3:#141a22; --btn:#1b2330; --hover:#243044;
+    --line2:#2b3542; --ink2:#c8d3e0; --accent2:#2f6feb; --accent-ink:#8fb8ff; --dim2:#4a5666;
+    --rail-w:calc(52px*var(--ui)); --aside-w:calc(330px*var(--ui));
+    --glass:rgba(26,32,41,.94); --field:#0d1219; --menubg:#0f151d; --sel:#1d2a3d;
+    --status-h:calc(26px*var(--ui));
+    --radius:calc(8px*var(--ui));
+    --shadow:0 calc(6px*var(--ui)) calc(22px*var(--ui)) rgba(0,0,0,.35);
   }
+  html[data-ui="sm"]{ --ui:.86 }
+  html[data-ui="md"]{ --ui:1 }
+  html[data-ui="lg"]{ --ui:1.17 }
+  html[data-theme="light"]{
+    --bg:#eef1f6; --panel:#ffffff; --panel2:#f4f7fb; --panel3:#ffffff; --btn:#f7f9fc; --hover:#e7edf6;
+    --line:#d5dde8; --line2:#c3cedd; --ink:#16202c; --ink2:#2b3a4c; --dim:#61707f; --dim2:#8b98a6;
+    --accent:#1d6ff2; --accent2:#1d6ff2; --accent-ink:#12508f; --canvas:#e6ebf3;
+    --shadow:0 calc(6px*var(--ui)) calc(22px*var(--ui)) rgba(20,40,70,.14);
+    --glass:rgba(255,255,255,.96); --field:#ffffff; --menubg:#ffffff; --sel:#dbe7f8;
+  }
+
+  
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  #view3d{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0d1117}
-  #p3bar{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:8px;align-items:center;
-    background:rgba(26,32,41,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--dim)}
-  #p3prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(26,32,41,.95);
-    border:1px solid var(--line);border-radius:9px;padding:12px 18px;font-size:13px;display:flex;gap:10px;align-items:center}
-  #p3note{position:absolute;bottom:12px;inset-inline-start:12px;max-width:520px;background:rgba(26,32,41,.94);
-    border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:11.5px;color:var(--dim);line-height:1.55}
-  #updateBar{position:fixed;top:0;left:0;right:0;z-index:99;background:#1f2a3a;border-bottom:1px solid var(--accent);
-    color:var(--ink);font-size:12.5px;padding:7px 14px;display:flex;gap:8px;align-items:center;justify-content:center}
+  #view3d{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--canvas)}
+  #p3bar{position:absolute;top:calc(10px*var(--ui));inset-inline-end:calc(10px*var(--ui));display:flex;gap:calc(8px*var(--ui));align-items:center;
+    background:var(--glass);border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(8px*var(--ui));padding:calc(6px*var(--ui)) calc(10px*var(--ui));font-size:calc(12px*var(--ui));color:var(--dim)}
+  #p3prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass);
+    border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(9px*var(--ui));padding:calc(12px*var(--ui)) calc(18px*var(--ui));font-size:calc(13px*var(--ui));display:flex;gap:calc(10px*var(--ui));align-items:center}
+  #p3note{position:absolute;bottom:calc(12px*var(--ui));inset-inline-start:calc(12px*var(--ui));max-width:calc(520px*var(--ui));background:var(--glass);
+    border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(8px*var(--ui));padding:calc(9px*var(--ui)) calc(11px*var(--ui));font-size:calc(11.5px*var(--ui));color:var(--dim);line-height:1.55}
+  #updateBar{position:fixed;top:0;left:0;right:0;z-index:99;background:#1f2a3a;border-bottom:calc(1px*var(--ui)) solid var(--accent);
+    color:var(--ink);font-size:calc(12.5px*var(--ui));padding:calc(7px*var(--ui)) calc(14px*var(--ui));display:flex;gap:calc(8px*var(--ui));align-items:center;justify-content:center}
   html,body{height:100%;margin:0}
   body{
-    background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font:calc(14px*var(--ui))/1.5 "Segoe UI",Tahoma,Arial,sans-serif;
     display:flex; flex-direction:column; height:100vh; overflow:hidden;
   }
   header{
-    display:flex; align-items:baseline; gap:12px; padding:12px 18px;
-    border-bottom:1px solid var(--line); background:var(--panel);
+    display:flex; align-items:baseline; gap:calc(12px*var(--ui)); padding:calc(12px*var(--ui)) calc(18px*var(--ui));
+    border-bottom:calc(1px*var(--ui)) solid var(--line); background:var(--panel);
   }
-  header h1{font-size:16px;margin:0;font-weight:600}
-  header .sub{color:var(--dim);font-size:12.5px}
-  header .credits{margin-inline-start:auto; display:flex; flex-direction:column; align-items:flex-end; gap:2px; line-height:1.35}
-  header .credits .cred-line{font-size:11.5px; color:var(--dim); white-space:nowrap}
+  header h1{font-size:calc(16px*var(--ui));margin:0;font-weight:600}
+  header .sub{color:var(--dim);font-size:calc(12.5px*var(--ui))}
+  header .credits{margin-inline-start:auto; display:flex; flex-direction:column; align-items:flex-end; gap:calc(2px*var(--ui)); line-height:1.35}
+  header .credits .cred-line{font-size:calc(11.5px*var(--ui)); color:var(--dim); white-space:nowrap}
   header .credits .cred-line:first-child{color:var(--ink)}
   header .credits .cred-phone{font-variant-numeric:tabular-nums; unicode-bidi:embed}
   main{display:flex; flex:1; min-height:0}
   aside{
-    width:330px; flex:none; background:var(--panel); border-left:1px solid var(--line);
-    padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;
+    width:calc(330px*var(--ui)); flex:none; background:var(--panel); border-left:calc(1px*var(--ui)) solid var(--line);
+    padding:calc(14px*var(--ui)); overflow-y:auto; display:flex; flex-direction:column; gap:calc(12px*var(--ui));
   }
-  .stage{flex:1; position:relative; min-width:0; background:#0d1117; display:flex; flex-direction:column}
-  #view{flex:1; display:block; width:100%; height:100%}
+  .stage{flex:1; position:relative; min-width:0; background:var(--canvas); display:flex; flex-direction:column}
+  #view{flex:1; display:block; width:100%; height:100%; background:var(--canvas)}
   .toolbar{
-    position:absolute; top:10px; inset-inline-start:10px; display:flex; gap:14px; align-items:center;
-    background:rgba(26,32,41,.92); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12.5px;
+    position:absolute; bottom:calc(10px*var(--ui)); inset-inline-end:calc(10px*var(--ui)); max-width:calc(100% - 20px); display:flex; gap:calc(10px*var(--ui)); align-items:center; z-index:6; overflow:hidden;
+    background:var(--glass); border:calc(1px*var(--ui)) solid var(--line); border-radius:calc(8px*var(--ui)); padding:calc(6px*var(--ui)) calc(10px*var(--ui)); font-size:calc(12.5px*var(--ui));
   }
-  .toolbar label{display:flex; gap:6px; align-items:center; cursor:pointer; color:var(--dim)}
+  .toolbar label{display:flex; gap:calc(6px*var(--ui)); align-items:center; cursor:pointer; color:var(--dim)}
   #zoomInfo{color:var(--dim); font-variant-numeric:tabular-nums}
   .drop{
-    display:block; border:1.5px dashed var(--line); border-radius:10px; padding:16px 12px; text-align:center;
-    color:var(--dim); cursor:pointer; transition:.15s; background:var(--panel2); font-size:13px;
+    display:block; border:calc(1.5px*var(--ui)) dashed var(--line); border-radius:calc(10px*var(--ui)); padding:calc(16px*var(--ui)) calc(12px*var(--ui)); text-align:center;
+    color:var(--dim); cursor:pointer; transition:.15s; background:var(--panel2); font-size:calc(13px*var(--ui));
   }
-  .drop:hover,.drop.over{border-color:var(--accent); color:var(--ink); background:#243044}
-  .drop b{color:var(--ink); display:block; margin-bottom:4px; font-size:13.5px}
-  .row{display:flex; align-items:center; gap:8px}
-  .row label{flex:1; color:var(--dim); font-size:12.5px}
+  .drop:hover,.drop.over{border-color:var(--accent); color:var(--ink); background:var(--hover)}
+  .drop b{color:var(--ink); display:block; margin-bottom:calc(4px*var(--ui)); font-size:calc(13.5px*var(--ui))}
+  .row{display:flex; align-items:center; gap:calc(8px*var(--ui))}
+  .row label{flex:1; color:var(--dim); font-size:calc(12.5px*var(--ui))}
   .row input,.row select{
-    width:96px; background:var(--panel2); border:1px solid var(--line); color:var(--ink);
-    border-radius:6px; padding:6px 8px; font:inherit; font-size:13px; text-align:center;
+    width:calc(96px*var(--ui)); background:var(--panel2); border:calc(1px*var(--ui)) solid var(--line); color:var(--ink);
+    border-radius:calc(6px*var(--ui)); padding:calc(6px*var(--ui)) calc(8px*var(--ui)); font:inherit; font-size:calc(13px*var(--ui)); text-align:center;
     font-variant-numeric:tabular-nums;
   }
   .row input:focus,.row select:focus{outline:none;border-color:var(--accent)}
-  .chk{display:flex; align-items:center; gap:8px; color:var(--dim); font-size:12.5px; cursor:pointer}
+  #boardsel{width:calc(168px*var(--ui))}
+  .chk{display:flex; align-items:center; gap:calc(8px*var(--ui)); color:var(--dim); font-size:calc(12.5px*var(--ui)); cursor:pointer}
   .chk input{accent-color:var(--accent)}
-  details{border-top:1px solid var(--line); padding-top:10px}
-  summary{cursor:pointer; color:var(--dim); font-size:12.5px; margin-bottom:8px}
-  details .row{margin-bottom:8px}
+  details{border-top:calc(1px*var(--ui)) solid var(--line); padding-top:calc(10px*var(--ui))}
+  summary{cursor:pointer; color:var(--dim); font-size:calc(12.5px*var(--ui)); margin-bottom:calc(8px*var(--ui))}
+  details .row{margin-bottom:calc(8px*var(--ui))}
   button{
-    width:100%; border:none; border-radius:8px; padding:10px; font:inherit; font-weight:600;
-    cursor:pointer; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+    width:100%; border:none; border-radius:calc(8px*var(--ui)); padding:calc(10px*var(--ui)); font:inherit; font-weight:600;
+    cursor:pointer; background:var(--panel2); color:var(--ink); border:calc(1px*var(--ui)) solid var(--line);
   }
   button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
   button.primary:disabled,button:disabled{opacity:.42; cursor:not-allowed}
-  #stats{display:flex; flex-direction:column; gap:7px; font-size:12.5px}
-  .stat{display:flex; justify-content:space-between; gap:10px; padding:6px 9px; background:var(--panel2);
-        border-radius:6px; border:1px solid var(--line)}
+  #stats{display:flex; flex-direction:column; gap:calc(7px*var(--ui)); font-size:calc(12.5px*var(--ui))}
+  .stat{display:flex; justify-content:space-between; gap:calc(10px*var(--ui)); padding:calc(6px*var(--ui)) calc(9px*var(--ui)); background:var(--panel2);
+        border-radius:calc(6px*var(--ui)); border:calc(1px*var(--ui)) solid var(--line)}
   .stat .k{color:var(--dim)}
   .stat .v{font-variant-numeric:tabular-nums; font-weight:600; text-align:left; direction:ltr}
   .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
-  .hint{font-size:12px; color:var(--dim); line-height:1.6}
+  .hint{font-size:calc(12px*var(--ui)); color:var(--dim); line-height:1.6}
   .hint b{color:var(--ink)}
-  .note{background:#2a2113; border:1px solid #5a4520; color:#f0d9a8; padding:8px 10px; border-radius:8px; font-size:12px}
-  footer{flex:0 0 auto; padding:8px 18px 10px; border-top:1px solid var(--line); color:var(--dim); font-size:11.5px; background:var(--panel)}
-  #offBox{position:absolute;top:6px;left:64px;z-index:9;background:#141a22;border:1px solid #232b36;
-  border-radius:10px;padding:6px 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#c8d3e0}
+  .note{background:#2a2113; border:calc(1px*var(--ui)) solid #5a4520; color:#f0d9a8; padding:calc(8px*var(--ui)) calc(10px*var(--ui)); border-radius:calc(8px*var(--ui)); font-size:calc(12px*var(--ui))}
+  footer{flex:0 0 auto; padding:calc(8px*var(--ui)) calc(18px*var(--ui)) calc(10px*var(--ui)); border-top:calc(1px*var(--ui)) solid var(--line); color:var(--dim); font-size:calc(11.5px*var(--ui)); background:var(--panel)}
+  #offBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
+  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
 #offBox[hidden]{display:none}
-#offBox .ttl{font-weight:700;color:#8fb8ff}
-#filletBox{position:absolute;top:6px;left:64px;z-index:9;background:#141a22;border:1px solid #232b36;
-  border-radius:10px;padding:6px 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#c8d3e0}
+#offBox .ttl{font-weight:700;color:var(--accent-ink)}
+#filletBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
+  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
 #filletBox[hidden]{display:none}
-#filletBox .ttl{font-weight:700;color:#8fb8ff}
-#arrayBox,#mirrorBox{position:absolute;top:6px;left:64px;z-index:9;background:#141a22;border:1px solid #232b36;
-  border-radius:10px;padding:6px 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#c8d3e0}
+#filletBox .ttl{font-weight:700;color:var(--accent-ink)}
+#arrayBox,#mirrorBox{position:absolute;top:calc(6px*var(--ui));left:calc(64px*var(--ui));z-index:9;background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line);
+  border-radius:calc(10px*var(--ui));padding:calc(6px*var(--ui)) calc(9px*var(--ui));display:flex;align-items:center;gap:calc(6px*var(--ui));font-size:calc(12px*var(--ui));color:var(--ink2)}
 #arrayBox[hidden],#mirrorBox[hidden]{display:none}
-#arrayBox .ttl,#mirrorBox .ttl{font-weight:700;color:#8fb8ff}
-#arrayBox input,#arrayBox select{background:#0d1219;border:1px solid #26303d;color:#c8d3e0;border-radius:6px;padding:2px 4px}
-.menubar{display:flex;align-items:center;gap:2px;padding:2px 8px;background:#0f151d;border-bottom:1px solid #1d2530;
-  font-size:12px;color:#c8d3e0;position:relative;z-index:40;user-select:none}
-.mb-item{padding:4px 10px;border-radius:6px;cursor:pointer}
-.mb-item:hover{background:#1b2330}
-.mb-item.open{background:#2f6feb;color:#fff}
-.mb-drop{position:absolute;top:100%;left:0;min-width:230px;background:#141a22;border:1px solid #2b3542;border-radius:8px;
-  box-shadow:0 12px 30px rgba(0,0,0,.45);padding:4px;z-index:50}
-.mb-row{display:flex;justify-content:space-between;gap:18px;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#arrayBox .ttl,#mirrorBox .ttl{font-weight:700;color:var(--accent-ink)}
+#arrayBox input,#arrayBox select{background:var(--field);border:calc(1px*var(--ui)) solid var(--line2);color:var(--ink2);border-radius:calc(6px*var(--ui));padding:calc(2px*var(--ui)) calc(4px*var(--ui))}
+.menubar{display:flex;align-items:center;gap:calc(2px*var(--ui));padding:calc(2px*var(--ui)) calc(8px*var(--ui));background:var(--menubg);border-bottom:calc(1px*var(--ui)) solid #1d2530;
+  font-size:calc(12px*var(--ui));color:var(--ink2);position:relative;z-index:40;user-select:none}
+.mb-item{padding:calc(4px*var(--ui)) calc(10px*var(--ui));border-radius:calc(6px*var(--ui));cursor:pointer}
+.mb-item:hover{background:var(--btn)}
+.mb-item.open{background:var(--accent2);color:#fff}
+.mb-drop{position:absolute;top:100%;left:0;min-width:calc(230px*var(--ui));background:var(--panel3);border:calc(1px*var(--ui)) solid var(--line2);border-radius:calc(8px*var(--ui));
+  box-shadow:0 calc(12px*var(--ui)) calc(30px*var(--ui)) rgba(0,0,0,.45);padding:calc(4px*var(--ui));z-index:50}
+.mb-row{display:flex;justify-content:space-between;gap:calc(18px*var(--ui));padding:calc(5px*var(--ui)) calc(9px*var(--ui));border-radius:calc(6px*var(--ui));cursor:pointer;white-space:nowrap}
 .mb-row:hover{background:#22304a}
 .mb-row.off{opacity:.38;cursor:default}
 .mb-row.off:hover{background:transparent}
-.mb-row .k{color:#7d8ea3;font-size:11px}
-.mb-sep{height:1px;background:#232b36;margin:4px 6px}
-.ltools{position:absolute;left:6px;top:6px;bottom:6px;width:44px;display:flex;flex-direction:column;gap:4px;
-  background:#141a22;border:1px solid #232b36;border-radius:10px;padding:6px;z-index:6;overflow:auto}
-.ltool{width:32px;height:32px;border-radius:8px;border:1px solid #2b3542;background:#1b2330;color:#c8d3e0;
-  font-size:16px;line-height:1;cursor:pointer}
-.ltool:hover{background:#243040}
-.ltool.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.mb-row .k{color:var(--dim);font-size:calc(11px*var(--ui))}
+.mb-sep{height:calc(1px*var(--ui));background:var(--line);margin:calc(4px*var(--ui)) calc(6px*var(--ui))}
+.ltools{position:absolute;left:0;top:0;bottom:0;width:calc(44px*var(--ui));display:flex;flex-direction:column;gap:calc(4px*var(--ui));
+  background:var(--panel);border:0;border-inline-end:1px solid var(--line);border-radius:0;padding:calc(6px*var(--ui));z-index:7;overflow-y:auto;overflow-x:hidden}
+.ltool{width:calc(32px*var(--ui));height:calc(32px*var(--ui));border-radius:calc(8px*var(--ui));border:calc(1px*var(--ui)) solid var(--line2);background:var(--btn);color:var(--ink2);
+  font-size:calc(16px*var(--ui));line-height:1;cursor:pointer}
+.ltool:hover{background:var(--hover)}
+.ltool.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
 .ltool:disabled{opacity:.35;cursor:default}
-.lsep{height:1px;background:#2b3542;margin:3px 0}
-.objbox{border:1px solid #232b36;border-radius:10px;padding:8px;margin-bottom:10px;background:#111722}
-.objhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px}
-.objlist{max-height:150px;overflow:auto;margin-bottom:6px}
-.objrow{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:6px;font-size:12px}
-.objrow.on{background:#1d2a3d}
+.lsep{height:calc(1px*var(--ui));background:var(--line2);margin:calc(3px*var(--ui)) 0}
+.objbox{border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(10px*var(--ui));padding:calc(8px*var(--ui));margin-bottom:calc(10px*var(--ui));background:#111722}
+.objhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(6px*var(--ui));font-size:calc(12px*var(--ui))}
+.objlist{max-height:calc(150px*var(--ui));overflow:auto;margin-bottom:calc(6px*var(--ui))}
+.objrow{display:flex;align-items:center;gap:calc(4px*var(--ui));padding:calc(3px*var(--ui)) calc(4px*var(--ui));border-radius:calc(6px*var(--ui));font-size:calc(12px*var(--ui))}
+.objrow.on{background:var(--sel)}
 .objrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.objrow input.nm{border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:1px 2px}
-.objrow input.nm:focus{border-color:#2f6feb;background:#0d1117}
-.objrow .ib{width:20px;height:20px;border-radius:5px;border:1px solid #2b3542;background:#1b2330;color:#c8d3e0;
-  font-size:11px;line-height:1;cursor:pointer;padding:0}
-.objrow .ib.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
-.mini.on{background:#2f6feb;color:#fff;border-color:#2f6feb}
-.mini{width:auto;padding:4px 9px;font-size:12px;font-weight:600;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.objrow input.nm{border:calc(1px*var(--ui)) solid transparent;background:transparent;color:inherit;font:inherit;padding:calc(1px*var(--ui)) calc(2px*var(--ui))}
+.objrow input.nm:focus{border-color:var(--accent2);background:var(--canvas)}
+.objrow .ib{width:calc(20px*var(--ui));height:calc(20px*var(--ui));border-radius:calc(5px*var(--ui));border:calc(1px*var(--ui)) solid var(--line2);background:var(--btn);color:var(--ink2);
+  font-size:calc(11px*var(--ui));line-height:1;cursor:pointer;padding:0}
+.objrow .ib.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.mini.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.mini{width:auto;padding:calc(4px*var(--ui)) calc(9px*var(--ui));font-size:calc(12px*var(--ui));font-weight:600;border-radius:calc(6px*var(--ui));background:var(--panel2);border:calc(1px*var(--ui)) solid var(--line);color:var(--ink)}
   .mini:disabled{opacity:.35}
   .selpanel{
-    position:absolute; bottom:12px; inset-inline-start:12px; min-width:230px; max-width:330px;
-    background:rgba(26,32,41,.95); border:1px solid var(--line); border-radius:8px; padding:9px 11px;
-    font-size:12.5px; display:flex; flex-direction:column; gap:5px;
+    position:absolute; bottom:calc(10px*var(--ui)); inset-inline-start:calc(10px*var(--ui)); min-width:calc(220px*var(--ui)); max-width:calc(320px*var(--ui)); z-index:6;
+    background:var(--glass); border:calc(1px*var(--ui)) solid var(--line); border-radius:calc(8px*var(--ui)); padding:calc(9px*var(--ui)) calc(11px*var(--ui));
+    font-size:calc(12.5px*var(--ui)); display:flex; flex-direction:column; gap:calc(5px*var(--ui));
   }
-  .selpanel .row2{display:flex;justify-content:space-between;gap:10px}
+  .selpanel .row2{display:flex;justify-content:space-between;gap:calc(10px*var(--ui))}
   .selpanel .k{color:var(--dim)}
   .selpanel .v{font-variant-numeric:tabular-nums;direction:ltr}
-  .selpanel .acts{display:flex;gap:6px;margin-top:4px}
-  .selpanel .acts button{flex:1;font-size:12px;padding:6px}
-  .modes{display:flex;gap:6px;margin:0 0 12px}
-  .modes label{flex:1;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:7px 6px;text-align:center;background:var(--panel2);transition:border-color .15s,background .15s}
-  .modes label b{display:block;font-size:13px;margin-bottom:2px}
-  .modes label span{display:block;font-size:10px;color:var(--dim);line-height:1.25}
+  .selpanel .acts{display:flex;gap:calc(6px*var(--ui));margin-top:calc(4px*var(--ui))}
+  .selpanel .acts button{flex:1;font-size:calc(12px*var(--ui));padding:calc(6px*var(--ui))}
+  .modes{display:flex;gap:calc(6px*var(--ui));margin:0 0 calc(12px*var(--ui))}
+  .modes label{flex:1;cursor:pointer;border:calc(1px*var(--ui)) solid var(--line);border-radius:calc(9px*var(--ui));padding:calc(7px*var(--ui)) calc(6px*var(--ui));text-align:center;background:var(--panel2);transition:border-color .15s,background .15s}
+  .modes label b{display:block;font-size:calc(13px*var(--ui));margin-bottom:calc(2px*var(--ui))}
+  .modes label span{display:block;font-size:calc(10px*var(--ui));color:var(--dim);line-height:1.25}
   .modes input{display:none}
   .modes label.on{border-color:var(--accent);background:rgba(61,139,253,.14)}
   .modes label.on b{color:var(--accent)}
-  input[type=range]{width:100%;margin:2px 0 0}
-  .hintline{color:var(--dim);font-size:11.5px;line-height:1.5}
-  .spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  input[type=range]{width:100%;margin:calc(2px*var(--ui)) 0 0}
+  .hintline{color:var(--dim);font-size:calc(11.5px*var(--ui));line-height:1.5}
+  .spin{display:inline-block;width:calc(12px*var(--ui));height:calc(12px*var(--ui));border:calc(2px*var(--ui)) solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
   @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- chrome: rail, panels, status bar, splitters ---------- */
+  .ltools{scrollbar-width:thin; width:var(--rail-w); flex:none; display:flex; flex-direction:column; gap:calc(1px*var(--ui));
+    padding:calc(4px*var(--ui)) calc(5px*var(--ui)); background:var(--panel); border-inline-end:1px solid var(--line);
+    align-items:center; overflow-y:auto; overflow-x:hidden}
+  .ltool{width:calc(26px*var(--ui)); height:calc(26px*var(--ui)); display:flex; align-items:center; justify-content:center;
+    flex:none; font-size:calc(15px*var(--ui)); padding:0; cursor:pointer; transition:background .12s,border-color .12s}
+  html[data-rail="full"] .ltools{width:calc(168px*var(--ui)); align-items:stretch}
+  html[data-rail="full"] .ltool .lbl{overflow:hidden; text-overflow:ellipsis}
+  html[data-rail="full"] .ltool{width:auto; justify-content:flex-start; gap:calc(8px*var(--ui)); padding:0 calc(9px*var(--ui))}
+  .ltool .lbl{display:none; font-size:calc(12px*var(--ui)); white-space:nowrap; color:inherit}
+  html[data-rail="full"] .ltool .lbl{display:inline}
+  .lsep{height:1px; background:var(--line2); margin:calc(2px*var(--ui)) 0; width:100%; flex:none}
+  #railToggle{margin-bottom:calc(2px*var(--ui))}
+
+  .splitter{flex:none; width:calc(5px*var(--ui)); cursor:col-resize; background:transparent; position:relative; z-index:5}
+  #splitRail{position:absolute; top:0; bottom:0; width:calc(5px*var(--ui)); left:var(--rail-w); z-index:8}
+  .splitter:hover,.splitter.on{background:var(--accent)}
+
+  .objhead .pcol{width:calc(18px*var(--ui)); height:calc(18px*var(--ui)); flex:none;
+    line-height:1; font-size:calc(10px*var(--ui)); padding:0; opacity:.6; margin-inline-end:calc(6px*var(--ui))}
+  .objbox.collapsed .pbody{display:none}
+
+  .statusbar{flex:none; display:flex; align-items:center; gap:calc(9px*var(--ui)); padding:0 calc(11px*var(--ui));
+    height:var(--status-h); background:var(--panel2); border-top:1px solid var(--line); font-size:calc(11px*var(--ui));
+    color:var(--dim); white-space:nowrap; overflow:hidden}
+  .statusbar .sb{flex:none}
+  .statusbar .sb.wide{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .statusbar .dot{flex:none}
+  .statusbar .sb b{overflow:hidden; text-overflow:ellipsis}
+  .statusbar b{color:var(--ink2); font-weight:600}
+  .statusbar .sb{display:flex; gap:calc(5px*var(--ui)); align-items:center}
+  .statusbar .sb.end{margin-inline-start:auto}
+  .statusbar .dot{width:calc(7px*var(--ui)); height:calc(7px*var(--ui)); border-radius:50%; background:var(--good)}
+  .statusbar .sep{width:1px; height:calc(14px*var(--ui)); background:var(--line2)}
+
+  html[data-theme="light"] .toolbar{background:rgba(255,255,255,.94); box-shadow:var(--shadow)}
+  html[data-theme="light"] .stage{background:var(--canvas)}
+  html[data-theme="light"] .objbox{background:var(--panel)}
+  html[data-theme="light"] #offBox,html[data-theme="light"] #filletBox,html[data-theme="light"] #arrayBox,
+  html[data-theme="light"] #mirrorBox{background:var(--panel); box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
@@ -174,6 +236,7 @@
 
   <div class="menubar" id="menubar"></div>
 <main>
+  <div class="splitter" id="splitAside" title="اسحب تغيّر عرض اللوحات"></div>
   <aside>
     <div class="objbox">
       <div class="objhead"><b>الطبقات</b> <span class="hintline" id="layCount"></span>
@@ -189,7 +252,7 @@
       <div class="row"><label>اللوح</label>
         <select id="boardsel">
           <option value="1220x2440">لوح 1220 × 2440</option>
-          <option value="1350x3000" selected>مساحة الماكينة 1350 × 3000</option>
+          <option value="1350x3000" selected>الماكينة 1350 × 3000</option>
           <option value="custom">مقاس مخصص…</option>
         </select>
       </div>
@@ -315,6 +378,8 @@
 
   <section class="stage" id="stage">
     <div class="ltools" id="ltools">
+      <button class="ltool" id="railToggle" title="طي أو فتح شريط الأدوات">»</button>
+      <span class="lsep"></span>
       <button class="ltool on" id="tSel" title="اختيار وتحريك (Esc)">⬉</button>
       <span class="lsep"></span>
       <button class="ltool" id="tLine" title="رسم — خط">／</button>
@@ -343,6 +408,7 @@
       <button class="ltool" id="lFit" title="ملاءمة (Ctrl+0)">⤢</button>
       <button class="ltool" id="l3d" title="معاينة 3D">◫</button>
     </div>
+    <div class="splitter" id="splitRail" title="اسحب تغيّر عرض الشريط"></div>
     <div class="hintline" id="editHint" style="margin:0 0 4px"></div>
     <div id="arrayBox" hidden>
       <span class="ttl">مصفوفة</span>
@@ -357,7 +423,7 @@
     </div>
     <div id="mirrorBox" hidden>
       <span class="ttl">عكس</span>
-      <select id="mirAxis" title="حول إيه؟" style="background:#0d1219;border:1px solid #26303d;color:#c8d3e0;border-radius:6px;padding:2px 4px">
+      <select id="mirAxis" title="حول إيه؟" style="background:var(--field);border:1px solid #26303d;color:#c8d3e0;border-radius:6px;padding:2px 4px">
         <option value="obj">حول الكائن</option>
         <option value="board">حول منتصف اللوح</option>
       </select>
@@ -405,12 +471,18 @@
     <div id="selPanel" class="selpanel" hidden></div>
   </section>
 </main>
-<footer>
-  <b>قص:</b> كل خط في الرسمة بيطلع خطين مقفولين حواليه (خارجي وداخلي) — زي ما طلبت.<br>
-  <b>نقش:</b> كل خط بيطلع مسار واحد في نصه، مفتوح، لـ V-bit أو بنطة صغيرة.<br>
-  <b>حفر بارز:</b> سطوع الصورة بيتحول لارتفاع، وبيطلع خطوط عمق + خريطة ارتفاع PNG لـ ArtCAM.<br>
-  الطبقات: OUTER_CUT للحرف الخارجي، DECOR للباقي.
-</footer>
+<div class="statusbar" id="statusbar">
+  <span class="sb"><span class="dot"></span><b id="sbMode">قص</b></span>
+  <span class="sep"></span>
+  <span class="sb">اللوح <b id="sbBoard">1350×3000 مم</b></span>
+  <span class="sep"></span>
+  <span class="sb">الطبقة <b id="sbLayer">DECOR</b></span>
+  <span class="sep"></span>
+  <span class="sb wide">المختار <b id="sbSel">مفيش</b></span>
+  <span class="sep"></span>
+  <span class="sb"><b id="sbPaths">0</b> خط · <b id="sbPts">0</b> نقطة</span>
+  <span class="sb end">المؤشر <b id="sbCur">—</b></span>
+</div>
 
 <script>/* ===========================================================================
    CNC Vector Engine  -  image -> clean closed vectors -> DXF (R12/AC1009)
@@ -3264,7 +3336,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='f68c2763bcfaf841';</script>
+<script>window.__BUILD='25bb336ef5b59ade';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -3377,6 +3449,16 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       { t: 'شبكة', k: '', act: function () { showGrid = !showGrid; render(); }, tick: function () { return showGrid; } },
       { t: 'المسطرة', k: '', act: function () { showRuler = !showRuler; render(); }, tick: function () { return showRuler; } },
       { sep: true },
+      { t: 'حجم الواجهة: صغير', k: '', act: function () { setUIScale('sm'); }, tick: function () { return ui.scale === 'sm'; } },
+      { t: 'حجم الواجهة: متوسط', k: '', act: function () { setUIScale('md'); }, tick: function () { return ui.scale === 'md'; } },
+      { t: 'حجم الواجهة: كبير', k: '', act: function () { setUIScale('lg'); }, tick: function () { return ui.scale === 'lg'; } },
+      { sep: true },
+      { t: 'المظهر: غامق', k: '', act: function () { setUITheme('dark'); }, tick: function () { return ui.theme !== 'light'; } },
+      { t: 'المظهر: فاتح', k: '', act: function () { setUITheme('light'); }, tick: function () { return ui.theme === 'light'; } },
+      { sep: true },
+      { t: 'شريط الأدوات: أيقونات بس', k: '', act: function () { ui.rail = 'icons'; ui.railW = 0; applyUI(); autoSaveSoon(); }, tick: function () { return ui.rail !== 'full'; } },
+      { t: 'شريط الأدوات: أيقونات وأسماء', k: '', act: function () { ui.rail = 'full'; ui.railW = 0; applyUI(); autoSaveSoon(); }, tick: function () { return ui.rail === 'full'; } },
+      { sep: true },
       { t: 'معاينة 3D', k: '', act: function () { if (!$('toggle3d').disabled) $('toggle3d').click(); } }
     ] },
     { label: 'رسم', items: [
@@ -3404,6 +3486,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     { label: 'مساعدة', items: [
       { t: 'مقاسات الماكينة', k: '', act: function () { $('editHint').textContent = 'مساحة الشغل 1350 × 3000 مم · اللوح 1220 × 2440 · كل المقاسات بالمليمتر.'; } },
       { t: 'البنط', k: '', act: function () { var b = $('libgroup'); if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); } } },
+      { t: 'الأنماط: قص / نقش / حفر بارز', k: '', act: function () {
+          $('editHint').textContent = 'قص: كل خط بيطلع خطين مقفولين حواليه (خارجي وداخلي). نقش: مسار واحد في نص الخط لـ V-bit أو بنطة صغيرة. حفر بارز: سطوع الصورة يتحول لارتفاع ويطلع خطوط عمق + خريطة ارتفاع PNG. الطبقات: OUTER_CUT للحرف الخارجي وDECOR للباقي.'; } },
       { t: 'الاختصارات', k: '', act: function () {
           $('editHint').textContent = 'Ctrl+Z تراجع · Ctrl+Y إعادة · Ctrl+D نسخة · Ctrl+S حفظ · Ctrl+O فتح · Ctrl+0 ملاءمة · Ctrl+A تحديد الكل · أسهم تحريك 1 مم · Shift+أسهم 10 مم · O إزاحة · Esc إلغاء';
         } }
@@ -3748,7 +3832,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   function projectData() {
     var d = { app: 'alraee-cnc', version: 1, savedAt: new Date().toISOString(),
-              settings: settingsSnapshot(), imageName: imgName, kind: inputKind, kindOverride: kindOverride };
+              settings: settingsSnapshot(), ui: ui, imageName: imgName, kind: inputKind, kindOverride: kindOverride };
     if (srcData) d.image = imageDataURL();
     if (result && result.contours && result.contours.length) {
       d.geometry = {
@@ -3799,6 +3883,12 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (!obj || obj.app !== 'alraee-cnc') {
       $('stats').innerHTML = '<div class="note">الملف ده مش مشروع من البرنامج.</div>';
       return;
+    }
+    if (obj.ui) {
+      var u2 = obj.ui;
+      ui.scale = u2.scale || 'md'; ui.theme = u2.theme || 'dark'; ui.rail = u2.rail || 'icons';
+      ui.railW = u2.railW || 0; ui.asideW = u2.asideW || 0; ui.collapsed = u2.collapsed || {};
+      if (typeof applyUI === 'function') applyUI();
     }
     var st = obj.settings || {};
     Object.keys(st).forEach(function (k) {
@@ -4484,6 +4574,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     wireJump();
     updateDetInfo(r);
     if (typeof updateLayers === 'function') updateLayers();
+    if (typeof updateStatus === 'function') updateStatus();
   }
   function minSeg(r) {
     var m = Infinity;
@@ -4913,19 +5004,19 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       view.width = Math.round(W * dpr); view.height = Math.round(H * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#0d1117'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C('--canvas'); ctx.fillRect(0, 0, W, H);
     if (!result || !result.contours || !result.contours.length) {
       if (!img) {
-        ctx.fillStyle = '#4a5666'; ctx.font = '15px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = C('--dim2'); ctx.font = '15px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('اختار صورة رسمة أو ملف DXF من الشمال', W / 2, H / 2);
       }
       $('zoomInfo').textContent = '';
       if (penNodes && penNodes.length) {
         // the board has to stay visible while a path is being drawn on it
         var pb0 = worldToScreen(0, doc.board.h), pb1 = worldToScreen(doc.board.w, 0);
-        ctx.fillStyle = '#141a22';
+        ctx.fillStyle = C('--panel3');
         ctx.fillRect(pb0[0], pb0[1], pb1[0] - pb0[0], pb1[1] - pb0[1]);
-        ctx.strokeStyle = '#3a4a5f'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = C('--line2'); ctx.lineWidth = 1.5;
         ctx.strokeRect(pb0[0], pb0[1], pb1[0] - pb0[0], pb1[1] - pb0[1]);
       }
       penDraw();
@@ -4937,11 +5028,11 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     function WO(ob, px, py) { var t = objPoint(ob, px, py); return worldToScreen(t[0], t[1]); }
     // the board he is building on
     var b0 = worldToScreen(0, doc.board.h), b1 = worldToScreen(doc.board.w, 0);
-    ctx.fillStyle = '#141a22';
+    ctx.fillStyle = C('--panel3');
     ctx.fillRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
-    ctx.strokeStyle = '#3a4a5f'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C('--line2'); ctx.lineWidth = 1.5;
     ctx.strokeRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]);
-    ctx.fillStyle = '#7d8ea3'; ctx.font = '11px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = C('--dim'); ctx.font = '11px "Segoe UI",Tahoma,sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(fmt(doc.board.w, 0) + ' × ' + fmt(doc.board.h, 0) + ' مم', b0[0] + 6, b0[1] - 5);
     if (showGrid && doc.board.w * cam.z > 60) {
       var step = 50, gx, gy;
@@ -5188,6 +5279,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     showSel();
     if (typeof updateProps === 'function') updateProps();
     if (typeof updateObjList === 'function') updateObjList();
+    if (typeof updateStatus === 'function') updateStatus();
     render();
     autoSaveSoon();
   }
@@ -6060,7 +6152,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     sel = -1; showSel(); render();
     drag = { type: 'pan', sx: sp[0], sy: sp[1], tx: cam.tx, ty: cam.ty };
   });
+  view.addEventListener('mouseleave', function () { if (typeof setCursorReadout === 'function') setCursorReadout(null, null); });
   view.addEventListener('mousemove', function (e) {
+    var _cp = localPos(e), _cw = screenToLocal(_cp[0], _cp[1]);
+    if (typeof setCursorReadout === 'function') setCursorReadout(_cw[0], _cw[1]);
     if (editTool === 'pen' && penDrag != null) {
       var psp = localPos(e);
       penMove(screenToLocal(psp[0], psp[1]));
@@ -6542,6 +6637,149 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
 
   updateLayers();
+  /* ---------- interface: scale, theme, chrome, status bar ---------- */
+  var _cvCache = {};
+  function C(n) {
+    if (!_cvCache) _cvCache = {};
+    if (_cvCache[n] == null) {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+      _cvCache[n] = v || '#000';
+    }
+    return _cvCache[n];
+  }
+  var ui = { scale: 'md', theme: 'dark', rail: 'icons', railW: 0, asideW: 0, collapsed: {} };
+  var UIKEY = 'alraee-cnc-ui-v1';
+  function saveUI() { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { } }
+  function loadUI() {
+    try {
+      var raw = localStorage.getItem(UIKEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o) return;
+      if (o.scale) ui.scale = o.scale;
+      if (o.theme) ui.theme = o.theme;
+      if (o.rail) ui.rail = o.rail;
+      ui.railW = o.railW || 0; ui.asideW = o.asideW || 0; ui.collapsed = o.collapsed || {};
+    } catch (e) { }
+  }
+  function applyUI() {
+    var h = document.documentElement;
+    h.setAttribute('data-ui', ui.scale || 'md');
+    h.setAttribute('data-theme', ui.theme || 'dark');
+    h.setAttribute('data-rail', ui.rail === 'full' ? 'full' : 'icons');
+    var uiPx = parseFloat(getComputedStyle(h).getPropertyValue('--ui')) || 1;
+    var railBase = (ui.rail === 'full' ? 168 : 52) * uiPx;
+    var railW = ui.railW > 0 ? ui.railW : railBase;
+    var wNow = Math.max(railBase, Math.min(320, railW));
+    document.getElementById('ltools').style.width = wNow + 'px';
+    var stg = document.getElementById('stage');
+    if (stg) stg.style.paddingLeft = wNow + 'px';
+    var sr = $('splitRail');
+    if (sr) sr.style.left = wNow + 'px';
+    var aside = document.querySelector('aside');
+    aside.style.width = (ui.asideW > 0 ? Math.max(220, Math.min(560, ui.asideW)) : 330 * uiPx) + 'px';
+    var tog = $('railToggle');
+    if (tog) tog.textContent = ui.rail === 'full' ? '«' : '»';
+    Object.keys(ui.collapsed).forEach(function (k) {
+      var box = document.querySelector('[data-panel="' + k + '"]');
+      if (box) box.classList.toggle('collapsed', !!ui.collapsed[k]);
+    });
+    _cvCache = {};
+    if (typeof render === 'function') render();
+    updateStatus();
+  }
+  function updateStatus() {
+    var m = document.querySelector('input[name=jobmode]:checked');
+    var mv = m ? m.value : 'cut';
+    if ($('sbMode')) $('sbMode').textContent = mv === 'engrave' ? 'نقش' : (mv === 'relief' ? 'حفر بارز' : 'قص');
+    if ($('sbBoard')) $('sbBoard').textContent = fmt(doc.board.w, 0) + '×' + fmt(doc.board.h, 0) + ' مم';
+    if ($('sbLayer')) $('sbLayer').textContent = doc.current || '—';
+    var n = result && result.contours ? result.contours.length : 0;
+    if ($('sbSel')) {
+      if (result && result.contours && sel >= 0 && result.contours[sel]) {
+        var c = result.contours[sel];
+        $('sbSel').textContent = '#' + (sel + 1) + '/' + n + ' · ' + (c.layer || '—');
+      } else if (selAll) $('sbSel').textContent = 'الكل (' + n + ')';
+      else $('sbSel').textContent = 'مفيش';
+    }
+    if ($('sbPaths')) $('sbPaths').textContent = n;
+    if ($('sbPts')) $('sbPts').textContent = result ? (result.points || 0) : 0;
+  }
+  function setCursorReadout(x, y) {
+    if (!$('sbCur')) return;
+    $('sbCur').textContent = (x == null) ? '—' : 'X ' + fmt(x, 1) + ' · Y ' + fmt(y, 1) + ' مم';
+  }
+  function setupChrome() {
+    // a label next to every rail icon (shown when the rail is open)
+    [].forEach.call(document.querySelectorAll('#ltools .ltool'), function (b) {
+      if (b.id === 'railToggle' || b.querySelector('.lbl')) return;
+      var t = (b.title || '').split('—')[0].split('(')[0].trim();
+      var sp = document.createElement('span');
+      sp.className = 'lbl'; sp.textContent = t;
+      b.appendChild(sp);
+    });
+    // every panel in the right column folds away on its own
+    [].forEach.call(document.querySelectorAll('aside .objbox'), function (box, i) {
+      var head = box.querySelector('.objhead');
+      if (!head) return;
+      var key = 'p' + i;
+      box.setAttribute('data-panel', key);
+      var body = document.createElement('div');
+      body.className = 'pbody';
+      [].slice.call(box.children).filter(function (k) { return k !== head; }).forEach(function (k) { body.appendChild(k); });
+      box.appendChild(body);
+      var btn = document.createElement('button');
+      btn.className = 'ib pcol'; btn.textContent = '▾'; btn.title = 'اطوي اللوحة';
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        ui.collapsed[key] = !box.classList.contains('collapsed');
+        box.classList.toggle('collapsed', ui.collapsed[key]);
+        saveUI(); autoSaveSoon();
+      };
+      head.insertBefore(btn, head.firstChild);
+    });
+    if ($('railToggle')) $('railToggle').addEventListener('click', function () {
+      ui.rail = (ui.rail === 'full') ? 'icons' : 'full';
+      ui.railW = 0;
+      applyUI(); saveUI(); autoSaveSoon();
+    });
+    function dragWidth(el, get, set) {
+      if (!el) return;
+      el.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        el.classList.add('on');
+        var startX = e.clientX, start = get();
+        function mv(ev) { set(start + (startX - ev.clientX)); }
+        function up() {
+          el.classList.remove('on');
+          window.removeEventListener('mousemove', mv);
+          window.removeEventListener('mouseup', up);
+          saveUI(); autoSaveSoon();
+        }
+        window.addEventListener('mousemove', mv);
+        window.addEventListener('mouseup', up);
+      });
+    }
+    dragWidth($('splitRail'), function () { return $('ltools').getBoundingClientRect().width; },
+      function (w) { ui.railW = Math.max(52, Math.min(320, w)); applyUI(); saveUI(); });
+    dragWidth($('splitAside'), function () { return document.querySelector('aside').getBoundingClientRect().width; },
+      function (w) { ui.asideW = Math.max(220, Math.min(560, w)); applyUI(); saveUI(); });
+  }
+  function setUIScale(v) { ui.scale = v; applyUI(); saveUI(); autoSaveSoon(); }
+  function setUITheme(v) { ui.theme = v; applyUI(); saveUI(); autoSaveSoon(); }
+
+  setupChrome();
+  loadUI();
+  applyUI();
+  window.__setUI = function (o) {
+    if (o.scale) ui.scale = o.scale;
+    if (o.theme) ui.theme = o.theme;
+    if (o.rail) { ui.rail = o.rail; ui.railW = 0; }
+    if (o.collapse) Object.keys(o.collapse).forEach(function (k) { ui.collapsed[k] = o.collapse[k]; });
+    if (o.railW != null) ui.railW = o.railW;
+    if (o.asideW != null) ui.asideW = o.asideW;
+    applyUI(); saveUI();
+  };
   window.__nodeOp = { smooth: smoothNode, corner: cornerNode, split: splitPath, delseg: delSegment, ready: nodeReady, selNode: function () { return selNode; } };
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__cam = cam;
