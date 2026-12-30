@@ -138,8 +138,14 @@
     </div>
     <div class="hintline" id="detInfo">6 = الافتراضي المتوازن · 1 = أقل نقط وأشكال أنضف · 10 = تفاصيل أكتر وملف أكبر</div>
 
-    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="1600" min="10" step="10"></div>
-    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="800" min="10" step="10"></div>
+    <div class="row"><label>مقاس شغلة الماكينة (مم)</label>
+      <input id="boardw" type="number" value="2440" min="100" step="10" style="width:74px">
+      <input id="boardh" type="number" value="1220" min="100" step="10" style="width:74px">
+    </div>
+    <div class="row"><label>هامش من حرف اللوح (مم)</label><input id="margin" type="number" value="10" min="0" step="1"></div>
+    <div class="hintline" id="boardInfo">—</div>
+    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="2420" min="10" step="10"></div>
+    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="1200" min="10" step="10"></div>
     <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
     <div class="row" id="rowBitFlat"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
     <div class="row" id="rowBitType"><label>نوع البنطة</label>
@@ -151,6 +157,7 @@
     <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
     <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
     <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
+    <div class="row" id="rowFeed"><label>سرعة القص (مم/دقيقة)</label><input id="feed" type="number" value="1200" min="100" step="100"></div>
     <div class="row" id="rowFit"><label>أقصى انحراف (مم)</label>
       <select id="fittol"><option value="0.05">0.05</option><option value="0.1" selected>0.10</option><option value="0.2">0.20</option></select>
     </div>
@@ -165,9 +172,6 @@
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="dotscreen" checked> استبدال شبكة النقط بفتحات تعدي البنطة</label>
       <div class="row" style="margin-top:8px"><label>أصغر شكل يتشال (مم²)</label>
         <input id="speck" type="number" value="0.5" min="0.05" step="0.1">
-      </div>
-      <div class="row" style="margin-top:8px"><label>وحدة ملف DXF</label>
-        <select id="units"><option value="auto">من الملف</option><option value="mm">مم</option><option value="in">بوصة</option></select>
       </div>
     </details>
 
@@ -881,7 +885,7 @@
       var isRound = round > 0.85;
       if (wIn < bit) {
         if (isRound) thinRound++; else thinShaped++;
-        thin.push({ width: wIn, layer: contours[i].layer, round: isRound,
+        thin.push({ width: wIn, layer: contours[i].layer, round: isRound, i: i,
                     cx: (st.bbox[0] + st.bbox[2]) / 2, cy: (st.bbox[1] + st.bbox[3]) / 2 });
       }
     }
@@ -1987,8 +1991,77 @@
     return c;
   }
 
+  /* ---------- diagnostics: these never touch the geometry ---------- */
+  function closestPoints(A, B) {
+    var best = Infinity, bx = 0, by = 0, i, j;
+    var stepA = Math.max(1, Math.floor(A.length / 2 / 400)), stepB = Math.max(1, Math.floor(B.length / 2 / 400));
+    for (i = 0; i < A.length; i += 2 * stepA) {
+      for (j = 0; j < B.length; j += 2 * stepB) {
+        var dx = A[i] - B[j], dy = A[i + 1] - B[j + 1], d = dx * dx + dy * dy;
+        if (d < best) { best = d; bx = (A[i] + B[j]) / 2; by = (A[i + 1] + B[j + 1]) / 2; }
+      }
+    }
+    return [bx, by];
+  }
+
+  /* counts and marks problems; returns lists of indices the UI can jump to */
+  function diagnose(contours, o) {
+    o = o || {};
+    var bit = o.bit > 0 ? o.bit : 3;
+    var mode = o.mode || 'cut';
+    var open = [], byLayer = {}, total = 0, i;
+    for (i = 0; i < contours.length; i++) {
+      var c = contours[i], L = polyLen(c.pts) / 1000;
+      byLayer[c.layer || 'DECOR'] = (byLayer[c.layer || 'DECOR'] || 0) + L;
+      total += L;
+      if (c.closed === false) open.push(i);
+    }
+    var narrow = [], closeList = [], note = '', closeTotal = 0;
+    if (mode === 'cut') {
+      var rep = E.bitReport(contours, bit);
+      rep.thin.forEach(function (t) { narrow.push({ i: t.i, width: t.width, cx: t.cx, cy: t.cy }); });
+      (rep.close || []).forEach(function (p) {
+        var loc = closestPoints(contours[p[1]].pts, contours[p[2]].pts);
+        closeList.push({ a: p[1], b: p[2], d: p[0], x: loc[0], y: loc[1] });
+      });
+      closeTotal = rep.closePairs;
+      note = 'الشكل أضيق من البنطة في ' + narrow.length + ' مكان، وفيه ' + closeList.length + ' مكان المسافة بينه وبين اللي جنبه أقل من البنطة.';
+    } else {
+      var limit = (mode === 'engrave') ? (o.tipFlat > 0 ? o.tipFlat : 0.2) : bit;
+      if (mode === 'engrave' && o.engrPairs != null) {
+        // the engrave pass already measured this on the real strokes; measuring
+        // again on the joined paths would count the join bridges
+        closeTotal = o.engrPairs;
+        if (o.engrAt) closeList.push({ a: -1, b: -1, d: o.engrClosest || 0, x: o.engrAt[0], y: o.engrAt[1] });
+        note = 'طرف السن ' + limit + ' مم: ' + closeTotal + ' زوج أقرب من كده.';
+      } else {
+        var pc = E.pathClearance(contours, limit);
+        if (pc.at) closeList.push({ a: -1, b: -1, d: pc.closest || 0, x: pc.at[0], y: pc.at[1] });
+        closeTotal = pc.pairs;
+        note = 'البنطة ' + limit + ' مم: ' + closeTotal + ' زوج أقرب من كده.';
+      }
+    }
+    // estimated time: cutting, travel between paths, and one plunge per path
+    var feed = o.feedMMMin > 0 ? o.feedMMMin : 1200;
+    var rapid = o.rapidMMMin > 0 ? o.rapidMMMin : 5000;
+    var plungeSec = (o.plungeSec > 0 ? o.plungeSec : 2) * contours.length;
+    var cutMin = total * 1000 / feed;
+    var travelMin = (o.travelMM || 0) / rapid;
+    var estMin = cutMin + travelMin + plungeSec / 60;
+    return {
+      open: open, openCount: open.length,
+      narrow: narrow, narrowCount: narrow.length,
+      close: closeList, closeCount: closeTotal || closeList.length,
+      byLayer: byLayer, totalM: total,
+      feedMMMin: feed, rapidMMMin: rapid, plungeSec: plungeSec,
+      cutMin: cutMin, travelMin: travelMin, estMin: estMin,
+      note: note
+    };
+  }
+
   E.engraveFromGray = engraveFromGray;
   E.classifyInput = classifyInput;
+  E.diagnose = diagnose;
   E.pathClearance = pathClearance;
   E.fillThinHoles = fillThinHoles;
   E.distTransform = distTransform;
@@ -2523,7 +2596,7 @@
         // one probe at load fills the target fields with the file's own size.
         // After this the fields are the target and are never written again.
         try {
-          var probe = DXFIO.processDXF(dxfText, { widthMM: 0, heightMM: 0, bit: parseFloat($('bit').value) || 3, units: $('units').value });
+          var probe = DXFIO.processDXF(dxfText, { widthMM: 0, heightMM: 0, bit: parseFloat($('bit').value) || 3, units: 'auto' });
           if (!probe.error && probe.srcSize) {
             $('wmm').value = Math.round(probe.srcSize[0] * 10) / 10;
             $('hmm').value = Math.round(probe.srcSize[1] * 10) / 10;
@@ -2588,7 +2661,7 @@
       bitType: $('bittype').value,
       bitAngle: ($('bitangle').value === 'free') ? (parseFloat($('bitanglefree').value) || 120) : (parseFloat($('bitangle').value) || 120),
       tipFlat: parseFloat($('tipflat').value),
-      fitTol: parseFloat($('fittol').value) || 0.1,
+      engrFitTol: parseFloat($('fittol').value) || 0.1,
       engraveDepthMM: parseFloat($('engravedepth').value) || 3,
       lockAspect: $('lock').checked,
       upscale: parseInt($('up').value, 10) || 6,
@@ -2602,6 +2675,22 @@
       reliefInvert: $('rinv').checked,
       photo: $('photo').checked
     };
+  }
+  function boardValues() {
+    var bw = parseFloat($('boardw').value) || 2440;
+    var bh = parseFloat($('boardh').value) || 1220;
+    var m = parseFloat($('margin').value);
+    if (!isFinite(m) || m < 0) m = 10;
+    return { w: bw, h: bh, margin: m, usableW: Math.max(0, bw - 2 * m), usableH: Math.max(0, bh - 2 * m) };
+  }
+  function updateBoardInfo() {
+    var b = boardValues();
+    var w = parseFloat($('wmm').value) || 0, h = parseFloat($('hmm').value) || 0;
+    var fits = w <= b.usableW + 1e-6 && h <= b.usableH + 1e-6;
+    $('boardInfo').textContent = 'المساحة الصالحة للشغل: ' + fmt(b.usableW, 0) + ' × ' + fmt(b.usableH, 0) +
+      ' مم (شغلة الماكينة ' + fmt(b.w, 0) + ' × ' + fmt(b.h, 0) + ' وهامش ' + fmt(b.margin, 0) + ' مم من كل ناحية)' +
+      (w && h ? (fits ? '  ·  التصميم داخل اللوح' : '  ·  التصميم أكبر من اللوح') : '');
+    window.__board = b;
   }
   function updateModeUI() {
     var m = modeOf();
@@ -2651,6 +2740,7 @@
     $('kindVal').textContent = inputKind === '3d' ? 'صورة مجسّمة (3D) — بقرارك' : 'خطوط (2D) — بقرارك';
     $('kindSwap').textContent = inputKind === '3d' ? 'دي خطوط 2D — حوّلها للقص' : 'دي صورة 3D — حوّلها للحفر البارز';
     updateModeUI();
+  updateBoardInfo();
     if (srcKind) process();
   });
 
@@ -2746,7 +2836,7 @@
     try {
       var res;
       if (srcKind === 'dxf') {
-        res = DXFIO.processDXF(dxfText, { widthMM: o.widthMM, heightMM: o.heightMM, bit: o.bit, units: $('units').value });
+        res = DXFIO.processDXF(dxfText, { widthMM: o.widthMM, heightMM: o.heightMM, bit: o.bit, units: 'auto' });
         res.mode = 'cut';
       } else if (srcKind === 'image' && gray) {
         if (o.photo && !window.__cv) o.photo = false;
@@ -2758,6 +2848,7 @@
           o.tipFlat = o.vbit ? (isFinite(o.tipFlat) ? o.tipFlat : 0.2) : o.bit;
           // the V is much wider than its tip once it is in the material
           if (o.vbit) o.grooveMM = o.tipFlat + 2 * (o.engraveDepthMM || 3) * Math.tan(((o.bitAngle || 120) / 2) * Math.PI / 180);
+          o.fitTol = o.engrFitTol;
           res = CNCEngine.engraveFromGray(gray, iw, ih, o);
         } else if (mode === 'relief') {
           res = CNCEngine.reliefFromGray(gray, iw, ih, o);
@@ -2767,6 +2858,7 @@
         }
       } else { busy = false; $('run').disabled = false; updateModeUI(); return; }
       result = res;
+      if (!res.error) computeDiag();
       if (res.error) {
         $('stats').innerHTML = '<div class="note">' + res.error + '</div>';
         $('export').disabled = true; $('exportPng').disabled = true;
@@ -2789,6 +2881,54 @@
 
   function fmt(n, d) { var p = Math.pow(10, d || 0); return (Math.round(n * p) / p).toFixed(d || 0); }
 
+  /* diagnostics run on the exported geometry and never change it */
+  function computeDiag() {
+    if (!result || !result.contours || !result.contours.length) return;
+    result.diag = CNCEngine.diagnose(result.contours, {
+      bit: parseFloat($('bit').value) || 3,
+      mode: result.mode || 'cut',
+      tipFlat: parseFloat($('tipflat').value) || 0.2,
+      feedMMMin: parseFloat($('feed').value) || 1200,
+      rapidMMMin: 5000,
+      plungeSec: 2,
+      travelMM: result.travelAfterMM || 0,
+      engrPairs: result.clearance ? result.clearance.pairs : null,
+      engrAt: result.clearance ? result.clearance.at : null,
+      engrClosest: result.clearance ? result.clearance.closest : 0
+    });
+  }
+  function fmtTime(min) {
+    if (!isFinite(min) || min <= 0) return '0 دقيقة';
+    var h = Math.floor(min / 60), m = Math.round(min - h * 60);
+    return (h ? h + ' س ' : '') + m + ' دقيقة';
+  }
+  function focusContour(i) {
+    var c = result && result.contours[i];
+    if (!c) return;
+    var b = c.stats.bbox, W = view.clientWidth, H = view.clientHeight;
+    var bw = Math.max(0.5, b[2] - b[0]), bh = Math.max(0.5, b[3] - b[1]);
+    cam.z = Math.min(6, Math.min((W - 100) / bw, (H - 100) / bh));
+    cam.tx = W / 2 - ((b[0] + b[2]) / 2) * cam.z;
+    cam.ty = H / 2 - (result.bbox[3] - (b[1] + b[3]) / 2) * cam.z;
+  }
+  var jumpAt = { open: -1, bit: -1 };
+  function cycleList(kind) {
+    var d = result && result.diag;
+    if (!d) return;
+    var list = kind === 'open' ? d.open : (function () {
+      var seen = {}, out = [];
+      d.narrow.forEach(function (n) { if (!seen[n.i]) { seen[n.i] = 1; out.push(n.i); } });
+      d.close.forEach(function (p) { if (p.a >= 0 && !seen[p.a]) { seen[p.a] = 1; out.push(p.a); } });
+      return out;
+    })();
+    if (!list.length) return;
+    jumpAt[kind] = (jumpAt[kind] + 1) % list.length;
+    sel = list[jumpAt[kind]];
+    focusContour(sel);
+    showSel();
+    render();
+  }
+
   function updateDetInfo(r) {
     if (!r || !r.contours) return;
     var pts = r.points || 0, cs = r.contours.length, sz = '';
@@ -2796,6 +2936,34 @@
       if (pts < 220000) sz = ' · DXF ' + Math.round(CNCEngine.buildDXF(r.contours).length / 1024) + ' كيلوبايت';
     } catch (e) { }
     $('detInfo').textContent = 'المستوى ' + $('detail').value + ': ' + cs + ' مسار · ' + pts + ' نقطة' + sz;
+  }
+
+  function diagRows(rows, r) {
+    var d = r.diag;
+    if (!d) return;
+    var mode = r.mode || 'cut';
+    var bit = parseFloat($('bit').value) || 3;
+    var openLbl = mode === 'cut' ? 'خطوط مفتوحة' : 'خطوط مفتوحة (طبيعي في الوضع ده)';
+    rows.push([openLbl, d.openCount + (mode === 'cut' && d.openCount ? '  <button class="mini" id="jmpOpen">التالي ›</button>' : ''),
+      d.openCount ? (mode === 'cut' ? 'bad' : '') : 'good']);
+    if (mode === 'cut') {
+      rows.push(['تفحّص الأماكن الأضيق من البنطة', d.narrowCount + ' شكل · ' + d.closeCount + ' مسافة بين خطين' +
+        ((d.narrowCount || d.closeCount) ? '  <button class="mini" id="jmpBit">التالي ›</button>' : ''),
+        (d.narrowCount || d.closeCount) ? 'warn' : 'good']);
+    } else {
+      var lim = mode === 'engrave' ? (parseFloat($('tipflat').value) || 0.2) : bit;
+      rows.push(['تفحّص المسافات الأقرب من ' + lim + ' مم',
+        d.closeCount + ' مكان' + (d.closeCount ? '  <button class="mini" id="jmpBit">التالي ›</button>' : ''),
+        d.closeCount ? 'warn' : 'good']);
+    }
+    var layers = Object.keys(d.byLayer);
+    rows.push(['طول القص', layers.map(function (k) { return k + ' ' + fmt(d.byLayer[k], 2) + ' م'; }).join(' · ') +
+      '  ·  إجمالي ' + fmt(d.totalM, 2) + ' م', '']);
+    rows.push(['وقت القص التقديري', fmtTime(d.estMin) + '  (سرعة ' + d.feedMMMin + ' مم/دقيقة — تقديري)', '']);
+  }
+  function wireJump() {
+    var a = $('jmpOpen'); if (a) a.onclick = function () { cycleList('open'); };
+    var b = $('jmpBit'); if (b) b.onclick = function () { cycleList('bit'); };
   }
 
   function showModeStats(r) {
@@ -2852,7 +3020,13 @@
     }).join('');
     if (r.notes && r.notes.length) html += r.notes.map(function (n) { return '<div class="note">' + n + '</div>'; }).join('');
     html += extra;
+    var drows = [];
+    diagRows(drows, r);
+    html += drows.map(function (x) {
+      return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+    }).join('');
     $('stats').innerHTML = html;
+    wireJump();
     updateDetInfo(r);
   }
 
@@ -2876,7 +3050,6 @@
     rows.push(['عدد النقاط', r.points, '']);
     rows.push(['خطوط أرفع من البنطة', r.bit.thinCount + (r.bit.thinCount ? '  (دوائر ' + (r.bit.thinRound || 0) + ' / مش دوائر ' + (r.bit.thinShaped || 0) + ')  أرفعهم ' + fmt(r.bit.thin[0].width, 2) + ' مم' : ''), r.bit.thinCount ? 'warn' : 'good']);
     rows.push(['خطوط أقرب من البنطة', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
-    rows.push(['خطوط مفتوحة', r.openContours, r.openContours ? 'warn' : 'good']);
     rows.push(['أقصر ضلع (مم)', fmt(minSeg(r), 3), '']);
     if (r.dotScreen) {
       var ds = r.dotScreen;
@@ -2923,7 +3096,16 @@
       html += '<div class="note">' + r.bit.thinCount + ' خط أرفع من البنطة ' + bit + ' مم. لو هتشتغل ببنطة ' +
         bit + ' مم الخطوط دي هتطلع أتخن من رسمتها — بنطة أصغر أو V-bit على DECOR بيسيب التفاصيل. العرض هنا = أكبر دايرة تدخل جوه الشكل (أكبر بنطة تعدي)، مش 2×المساحة/المحيط.</div>';
     }
+    var drows = [];
+    diagRows(drows, r);
+    html += drows.map(function (x) {
+      return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+    }).join('');
+    if (r.diag && ((r.diag.openCount && (r.mode || 'cut') === 'cut') || r.diag.narrowCount || r.diag.closeCount)) {
+      html += '<div class="note">الأحمر في الرسم = خط مفتوح أو مكان أضيق من البنطة. ده تحذير بس، والملف ما بيتغيرش بسببه.</div>';
+    }
     $('stats').innerHTML = html;
+    wireJump();
     updateDetInfo(r);
   }
   function minSeg(r) {
@@ -3012,6 +3194,33 @@
         else { ctx.strokeStyle = c.layer === 'OUTER_CUT' ? '#e8452c' : (img && showSrc ? '#0b63d6' : '#111'); ctx.lineWidth = 1; }
         ctx.stroke();
       }
+      var dg = result.diag;
+      if (dg) {
+        var drawC = function (pts, col, w, closed) {
+          ctx.beginPath();
+          for (var k = 0; k < pts.length; k += 2) {
+            var q = worldToScreen(pts[k], pts[k + 1]);
+            if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+          }
+          if (closed) ctx.closePath();
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+        };
+        if ((result.mode || 'cut') === 'cut') {
+          dg.open.forEach(function (i) { if (cs[i]) drawC(cs[i].pts, '#ff4d4d', 2.2, false); });
+          dg.narrow.forEach(function (n) {
+            var c = cs[n.i]; if (!c) return;
+            drawC(c.pts, '#ff4d4d', 1.8, c.closed !== false);
+            var s2 = worldToScreen(n.cx, n.cy);
+            ctx.beginPath(); ctx.arc(s2[0], s2[1], 4, 0, 6.2832); ctx.fillStyle = '#ff4d4d'; ctx.fill();
+          });
+        }
+        var bitR = (parseFloat($('bit').value) || 3) / 2;
+        dg.close.forEach(function (p) {
+          var s3 = worldToScreen(p.x, p.y);
+          ctx.beginPath(); ctx.arc(s3[0], s3[1], Math.max(3, bitR * cam.z), 0, 6.2832);
+          ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 1.6; ctx.stroke();
+        });
+      }
       if (sel >= 0 && cs[sel]) {
         var sp = cs[sel].pts, n = sp.length / 2;
         if (n <= 600) {
@@ -3071,6 +3280,7 @@
     result.bbox = [0, 0, bx, by];
     result.points = result.contours.reduce(function (a, c) { return a + c.stats.n; }, 0);
     result.bit = CNCEngine.bitReport(result.contours, parseFloat($('bit').value) || 3);
+    computeDiag();
     showStats(result);
     showSel();
     render();
@@ -3287,18 +3497,22 @@
   });
 
   $('run').addEventListener('click', process);
-  ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'units', 'speck', 'dotscreen',
+  ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'speck', 'dotscreen',
    'detail', 'rdepth', 'rlevels', 'rinv', 'photo', 'bittype', 'bitangle', 'bitanglefree',
-   'tipflat', 'engravedepth', 'fittol'].forEach(function (id) {
+   'tipflat', 'engravedepth', 'fittol', 'feed'].forEach(function (id) {
     $(id).addEventListener('change', function () { if (srcKind) process(); });
   });
   $('detail').addEventListener('input', function () { $('detVal').textContent = $('detail').value; });
+  ['boardw', 'boardh', 'margin', 'wmm', 'hmm'].forEach(function (id) {
+    $(id).addEventListener('input', updateBoardInfo);
+  });
   ['bittype', 'bitangle'].forEach(function (id) { $(id).addEventListener('change', updateModeUI); });
   var modeInputs = document.querySelectorAll('input[name=jobmode]');
   for (var mi = 0; mi < modeInputs.length; mi++) {
     modeInputs[mi].addEventListener('change', function () { updateModeUI(); if (srcKind) process(); });
   }
   updateModeUI();
+  updateBoardInfo();
 
   window.__state = function () { return { hasImg: !!img, kind: srcKind, result: result, busy: busy }; };
   window.__mode = function () { return modeOf(); };
