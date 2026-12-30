@@ -139,13 +139,12 @@
     <div class="hintline" id="detInfo">6 = الافتراضي المتوازن · 1 = أقل نقط وأشكال أنضف · 10 = تفاصيل أكتر وملف أكبر</div>
 
     <div class="row"><label>مقاس شغلة الماكينة (مم)</label>
-      <input id="boardw" type="number" value="2440" min="100" step="10" style="width:74px">
-      <input id="boardh" type="number" value="1220" min="100" step="10" style="width:74px">
+      <input id="boardw" type="number" value="1350" min="100" step="10" style="width:74px">
+      <input id="boardh" type="number" value="3000" min="100" step="10" style="width:74px">
     </div>
-    <div class="row"><label>هامش من حرف اللوح (مم)</label><input id="margin" type="number" value="10" min="0" step="1"></div>
     <div class="hintline" id="boardInfo">—</div>
-    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="2420" min="10" step="10"></div>
-    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="1200" min="10" step="10"></div>
+    <div class="row"><label>العرض النهائي (مم)</label><input id="wmm" type="number" value="1220" min="10" step="10"></div>
+    <div class="row"><label>الارتفاع النهائي (مم)</label><input id="hmm" type="number" value="2440" min="10" step="10"></div>
     <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة (الارتفاع يتحسب لوحده)</label>
     <div class="row" id="rowBitFlat"><label>قطر البنطة (مم)</label><input id="bit" type="number" value="3" min="0.2" step="0.5"></div>
     <div class="row" id="rowBitType"><label>نوع البنطة</label>
@@ -2676,20 +2675,25 @@
       photo: $('photo').checked
     };
   }
+  /* the machine, not the board he buys: 1350 wide x 3000 long, no clamp margin */
   function boardValues() {
-    var bw = parseFloat($('boardw').value) || 2440;
-    var bh = parseFloat($('boardh').value) || 1220;
-    var m = parseFloat($('margin').value);
-    if (!isFinite(m) || m < 0) m = 10;
-    return { w: bw, h: bh, margin: m, usableW: Math.max(0, bw - 2 * m), usableH: Math.max(0, bh - 2 * m) };
+    var bw = parseFloat($('boardw').value) || 1350;
+    var bh = parseFloat($('boardh').value) || 3000;
+    var sheetW = 1220, sheetH = 2440;   // the standard sheet, for information only
+    return {
+      w: bw, h: bh, usableW: bw, usableH: bh,
+      sheetW: sheetW, sheetH: sheetH,
+      spareW: Math.max(0, bw - sheetW), spareH: Math.max(0, bh - sheetH),
+      sheetFits: sheetW <= bw + 1e-6 && sheetH <= bh + 1e-6
+    };
   }
   function updateBoardInfo() {
     var b = boardValues();
     var w = parseFloat($('wmm').value) || 0, h = parseFloat($('hmm').value) || 0;
     var fits = w <= b.usableW + 1e-6 && h <= b.usableH + 1e-6;
-    $('boardInfo').textContent = 'المساحة الصالحة للشغل: ' + fmt(b.usableW, 0) + ' × ' + fmt(b.usableH, 0) +
-      ' مم (شغلة الماكينة ' + fmt(b.w, 0) + ' × ' + fmt(b.h, 0) + ' وهامش ' + fmt(b.margin, 0) + ' مم من كل ناحية)' +
-      (w && h ? (fits ? '  ·  التصميم داخل اللوح' : '  ·  التصميم أكبر من اللوح') : '');
+    $('boardInfo').textContent = 'مساحة الشغل = الماكينة ' + fmt(b.w, 0) + ' × ' + fmt(b.h, 0) + ' مم، من غير هامش' +
+      '  ·  اللوح العادي ' + b.sheetW + ' × ' + b.sheetH + ' بيدخل بفراغ ' + fmt(b.spareW, 0) + ' × ' + fmt(b.spareH, 0) + ' مم' +
+      (w && h ? (fits ? '  ·  التصميم داخل الماكينة' : '  ·  التصميم أكبر من الماكينة') : '');
     window.__board = b;
   }
   function updateModeUI() {
@@ -3503,7 +3507,7 @@
     $(id).addEventListener('change', function () { if (srcKind) process(); });
   });
   $('detail').addEventListener('input', function () { $('detVal').textContent = $('detail').value; });
-  ['boardw', 'boardh', 'margin', 'wmm', 'hmm'].forEach(function (id) {
+  ['boardw', 'boardh', 'wmm', 'hmm'].forEach(function (id) {
     $(id).addEventListener('input', updateBoardInfo);
   });
   ['bittype', 'bitangle'].forEach(function (id) { $(id).addEventListener('change', updateModeUI); });
