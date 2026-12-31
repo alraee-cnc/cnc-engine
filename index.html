@@ -614,7 +614,7 @@
           <div class="sbrow"><span>في الملف</span><select id="packOut" title="اللوح اللي هيطلع في ملف DXF"><option value="0">كل اللوحات</option></select></div>
           <div class="sbbtns"><button class="mini" id="packGoSheet">روح للوح</button></div>
           <div class="sbrow"><span>الاتجاه</span><select id="packGrain"><option value="none">بدون</option><option value="x">طول اللوح</option><option value="y">عرض اللوح</option></select></div>
-          <label class="ob-chk"><input type="checkbox" id="packRot" checked> لف 90° لو مش اتسعت</label>
+          <label class="ob-chk"><input type="checkbox" id="packRot" checked> لف 90° لو يزوّد العدد</label>
           <div class="sbbtns"><button class="mini" id="packFill">املأ اللوح</button><button class="mini" id="packGo">رتّب اللي موجود</button><button class="mini" id="packClose">إلغاء</button></div>
           <div class="snapnote" id="packInfo"></div>
         </div>
@@ -1133,6 +1133,15 @@
               <button class="mini" id="alB" title="تحت">تحت</button>
               <button class="mini" id="alV" title="وسط رأسي">وسط ر</button>
               <button class="mini" id="alDist" title="توزيع متساوي">توزيع</button>
+            </div>
+            <div id="arrangeRow" class="alignrow" hidden>
+              <span class="ob-lbl">ترتيب</span>
+              <button class="mini" id="ctH" title="وسط أفقي — على اللوح لو قطعة واحدة، وعلى أول قطعة مختارة لو أكتر">وسط أفقي</button>
+              <button class="mini" id="ctV" title="وسط رأسي — على اللوح أو على أول قطعة مختارة">وسط رأسي</button>
+              <button class="mini" id="ctBoth" title="في نص اللوح / على القطعة، في الاتجاهين">في النص</button>
+              <button class="mini" id="spH" title="مسافات متساوية أفقياً بين ٣ قطع أو أكتر — الطرفين ثابتين">مسافات أفقية</button>
+              <button class="mini" id="spV" title="مسافات متساوية رأسياً بين ٣ قطع أو أكتر">مسافات رأسية</button>
+              <button class="mini" id="gapBtn" title="الفراغ بين قطعتين على الحدّين، من غير خط قياس">الفراغ</button>
             </div>
           </div>
           <div id="restoreBar" class="note" hidden>
@@ -4745,7 +4754,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='bd4f84bc236cfdc3';</script>
+<script>window.__BUILD='d39d92056723bb5b';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -7217,7 +7226,7 @@ return restoreContour(c);
     var bit = parseFloat($('bit').value) || 3;
     if (r.mode === 'engrave') {
       rows.push(['وضع الشغل', 'نقش — خط واحد في نص كل خط', 'good']);
-      rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 1) + ' × ' + fmt(r.bbox[3], 1), 'good']);
+      rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1), 'good']);
       rows.push(['عدد المسارات', r.contours.length + (r.pathsBeforeJoin ? '  (كانت ' + r.pathsBeforeJoin + ' قبل الوصل)' : ''), r.pathsAfterJoin < r.pathsBeforeJoin ? 'good' : '']);
       rows.push(['عدد النود', r.points + (r.nodesBeforeFit ? '  (كانت ' + r.nodesBeforeFit + ')' : ''), 'good']);
       rows.push(['الشكل جوّه كام؟', 'أقصى انحراف ' + fmt(r.fitTolMM, 2) + ' مم عن الخط الأصلي  ·  الوصل بمسافة ' + fmt(r.joinTolMM, 2) + ' مم', '']);
@@ -7250,7 +7259,7 @@ return restoreContour(c);
       }
     } else {
       rows.push(['وضع الشغل', 'حفر بارز — السطوع = عمق', 'good']);
-      rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 1) + ' × ' + fmt(r.bbox[3], 1), 'good']);
+      rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1), 'good']);
       rows.push(['مستويات العمق', r.levels + ' مستوى  ·  أقصى عمق ' + fmt(r.depthMM, 1) + ' مم', '']);
       rows.push(['خطوط العمق', r.contours.length + '  (مقفول ' + r.closedContours + ' / مفتوح ' + r.openContours + ')', r.openContours ? 'warn' : 'good']);
       rows.push(['عدد النقاط', r.points, '']);
@@ -7282,9 +7291,9 @@ return restoreContour(c);
     if ((!r.contours || !r.contours.length) && (r.mode === 'relief' || modeOf() === 'relief')) {
       $('stats').innerHTML = '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
         'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
-        fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول، ' +
+        fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول، ' +
         'فكل الخطوط اتشالت كخطوط قصيرة. اكتب مقاس أكبر في الخانتين (' +
-        Math.max(20, Math.ceil(Math.max(r.bbox ? r.bbox[2] : 0, r.bbox ? r.bbox[3] : 0) * 2 / 10) * 10) +
+        Math.max(20, Math.ceil(Math.max(bboxW(r.bbox), bboxH(r.bbox)) * 2 / 10) * 10) +
         ' مم مثلاً، أكبر من المقاس الحالي) ودوس «حوّل الرسمة» تاني. ' +
         'مفيش ملف اتصدّر.</div>';
       if (typeof updateLayers === 'function') updateLayers();
@@ -7305,7 +7314,7 @@ return restoreContour(c);
       if (uns.length) rows.push(['أنواع مش بتتحول', uns.map(function (k) { return k + ' ×' + r.unsupported[k]; }).join(', '), 'bad']);
       rows.push(['أنواع في الملف', Object.keys(r.typesIn).map(function (k) { return k + ' ×' + r.typesIn[k]; }).join(', '), '']);
     }
-    rows.push(['الحجم النهائي (مم)', fmt(r.bbox[2], 2) + ' × ' + fmt(r.bbox[3], 2), 'good']);
+    rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 2) + ' × ' + fmt(bboxH(r.bbox), 2), 'good']);
     rows.push(['عدد الخطوط', r.contours.length + '  (OUTER_CUT ' + outer + ' / DECOR ' + decor + ')', '']);
     rows.push(['عدد النقاط', r.points, '']);
     rows.push(['خطوط أرفع من البنطة', r.bit.thinCount + (r.bit.thinCount ? '  (دوائر ' + (r.bit.thinRound || 0) + ' / مش دوائر ' + (r.bit.thinShaped || 0) + ')  أرفعهم ' + fmt(r.bit.thin[0].width, 2) + ' مم' : ''), r.bit.thinCount ? 'warn' : 'good']);
@@ -7343,7 +7352,7 @@ return restoreContour(c);
     if (isFinite(wMin) && wMin > 0) need = Math.max(need, bit / wMin);
     if (isFinite(dMin) && dMin > 0) need = Math.max(need, bit / dMin);
     if (need > 1.001) {
-      var needW = r.bbox[2] * need;
+      var needW = bboxW(r.bbox) * need;
       rows.splice(rows.length - 1, 0, ['أقل عرض للتصميم مع بنطة ' + bit + ' مم', fmt(needW, 0) + ' مم  (×' + fmt(need, 2) + ')', 'warn']);
       html = rows.map(function (x) {
         return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
@@ -7355,8 +7364,8 @@ return restoreContour(c);
     if ((r.mode || 'cut') === 'relief' && (!r.contours || !r.contours.length)) {
       html += '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
         'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
-        fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول. ' +
-        'اكتب مقاس أكبر (' + Math.max(20, Math.ceil(Math.max(r.bbox ? r.bbox[2] : 0, r.bbox ? r.bbox[3] : 0) * 2 / 10) * 10) +
+        fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول. ' +
+        'اكتب مقاس أكبر (' + Math.max(20, Math.ceil(Math.max(bboxW(r.bbox), bboxH(r.bbox)) * 2 / 10) * 10) +
         ' مم مثلاً، أكبر من المقاس الحالي) في الخانتين ودوس «حوّل الرسمة» تاني. مفيش ملف اتصدّر.</div>';
     }
     if (r.bit.thinCount) {
@@ -7532,6 +7541,12 @@ return restoreContour(c);
   }
   function objOff() { var o = activeObj(); return o ? [o.x || 0, o.y || 0] : [0, 0]; }
   function objBBox(o) { return (o && o.result && o.result.bbox) ? o.result.bbox : [0, 0, 0, 0]; }
+  /* a result's bbox is [minx, miny, maxx, maxy] — objPoint, objExtent, keepInBed and the
+     bed preview all read it that way. The size is the difference between the two, never
+     bbox[2]: a piece drawn at x = 0.37 was reported 0.37 mm wider than the file it made,
+     and a sheet loses a row for nothing when the number is bigger than the cut. */
+  function bboxW(b) { return b ? (b[2] - b[0]) : 0; }
+  function bboxH(b) { return b ? (b[3] - b[1]) : 0; }
   function objScale(o) { return (o && o.s > 0) ? o.s : 1; }
   function objPlain(o) { return !o || ((!o.x && !o.y) && objScale(o) === 1 && !(o.rot)); }
   // local point -> board point (scale about the object's own centre, then rotate, then move)
@@ -7991,7 +8006,7 @@ return restoreContour(c);
   function dxfName(sheetNo) {
     return fileBase() + '_' + modeTag() + '_R12_' +
       (sheetNo ? 'sheet' + sheetNo + '_' : '') +
-      Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.dxf';
+      Math.round(bboxW(result.bbox)) + 'x' + Math.round(bboxH(result.bbox)) + '.dxf';
   }
   window.__dxfName = function (n) { return dxfName(n === undefined ? chosenSheet() : n); };
   function zoomToSheet(n) {
@@ -8090,7 +8105,7 @@ return restoreContour(c);
   function imgRectMM() {
     if (result && result.imgRect) return result.imgRect;
     if (!result || !result.srcBBox || !img) return null;
-    var bb = result.srcBBox, W = result.bbox[2] || 1, H = result.bbox[3] || 1;
+    var bb = result.srcBBox, W = bboxW(result.bbox) || 1, H = bboxH(result.bbox) || 1;
     var kx = (bb[2] - bb[0]) / W, ky = (bb[3] - bb[1]) / H;
     // image row bb[1] is the TOP of the ink and sits at mm y = H
     return [-bb[0] / kx, H - (img.naturalHeight - bb[1]) / ky,
@@ -8606,7 +8621,13 @@ return restoreContour(c);
       o.result.contours.forEach(function (c) {
         if (c.layer && !layerVisible(c.layer)) return;
         ctx.beginPath();
-        contourPath(c, WO, cam.z);
+        /* the mapping takes the object and the point, so it is bound here: passing WO
+           straight in handed it the point as the object, the y came out undefined and
+           every other piece painted as nothing. He filled the sheet and watched a blank
+           board with only the piece he had selected on it. */
+        contourPath(c, (function (ob) {
+          return function (px, py) { var t = objPoint(ob, px, py); return worldToScreen(t[0], t[1]); };
+        })(o), cam.z);
         ctx.strokeStyle = geo('ghost'); ctx.lineWidth = 1; ctx.stroke();
       });
     });
@@ -8761,7 +8782,7 @@ return restoreContour(c);
         }
       }
     }
-    $('zoomInfo').textContent = Math.round(cam.z * 100) + '%  ·  ' + fmt(result.bbox[2], 1) + ' × ' + fmt(result.bbox[3], 1) + ' مم';
+    $('zoomInfo').textContent = Math.round(cam.z * 100) + '%  ·  ' + fmt(bboxW(result.bbox), 1) + ' × ' + fmt(bboxH(result.bbox), 1) + ' مم';
     if (window.__setupSync) window.__setupSync();   /* the job-setup readout follows the drawing */
     penDraw();
   }
@@ -8929,6 +8950,7 @@ return restoreContour(c);
     var cnt = $('selCount');
     if (cnt && selSet.length > 1) cnt.textContent = selSet.length + ' عنصر';
     if ($('alignRow')) $('alignRow').hidden = !(selSet.length > 1 || selAll || selIds.length > 1);
+    if ($('arrangeRow')) $('arrangeRow').hidden = !(selSet.length > 1 || selAll || selIds.length >= 1);
     if (box && selSet.length > 1) {
       box.hidden = false;
       box.innerHTML =
@@ -10039,7 +10061,7 @@ return restoreContour(c);
             if (k.pts[i + 1] < y0) y0 = k.pts[i + 1]; if (k.pts[i + 1] > y1) y1 = k.pts[i + 1];
           }
         });
-        return isFinite(x0) ? [x0, y0, x1 - x0, y1 - y0] : result.bbox;
+        return isFinite(x0) ? [x0, y0, x1, y1] : result.bbox;
       })();
     }
   }
@@ -12236,7 +12258,7 @@ return restoreContour(c);
       if (o.visible === false || !o.result || !o.result.contours || !o.result.contours.length) return;
       var closed = o.result.contours.filter(function (c) { return c.closed !== false && c.stats; });
       if (!closed.length) return;
-      var e = objExtent(o), w = e[2] - e[0], h = e[3] - e[1];
+      var e = extentOf(o), w = e[2] - e[0], h = e[3] - e[1];
       if (!(w > 0.2 && h > 0.2)) return;
       var net = 0;
       closed.forEach(function (c) {
@@ -12294,6 +12316,34 @@ return restoreContour(c);
     o.x = Math.round(((o.x || 0) + X - e[0]) * 1000) / 1000;
     o.y = Math.round(((o.y || 0) + Y - e[1]) * 1000) / 1000;
   }
+  /* one place decides how many copies fit and in which orientation. The number on the
+     button, the plan and the copies that land all read this, so a promise and its
+     delivery cannot drift apart. A turned copy is a real turn of the contour, so a
+     turned grid is only offered when the grain setting allows turning. */
+  function sheetGrid(one) {
+    var gap = Math.max(0, parseFloat($('packGap') ? $('packGap').value : '') || 0);
+    var edge = Math.max(0, parseFloat($('packEdge') ? $('packEdge').value : '') || 0);
+    var grain = $('packGrain') ? $('packGrain').value : 'none';
+    var mayRot = ($('packRot') ? $('packRot').checked : true) && grain === 'none';
+    var W = doc.board.w, H = doc.board.h;
+    function cell(w, h, rot) {
+      var cols = Math.max(0, Math.floor((W - 2 * edge + gap) / (w + gap)));
+      var rows = Math.max(0, Math.floor((H - 2 * edge + gap) / (h + gap)));
+      return { cols: cols, rows: rows, count: cols * rows, rot: !!rot, cw: w, ch: h };
+    }
+    var straight = cell(one.w, one.h, false);
+    var turned = cell(one.h, one.w, true);
+    var best = straight;
+    if (mayRot && Math.abs(one.w - one.h) > 1e-6 && turned.count > straight.count) best = turned;
+    return { best: best, straight: straight, turned: turned, mayRot: mayRot,
+             gap: gap, edge: edge, W: W, H: H };
+  }
+  window.__sheetGrid = function () {
+    var ps = pieceList();
+    if (!ps.length) return null;
+    var one = ps.slice().sort(function (a, b) { return b.net - a.net; })[0];
+    return sheetGrid(one);
+  };
   /* what would fit, without moving anything: he is paying for the sheet, so the count and
      the use of the sheet come before the pieces move, not after */
   function packPreview() {
@@ -12321,11 +12371,12 @@ return restoreContour(c);
     var used = sheets[0].reduce(function (a, it) { return a + it.p.net; }, 0);
     /* the number he actually asks about: how many of this piece fit on one sheet */
     var one = pieces.slice().sort(function (a, b) { return b.net - a.net; })[0];
-    var nx = Math.floor((W - 2 * edge + gap) / (one.w + gap)), ny = Math.floor((H - 2 * edge + gap) / (one.h + gap));
-    var nx2 = Math.floor((W - 2 * edge + gap) / (one.h + gap)), ny2 = Math.floor((H - 2 * edge + gap) / (one.w + gap));
-    var best = nx * ny;      /* the copies go down in the piece's own orientation */
+    var gr = sheetGrid(one);
+    var best = gr.best.count;
     $('packInfo').textContent = 'اللوح ياخد ' + best + ' نسخة من قطعة ' + fmt(one.w, 1) + '×' + fmt(one.h, 1) +
-      ' مم بفراغ ' + fmt(gap, 0) + ' مم — «املأ اللوح» بيحطها. «رتّب اللي موجود» بيرتّب ' +
+      ' مم بفراغ ' + fmt(gap, 0) + ' مم (' + gr.best.cols + '×' + gr.best.rows +
+      (gr.best.rot ? ' والقطعة متلفّتة 90° — بالوضع العادي ' + gr.straight.count : '') +
+      ') — «املأ اللوح» بيحطها. «رتّب اللي موجود» بيرتّب ' +
       sheets[0].length + ' قطعة موجودة (' + (Math.round(used / sheetArea * 1000) / 10) + '% من اللوح)' +
       (sheets.length > 1 ? ' · محتاجة ' + sheets.length + ' لوح' : '') +
       (rest.length ? ' · ' + rest.length + ' مش لاقية مكان' : '') + '.';
@@ -12335,21 +12386,13 @@ return restoreContour(c);
   /* how many copies of one piece fit, and in which orientation: the number the button
      carries and the number the fill places come from this one place */
   function fillPlan() {
-    var gap = Math.max(0, parseFloat($('packGap') ? $('packGap').value : '') || 0);
-    var edge = Math.max(0, parseFloat($('packEdge') ? $('packEdge').value : '') || 0);
-    var grain = $('packGrain') ? $('packGrain').value : 'none';
-    var mayRot = ($('packRot') ? $('packRot').checked : true) && grain === 'none';
     var pieces = pieceList();
     if (!pieces.length) return null;
     var one = pieces.slice().sort(function (a, b) { return b.net - a.net; })[0];
-    var W = doc.board.w, H = doc.board.h;
-    var a1 = Math.floor((W - 2 * edge + gap) / (one.w + gap)), b1 = Math.floor((H - 2 * edge + gap) / (one.h + gap));
-    var a2 = Math.floor((W - 2 * edge + gap) / (one.h + gap)), b2 = Math.floor((H - 2 * edge + gap) / (one.w + gap));
-    var straight = a1 * b1, turned = mayRot ? a2 * b2 : 0;
-    /* the copies go down in the piece's own orientation until the rotation is applied to
-       each copy and read back: a turned grid with unturned pieces overlaps itself */
-    var rot = false;
-    return { piece: one, cols: a1, rows: b1, count: straight, rot: false, gap: gap, edge: edge, W: W, H: H };
+    var gr = sheetGrid(one);
+    return { piece: one, cols: gr.best.cols, rows: gr.best.rows, count: gr.best.count, rot: gr.best.rot,
+             cw: gr.best.cw, ch: gr.best.ch, gap: gr.gap, edge: gr.edge, W: gr.W, H: gr.H,
+             straight: gr.straight.count, turned: gr.mayRot ? gr.turned.count : 0 };
   }
   window.__fillPlan = fillPlan;
   function cloneObject(src) {
@@ -12381,47 +12424,69 @@ return restoreContour(c);
   function fillSheet() {
     var plan = fillPlan();
     if (!plan) { $('packInfo').textContent = 'مفيش قطعة تترتب.'; return false; }
-    if (!(plan.count > 1)) { $('packInfo').textContent = 'اللوح مبياخدش غير القطعة دي — مفيش نسخ تتحط.'; return false; }
+    if (!(plan.count > 1)) {
+      $('packInfo').textContent = 'اللوح مبياخدش غير القطعة دي بفراغ ' + fmt(plan.gap, 0) +
+        ' مم — مفيش نسخ تتحط.';
+      return false;
+    }
     pushUndo('املأ اللوح');
-    var src = plan.piece.o;
-    var pw = plan.piece.w, ph = plan.piece.h;
-    var made = 0, c, r;
+    var src = plan.piece.o, made = [], bad = [];
+    var cw = plan.cw, ch = plan.ch, r, c;
+    /* the piece he already has takes the first cell, turned the same way as the rest:
+       a turned copy is a turned contour in the export, not a swapped box */
+    if (plan.rot) src.rot = (((src.rot || 0) + 90) % 360);
     for (r = 0; r < plan.rows; r++) {
       for (c = 0; c < plan.cols; c++) {
-        var X = plan.edge + c * ((plan.rot ? ph : pw) + plan.gap);
-        var Y = plan.edge + r * ((plan.rot ? pw : ph) + plan.gap);
+        var X = plan.edge + c * (cw + plan.gap);
+        var Y = plan.edge + r * (ch + plan.gap);
+        var o;
         if (c === 0 && r === 0) {
-          /* the first cell is the piece he already has */
-          if (plan.rot) src.rot = ((src.rot || 0) + 90) % 360;
-          var e0 = extentOf(src);
-          src.x = Math.round(((src.x || 0) + X - e0[0]) * 1000) / 1000;
-          src.y = Math.round(((src.y || 0) + Y - e0[1]) * 1000) / 1000;
-          made++;
-          continue;
+          o = src;
+        } else {
+          o = cloneObject(src);
+          o.rot = src.rot; o.x = 0; o.y = 0;
+          doc.objects.push(o);
         }
-        var cp = cloneObject(src);
-        cp.rot = src.rot;
-        cp.x = 0; cp.y = 0;
-        doc.objects.push(cp);
-        /* place it, then read the box back and correct: the transform's own offset is not
-           something to reason about twice, and a cell that misses must not stay missed */
-        var e1 = extentOf(cp);
-        cp.x = Math.round((X - e1[0]) * 1000) / 1000;
-        cp.y = Math.round((Y - e1[1]) * 1000) / 1000;
-        made++;
+        /* place it, then read the box back: the transform's own offset is not something
+           to reason about twice, and a cell that misses must not stay missed */
+        var e = extentOf(o);
+        o.x = Math.round(((o.x || 0) + X - e[0]) * 1000) / 1000;
+        o.y = Math.round(((o.y || 0) + Y - e[1]) * 1000) / 1000;
+        made.push({ o: o, X: X, Y: Y });
       }
     }
-    /* read it back: a fill that did not land must not be reported as one */
-    var bad = 0, last = null;
-    doc.objects.forEach(function (o) {
-      if (!o.result) return;
-      var e = extentOf(o);
-      if (e[0] < -0.05 || e[1] < -0.05 || e[2] > plan.W + 0.05 || e[3] > plan.H + 0.05) bad++;
-      last = e;
+    /* read every copy back from the document: the count on the button is the count that
+       lands, in the cell it was planned for, at the size the export will write */
+    made.forEach(function (it, k) {
+      var e = extentOf(it.o);
+      if (Math.abs(e[0] - it.X) > 0.06 || Math.abs(e[1] - it.Y) > 0.06 ||
+          Math.abs((e[2] - e[0]) - cw) > 0.08 || Math.abs((e[3] - e[1]) - ch) > 0.08 ||
+          e[0] < -0.05 || e[1] < -0.05 || e[2] > plan.W + 0.05 || e[3] > plan.H + 0.05) {
+        bad.push({ k: k, name: it.o.name || ('كائن ' + it.o.id), e: e, X: it.X, Y: it.Y });
+      }
     });
+    if (bad.length || made.length !== plan.count) {
+      doUndo();
+      if (redoStack.length) redoStack.pop();
+      updateObjList(); updateLayers(); updateProps(); sel = -1; showSel(); render();
+      $('packInfo').textContent = 'الحشو مش اتحقق: ' + (made.length !== plan.count
+        ? ('اتحط ' + made.length + ' من ' + plan.count + ' نسخة')
+        : (bad.length + ' نسخة ما وصلتش مكانها — أولها «' + bad[0].name + '»')) +
+        ' — رجّعت الرسم زي ما كان.';
+      window.__fill = null;
+      return false;
+    }
     updateObjList(); updateLayers(); updateProps(); sel = -1; showSel(); render(); autoSaveSoon();
-    $('packInfo').textContent = 'اتحط ' + made + ' نسخة على اللوح بفراغ ' + fmt(plan.gap, 0) + ' مم' +
-      (bad ? ' — ' + bad + ' قطعة طلعت بره اللوح!' : ' — كلها جوه اللوح.') + ' Ctrl+Z يرجّع.';
+    $('packInfo').textContent = 'اتحط ' + made.length + ' نسخة على اللوح بفراغ ' + fmt(plan.gap, 0) + ' مم (' +
+      plan.cols + '×' + plan.rows + (plan.rot ? ' والقطعة متلفّتة 90°' : '') +
+      ') — كلها جوه اللوح. Ctrl+Z يرجّع.';
+    window.__fill = { count: made.length, cols: plan.cols, rows: plan.rows, rot: plan.rot,
+      gap: plan.gap, edge: plan.edge, cw: cw, ch: ch, straight: plan.straight, turned: plan.turned,
+      boxes: made.map(function (it) {
+        var e = extentOf(it.o);
+        return [Math.round(e[0] * 1000) / 1000, Math.round(e[1] * 1000) / 1000,
+                Math.round(e[2] * 1000) / 1000, Math.round(e[3] * 1000) / 1000];
+      }) };
     return true;
   }
   window.__fillSheet = fillSheet;
@@ -12542,7 +12607,13 @@ return restoreContour(c);
     e.stopPropagation();
     var box = $('packBox');
     box.hidden = !box.hidden;
-    if (!box.hidden) placePop(box, $('packBtn'));
+    if (!box.hidden) {
+      placePop(box, $('packBtn'));
+      /* the count has to be on the button the moment the box opens, not only after he
+         touches a field: a button that does not say what it will do is the thing he
+         complained about */
+      try { packPreview(); } catch (e) { }
+    }
   });
   if ($('packGo')) $('packGo').addEventListener('click', function () { packSheet(); });
   if ($('packFill')) $('packFill').addEventListener('click', function () { fillSheet(); });
@@ -12820,12 +12891,19 @@ return restoreContour(c);
       if (aoAdopt && aoAdopt.result && aoAdopt.result.contours) {
         result = aoAdopt.result;
         if (typeof idxInvalidate === 'function') idxInvalidate();
-      } else if (!drawingTool) return;
-      pushUndo('شكل جديد'); shapeUndoDone = true;   /* the empty document, before the object exists */
-      result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
-      pendingPrevActive = null;
-      pendingNewObj = addObject('draw', 'شكل مرسوم', result);
-      $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+      } else if (!drawingTool) {
+        /* nothing is active: this is a click on the sheet, and it has to reach the piece
+           under the cursor. An empty result keeps the hit tests safe; this branch used to
+           return here, so the first click after clearing the selection did nothing at all. */
+        result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+        sel = -1; selNode = -1;
+      } else {
+        pushUndo('شكل جديد'); shapeUndoDone = true;   /* the empty document, before the object exists */
+        result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+        pendingPrevActive = null;
+        pendingNewObj = addObject('draw', 'شكل مرسوم', result);
+        $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+      }
     }
     /* a shape tool draws into its own object. Before this, line, rectangle and circle
        appended to whatever object was selected, so the shape landed inside a piece he
@@ -13541,11 +13619,11 @@ return restoreContour(c);
     if (!result || !result.contours.length) return;
     var one = doc.objects.length <= 1 && objPlain(activeObj());
     var svg = CNCEngine.buildSVG(one ? result.contours : boardContours(), {
-      widthMM: result.bbox[2], heightMM: result.bbox[3],
+      widthMM: bboxW(result.bbox), heightMM: bboxH(result.bbox),
       title: (imgName || 'CNC') + ' — ' + modeTag()
     });
     saveBlob(new Blob([svg], { type: 'image/svg+xml' }),
-      exportBase() + '_' + modeTag() + '_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.svg');
+      exportBase() + '_' + modeTag() + '_' + Math.round(bboxW(result.bbox)) + 'x' + Math.round(bboxH(result.bbox)) + '.svg');
   });
   $('saveProject').addEventListener('click', function () {
     if (!result || !result.contours.length) return;
@@ -13570,7 +13648,7 @@ return restoreContour(c);
     var c = CNCEngine.heightCanvas(result);
     if (!c) return;
     c.toBlob(function (blob) {
-      saveBlob(blob, imgName + '_height_' + Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.png');
+      saveBlob(blob, imgName + '_height_' + Math.round(bboxW(result.bbox)) + 'x' + Math.round(bboxH(result.bbox)) + '.png');
     }, 'image/png');
   });
 
@@ -14128,8 +14206,8 @@ return restoreContour(c);
         P3.fromFile = fromFile;
         var f = CNCEngine.buildHeightField(srcContours, {
           mode: mode,
-          widthMM: whole ? doc.board.w : (P3.fileBox ? P3.fileBox[0] : result.bbox[2]),
-          heightMM: whole ? doc.board.h : (P3.fileBox ? P3.fileBox[1] : result.bbox[3]),
+          widthMM: whole ? doc.board.w : (P3.fileBox ? P3.fileBox[0] : bboxW(result.bbox)),
+          heightMM: whole ? doc.board.h : (P3.fileBox ? P3.fileBox[1] : bboxH(result.bbox)),
           thickness: parseFloat($('thickness').value) || 18,
           bit: parseFloat($('bit').value) || 3,
           tipFlat: parseFloat($('tipflat').value),
@@ -14878,6 +14956,9 @@ return restoreContour(c);
      and its panel full, so he could not tell what was selected. Clearing means clearing. */
   function clearObjectSelection(msg) {
     selSet.length = 0; sel = -1; selNode = -1;
+    /* the object multi-selection is part of the selection: leaving it behind kept the
+       pieces lit in the list and the arrange row on screen after he clicked empty space */
+    selIds.length = 0;
     doc.activeId = null; result = null;
     if (typeof updateObjList === 'function') updateObjList();
     if (typeof updateProps === 'function') updateProps();
@@ -14980,6 +15061,14 @@ return restoreContour(c);
   }
   window.__alignObjects = function (kind) { var o = selectedObjects(); if (o.length >= 2) alignObjects(kind, o); return o.length; };
   window.__selIds = function () { return selIds.slice(); };
+  window.__selectObj = function (id, add) { selectObject(id, !!add); return selIds.slice(); };
+  window.__cleanPage = function () {
+    doc.objects.length = 0; doc.activeId = null; undoStack.length = 0; redoStack.length = 0;
+    selIds.length = 0; selSet.length = 0; sel = -1; result = null;
+    if (typeof updateObjList === 'function') updateObjList();
+    if (typeof showSel === 'function') showSel();
+    render(); return doc.objects.length;
+  };
   function distributeSel(axis) {
     var list = selList();
     if (list.length < 3) { $('editHint').textContent = 'التوزيع محتاج ٣ قطع أو أكتر.'; return; }
@@ -15009,6 +15098,209 @@ return restoreContour(c);
     overlayNow();
     $('editHint').textContent = 'اتوزّعت ' + items.length + ' قطعة بفراغ ' + fmt(gap, 1) + ' مم.';
   }
+  /* ---------- stage 2 slice 2: even spacing, centring, a gap readout ----------
+     Every one of these reads a piece's box from its own points through its own
+     transform (extentOf) — the same geometry the DXF is written from — so the number
+     it reports is the number the file will have. */
+  function r3mm(v) { return Math.round(v * 1000) / 1000; }
+
+  /* equal gaps between pieces, the two ends staying where he put them */
+  function equalSpacing(axis) {
+    var objs = selectedObjects();
+    if (objs.length < 3) {
+      $('editHint').textContent = 'المسافات المتساوية محتاجة ٣ قطع أو أكتر — المختار ' + objs.length +
+        '. اختار القطع بـ Ctrl+كليك من القايمة أو بمستطيل.';
+      return false;
+    }
+    var items = objs.map(function (o) { return { o: o, e: extentOf(o) }; });
+    items.sort(function (a, b) { return axis === 'h' ? (a.e[0] - b.e[0]) : (a.e[1] - b.e[1]); });
+    var n = items.length, k;
+    var first = items[0].e, last = items[n - 1].e;
+    var span = axis === 'h' ? (last[2] - first[0]) : (last[3] - first[1]);
+    var sum = 0;
+    items.forEach(function (it) { sum += axis === 'h' ? (it.e[2] - it.e[0]) : (it.e[3] - it.e[1]); });
+    var gap = (span - sum) / (n - 1);
+    pushUndo('مسافات متساوية');
+    var cur = axis === 'h' ? first[2] : first[3];
+    for (k = 1; k < n - 1; k++) {
+      var it = items[k];
+      var want = cur + gap;
+      var d = want - (axis === 'h' ? it.e[0] : it.e[1]);
+      if (axis === 'h') it.o.x = r3mm((it.o.x || 0) + d);
+      else it.o.y = r3mm((it.o.y || 0) + d);
+      cur = want + (axis === 'h' ? (it.e[2] - it.e[0]) : (it.e[3] - it.e[1]));
+    }
+    /* read back: equal gaps or it did not happen */
+    var after = objs.map(function (o) { return extentOf(o); });
+    after.sort(function (a, b) { return axis === 'h' ? (a[0] - b[0]) : (a[1] - b[1]); });
+    var gaps = [], worst = 0;
+    for (k = 1; k < after.length; k++) {
+      var g = axis === 'h' ? (after[k][0] - after[k - 1][2]) : (after[k][1] - after[k - 1][3]);
+      gaps.push(g);
+      worst = Math.max(worst, Math.abs(g - gaps[0]));
+    }
+    updateObjList(); updateProps(); refresh(); render();
+    if (worst > 0.02) {
+      $('editHint').textContent = 'المسافات ما اتساوتش (' + fmt(worst, 2) +
+        ' مم فرق بين أول فراغ وآخره). Ctrl+Z يرجّع.';
+      return false;
+    }
+    $('editHint').textContent = 'المسافات اتساوت ' + (axis === 'h' ? 'أفقياً' : 'رأسياً') + ': ' +
+      fmt(gaps[0], 1) + ' مم بين كل قطعتين (' + n + ' قطع، والطرفين زي ما هما). Ctrl+Z يرجّع.';
+    window.__spacing = { axis: axis, gap: r3mm(gaps[0]), count: n, gaps: gaps.map(r3mm) };
+    return true;
+  }
+
+  /* centre on the board when one piece is picked, on the first-picked piece when more
+     than one is: he picks what moves, then what it lines up against */
+  function centrePiece(which) {
+    var objs = selectedObjects();
+    if (!objs.length) {
+      $('editHint').textContent = 'اختار قطعة الأول — كليك عليها في اللوحة أو في القايمة.';
+      return false;
+    }
+    var anchor = null, i;
+    if (objs.length > 1) {
+      for (i = 0; i < objs.length; i++) if (objs[i].id === selIds[0]) anchor = objs[i];
+      if (!anchor) anchor = objs[0];
+    }
+    var target = anchor ? extentOf(anchor) : [0, 0, doc.board.w, doc.board.h];
+    var tx = (target[0] + target[2]) / 2, ty = (target[1] + target[3]) / 2;
+    pushUndo('توسيط');
+    var moved = 0;
+    objs.forEach(function (o) {
+      if (o === anchor) return;
+      var e = extentOf(o), dx = 0, dy = 0;
+      if (which === 'h' || which === 'both') dx = tx - (e[0] + e[2]) / 2;
+      if (which === 'v' || which === 'both') dy = ty - (e[1] + e[3]) / 2;
+      if (!dx && !dy) return;
+      o.x = r3mm((o.x || 0) + dx);
+      o.y = r3mm((o.y || 0) + dy);
+      moved++;
+    });
+    var worst = 0;
+    objs.forEach(function (o) {
+      var e = extentOf(o);
+      if (which === 'h' || which === 'both') worst = Math.max(worst, Math.abs((e[0] + e[2]) / 2 - tx));
+      if (which === 'v' || which === 'both') worst = Math.max(worst, Math.abs((e[1] + e[3]) / 2 - ty));
+    });
+    updateObjList(); updateProps(); refresh(); render();
+    if (worst > 0.02) {
+      $('editHint').textContent = 'التوسيط ما ظبطش (' + fmt(worst, 2) + ' مم فرق). Ctrl+Z يرجّع.';
+      return false;
+    }
+    var where = anchor ? ('على «' + (anchor.name || ('كائن ' + anchor.id)) + '»') : 'في نص اللوح';
+    $('editHint').textContent = 'اتوسّط ' + moved + ' قطعة ' + where + ' — المركز ' + fmt(tx, 1) + ' ، ' +
+      fmt(ty, 1) + ' مم. Ctrl+Z يرجّع.';
+    window.__centre = { which: which, cx: r3mm(tx), cy: r3mm(ty), moved: moved,
+                        on: anchor ? anchor.id : 0 };
+    return true;
+  }
+
+  /* the gap between two pieces, measured on their outlines rather than on their boxes:
+     two words can sit inside boxes that overlap and still have 8 mm of air between them */
+  function pieceSegs(o) {
+    var out = [];
+    o.result.contours.forEach(function (c) {
+      var pts = [], i;
+      for (i = 0; i + 1 < c.pts.length; i += 2) {
+        var q = objPoint(o, c.pts[i], c.pts[i + 1]);
+        pts.push(q[0], q[1]);
+      }
+      var n = pts.length / 2;
+      if (n < 2) return;
+      for (i = 0; i + 3 < pts.length; i += 2) out.push([pts[i], pts[i + 1], pts[i + 2], pts[i + 3]]);
+      if (c.closed !== false && n > 2) out.push([pts[pts.length - 2], pts[pts.length - 1], pts[0], pts[1]]);
+    });
+    return out;
+  }
+  function boxDist(e, x, y) {
+    var dx = Math.max(e[0] - x, 0, x - e[2]), dy = Math.max(e[1] - y, 0, y - e[3]);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function segNear(e, s, band) {
+    return boxDist(e, s[0], s[1]) <= band || boxDist(e, s[2], s[3]) <= band ||
+           boxDist(e, (s[0] + s[2]) / 2, (s[1] + s[3]) / 2) <= band;
+  }
+  function ptSeg(px, py, s) {
+    var ux = s[2] - s[0], uy = s[3] - s[1];
+    var L = ux * ux + uy * uy;
+    var t = L > 1e-12 ? ((px - s[0]) * ux + (py - s[1]) * uy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    var qx = s[0] + ux * t, qy = s[1] + uy * t;
+    return { d: Math.hypot(px - qx, py - qy), q: [qx, qy] };
+  }
+  /* the nearest air between two outlines: every vertex of one against every edge of the
+     other, both ways. Edges near the facing side only, so a word with thousands of points
+     does not cost a second of his time. */
+  function nearestOutlines(A, B, ea, eb) {
+    var sa = pieceSegs(A), sb = pieceSegs(B);
+    var band = Math.max(0, Math.max(ea[0] - eb[2], eb[0] - ea[2], ea[1] - eb[3], eb[1] - ea[3])) + 8;
+    var fa = sa.filter(function (s) { return segNear(eb, s, band); });
+    var fb = sb.filter(function (s) { return segNear(ea, s, band); });
+    if (!fa.length || !fb.length) { fa = sa; fb = sb; }
+    var capped = false;
+    if (fa.length > 900) { fa = fa.filter(function (s, i) { return i % Math.ceil(fa.length / 900) === 0; }); capped = true; }
+    if (fb.length > 900) { fb = fb.filter(function (s, i) { return i % Math.ceil(fb.length / 900) === 0; }); capped = true; }
+    var best = { d: Infinity, p: null }, i, k;
+    for (i = 0; i < fa.length; i++) {
+      for (k = 0; k < fb.length; k++) {
+        var r1 = ptSeg(fa[i][0], fa[i][1], fb[k]);
+        if (r1.d < best.d) best = { d: r1.d, p: [(fa[i][0] + r1.q[0]) / 2, (fa[i][1] + r1.q[1]) / 2] };
+        var r2 = ptSeg(fb[k][0], fb[k][1], fa[i]);
+        if (r2.d < best.d) best = { d: r2.d, p: [(fb[k][0] + r2.q[0]) / 2, (fb[k][1] + r2.q[1]) / 2] };
+      }
+    }
+    if (!isFinite(best.d)) return { d: 0, p: [(ea[0] + eb[2]) / 2, (ea[1] + eb[3]) / 2], capped: false };
+    return { d: best.d, p: best.p, capped: capped };
+  }
+  function gapBetween(A, B) {
+    var ea = extentOf(A), eb = extentOf(B);
+    var dx = Math.max(ea[0] - eb[2], eb[0] - ea[2]);
+    var dy = Math.max(ea[1] - eb[3], eb[1] - ea[3]);
+    var nd = nearestOutlines(A, B, ea, eb);
+    return { dx: dx, dy: dy, d: nd.d, p: nd.p, capped: nd.capped,
+             nameA: A.name || ('كائن ' + A.id), nameB: B.name || ('كائن ' + B.id) };
+  }
+  function gapSentence(g) {
+    var sep;
+    if (g.dx >= 0 && g.dy >= 0) {
+      sep = (g.dx > 0.05 && g.dy > 0.05) ? ('أفقي ' + fmt(g.dx, 1) + ' · رأسي ' + fmt(g.dy, 1))
+          : (g.dx > 0.05 ? ('الفراغ الأفقي ' + fmt(g.dx, 1)) : (g.dy > 0.05 ? ('الفراغ الرأسي ' + fmt(g.dy, 1)) : 'ملامسين'));
+    } else if (g.dx >= 0) sep = 'الفراغ الأفقي ' + fmt(g.dx, 1);
+    else if (g.dy >= 0) sep = 'الفراغ الرأسي ' + fmt(g.dy, 1);
+    else sep = 'متداخلين ' + fmt(-g.dx, 1) + ' × ' + fmt(-g.dy, 1);
+    return sep + ' مم · أقرب مسافة بين الحدّين ' + fmt(g.d, 1) + ' مم' + (g.capped ? ' (تقديري)' : '');
+  }
+  function gapSay() {
+    var objs = selectedObjects();
+    if (objs.length !== 2) {
+      $('editHint').textContent = 'قراءة الفراغ محتاجة قطعتين بالظبط — المختار ' + objs.length + '.';
+      return false;
+    }
+    var g = gapBetween(objs[0], objs[1]);
+    $('editHint').textContent = 'بين «' + g.nameA + '» و«' + g.nameB + '»: ' + gapSentence(g) + '.';
+    window.__gap = { dx: r3mm(g.dx), dy: r3mm(g.dy), d: r3mm(g.d), capped: g.capped };
+    return true;
+  }
+  /* the number he sees in the gap while arranging: no line, no arrows, just the value
+     where the air is */
+  var gapCache = null;
+  window.__gapRead = function () {
+    var objs = selectedObjects();
+    if (objs.length !== 2) { gapCache = null; return null; }
+    var A = objs[0], B = objs[1];
+    var key = [A.id, A.x, A.y, A.rot, A.s, B.id, B.x, B.y, B.rot, B.s].join('|');
+    if (!gapCache || gapCache.key !== key) gapCache = { key: key, g: gapBetween(A, B) };
+    var g = gapCache.g;
+    if (!isFinite(g.d)) return null;
+    var sp = worldToScreen(g.p[0], g.p[1]);
+    return { text: fmt(g.d, 1) + ' مم', sx: sp[0], sy: sp[1], d: g.d, dx: g.dx, dy: g.dy };
+  };
+  window.__equalSpacing = equalSpacing;
+  window.__centrePiece = centrePiece;
+  window.__gapSay = gapSay;
+
   /* pack the selected pieces onto the bed, shelf by shelf */
   function nestSelection() {
     if (!result || !result.contours) return;
@@ -15069,6 +15361,12 @@ return restoreContour(c);
     if ($(p[0])) $(p[0]).addEventListener('click', function () { alignSel(p[1]); });
   });
   if ($('alDist')) $('alDist').addEventListener('click', function () { distributeSel('h'); });
+  if ($('ctH')) $('ctH').addEventListener('click', function () { centrePiece('h'); });
+  if ($('ctV')) $('ctV').addEventListener('click', function () { centrePiece('v'); });
+  if ($('ctBoth')) $('ctBoth').addEventListener('click', function () { centrePiece('both'); });
+  if ($('spH')) $('spH').addEventListener('click', function () { equalSpacing('h'); });
+  if ($('spV')) $('spV').addEventListener('click', function () { equalSpacing('v'); });
+  if ($('gapBtn')) $('gapBtn').addEventListener('click', function () { gapSay(); });
   window.__alignRowShown = function () { return $('alignRow') && !$('alignRow').hidden; };
 
   window.__perf = function (n) {
@@ -15294,6 +15592,26 @@ return restoreContour(c);
         g.fillStyle = dimInk;
         g.fillText(label, mx, my);
       }
+      g.restore();
+    }
+
+    /* gap between the two picked pieces: the number where the air is, no line and no
+       arrows — a dimension line would have to be read, a number just gets read */
+    var gp = window.__gapRead ? window.__gapRead() : null;
+    if (gp) {
+      g.save();
+      g.font = (11 * uiPx()) + 'px "Segoe UI",Tahoma,sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      var lab = gp.text;
+      var lw = g.measureText(lab).width + 12;
+      g.globalAlpha = 0.94;
+      g.fillStyle = ink('--panel');
+      g.fillRect(gp.sx - lw / 2, gp.sy - 10, lw, 20);
+      g.globalAlpha = 1;
+      g.strokeStyle = ink('--accent'); g.lineWidth = 1;
+      g.strokeRect(Math.round(gp.sx - lw / 2) + 0.5, Math.round(gp.sy - 10) + 0.5, Math.round(lw), 20);
+      g.fillStyle = ink('--ink');
+      g.fillText(lab, gp.sx, gp.sy);
       g.restore();
     }
 
