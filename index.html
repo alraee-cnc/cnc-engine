@@ -368,6 +368,8 @@
     font-size:calc(11.5 * var(--u)); min-height:var(--ctl-h); border-bottom:1px solid var(--line)}
   .objrow:last-child{border-bottom:0}
   .objrow.on{background:var(--sel)}
+  .objrow.is-hidden .nm{opacity:.45; font-style:italic}
+  .objrow.is-hidden .cnt{opacity:.4}
   .objrow:hover{background:var(--tint6)}
   .objrow .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer}
   .objrow input.nm{border:1px solid transparent; background:transparent; color:inherit; font:inherit;
@@ -4738,7 +4740,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='1384f41dee23c54e';</script>
+<script>window.__BUILD='5254e7272c49bfa2';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4754,11 +4756,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   window.addEventListener('keydown', function (e) { if (KEYB) { try { KEYB(e); } catch (err) { } } });
   var view = $('view'), ctx = view.getContext('2d');
   var img = null, imgName = '', gray = null, srcData = null, dxfText = null, result = null, busy = false, srcKind = null, freshDXF = false, cvPromise = null;
+  var freshSource = false;            /* a just-loaded file: the next result becomes a new object */
   var selSet = [];              // multi-selection: indices into result.contours
 
   /* ---------- loading: image or DXF ---------- */
   function loadFile(file) {
     if (!file) return;
+    freshSource = true;
     var name = file.name || 'drawing';
     var isDXF = /\.dxf$/i.test(name);
     imgName = name.replace(/\.[^.]+$/, '');
@@ -6119,9 +6123,19 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       if (w > 0 && h > 0) { doc.board.w = w; doc.board.h = h; fitView(); render(); autoSaveSoon(); }
     });
   });
-  if ($('boardw')) $('boardw').addEventListener('change', function () {
+  /* the pair is read from the two fields every time either one is committed, and the
+     readout is written from the same place: before this only the width had a handler,
+     so a height edit sat in the input until the next width edit pushed it through, and
+     the number in the status bar was the input, not the sheet */
+  function applyBoardFromInputs() {
     var w = parseFloat($('boardw').value), h = parseFloat($('boardh').value);
-    if (w > 0 && h > 0) { doc.board.w = w; doc.board.h = h; fitView(); render(); }
+    if (!(w > 0) || !(h > 0)) { updateBoardInfo(); return; }
+    doc.board.w = w; doc.board.h = h;
+    fitView(); render(); updateBoardInfo(); autoSaveSoon();
+  }
+  window.__applyBoard = applyBoardFromInputs;
+  if ($('boardw')) ['boardw', 'boardh'].forEach(function (id) {
+    $(id).addEventListener('change', applyBoardFromInputs);
   });
   if ($('editHint')) setEditTool('select');
   txtFillFonts();
@@ -7228,7 +7242,9 @@ return restoreContour(c);
       $('stats').innerHTML = '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
         'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
         fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول، ' +
-        'فكل الخطوط اتشالت كخطوط قصيرة. اكتب مقاس أكبر في الخانتين (200 مم مثلاً) ودوس «حوّل الرسمة» تاني. ' +
+        'فكل الخطوط اتشالت كخطوط قصيرة. اكتب مقاس أكبر في الخانتين (' +
+        Math.max(20, Math.ceil(Math.max(r.bbox ? r.bbox[2] : 0, r.bbox ? r.bbox[3] : 0) * 2 / 10) * 10) +
+        ' مم مثلاً، أكبر من المقاس الحالي) ودوس «حوّل الرسمة» تاني. ' +
         'مفيش ملف اتصدّر.</div>';
       if (typeof updateLayers === 'function') updateLayers();
       if (typeof updateStatus === 'function') updateStatus();
@@ -7299,7 +7315,8 @@ return restoreContour(c);
       html += '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
         'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
         fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول. ' +
-        'اكتب مقاس أكبر (200 مم مثلاً) في الخانتين ودوس «حوّل الرسمة» تاني. مفيش ملف اتصدّر.</div>';
+        'اكتب مقاس أكبر (' + Math.max(20, Math.ceil(Math.max(r.bbox ? r.bbox[2] : 0, r.bbox ? r.bbox[3] : 0) * 2 / 10) * 10) +
+        ' مم مثلاً، أكبر من المقاس الحالي) في الخانتين ودوس «حوّل الرسمة» تاني. مفيش ملف اتصدّر.</div>';
     }
     if (r.bit.thinCount) {
       html += '<div class="note">' + r.bit.thinCount + ' خط أرفع من البنطة ' + bit + ' مم. لو هتشتغل ببنطة ' +
@@ -7373,14 +7390,17 @@ return restoreContour(c);
       '<input id="ndW" type="number" min="50" step="10" value="' + bw + '"></div>' +
       '<div class="row"><label>طول اللوح (مم)</label>' +
       '<input id="ndH" type="number" min="50" step="10" value="' + bh + '"></div>' +
-      '<div class="hintline">مقاسات شائعة: <button class="mini" data-nd="1220,2440">1220 × 2440</button> ' +
-      '<button class="mini" data-nd="1350,3000">1350 × 3000</button> ' +
-      '<button class="mini" data-nd="600,400">600 × 400</button></div>', 'ابدأ', function () {
+      '<div class="hintline">مقاسات شائعة: <button class="mini" data-nd="1220,2440"><bdi dir="ltr">1220 × 2440</bdi></button> ' +
+      '<button class="mini" data-nd="1350,3000"><bdi dir="ltr">1350 × 3000</bdi></button> ' +
+      '<button class="mini" data-nd="600,400"><bdi dir="ltr">600 × 400</bdi></button></div>', 'ابدأ', function () {
         var w = parseFloat(($('ndW') || {}).value), h = parseFloat(($('ndH') || {}).value);
+        newDoc();
+        /* the inputs alone were not enough: the document kept the old sheet while the
+           fields showed the new one, so «ابدأ» on a preset gave the previous board */
         if (w > 0) $('boardw').value = w;
         if (h > 0) $('boardh').value = h;
-        updateBoardInfo();
-        newDoc();
+        if (typeof applyBoardFromInputs === 'function') applyBoardFromInputs();
+        else updateBoardInfo();
       });
     Array.prototype.forEach.call(document.querySelectorAll('#dlgM [data-nd]'), function (b) {
       b.onclick = function () {
@@ -7545,8 +7565,11 @@ return restoreContour(c);
     else { render(); }
   }
   function syncActive() {
-    var o = activeObj();
-    if (!o) o = addObject(srcKind === 'dxf' ? 'dxf' : 'trace', imgName || 'رسمة', result);
+    /* importing a file used to land in whatever object was selected, so placing a word
+       and then importing a picture replaced the word and kept its name. A new source
+       file now adds an object of its own. */
+    var o = freshSource ? null : activeObj();
+    if (!o) { o = addObject(srcKind === 'dxf' ? 'dxf' : 'trace', imgName || 'رسمة', result); freshSource = false; }
     o.result = result;
     result.objId = o.id;
     if (!o.name || o.name === 'رسمة' || /^كائن /.test(o.name)) o.name = imgName || o.name;
@@ -7605,7 +7628,8 @@ return restoreContour(c);
     lock: '<rect x="4" y="7" width="8" height="6" rx="1"/><path d="M6 7V5.2a2 2 0 0 1 4 0V7"/>',
     unlock: '<rect x="4" y="7" width="8" height="6" rx="1"/><path d="M6 7V5.2a2 2 0 0 1 4-.6"/>',
     dxf: '<path d="M4.2 2h4.6l3 3v9H4.2z"/><path d="M8.8 2v3h3"/>',
-    del: '<path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/>'
+    del: '<path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/>',
+    dup: '<rect x="2.4" y="2.4" width="8" height="8" rx="1"/><path d="M5.6 13.6h8v-8"/>'
   };
   function icoSvg(k) { return '<svg viewBox="0 0 16 16">' + (ICONS[k] || '') + '</svg>'; }
   function icoBtn(k, title, off, fn) {
@@ -7785,10 +7809,15 @@ return restoreContour(c);
     }
     doc.objects.forEach(function (o, i) {
       var row = document.createElement('div');
-      row.className = 'objrow orow' + (o.id === doc.activeId ? ' on' : '');
+      row.className = 'objrow orow' + (o.id === doc.activeId ? ' on' : '') + (o.visible === false ? ' is-hidden' : '');
+      row.title = o.name + (o.visible === false ? ' — مخفي' : '');
       var nm = document.createElement('input');
       nm.className = 'nm'; nm.value = o.name; nm.title = o.name;
-      nm.onchange = function () { o.name = nm.value || o.name; updateObjList(); autoSaveSoon(); };
+      nm.onchange = function () {
+        o.name = nm.value || o.name;
+        nm.title = o.name; row.title = o.name;      /* the tooltip used to keep the old name */
+        updateObjList(); autoSaveSoon();
+      };
       nm.onclick = function (e) { e.stopPropagation(); selectObject(o.id); };
       var cnt = document.createElement('span');
       cnt.className = 'cnt';
@@ -7797,6 +7826,11 @@ return restoreContour(c);
         function (e) { e.stopPropagation(); o.visible = !o.visible; updateObjList(); render(); autoSaveSoon(); });
       var lock = icoBtn(o.locked ? 'lock' : 'unlock', o.locked ? 'فك القفل' : 'قفل', !o.locked,
         function (e) { e.stopPropagation(); o.locked = !o.locked; updateObjList(); autoSaveSoon(); });
+      var dup = icoBtn('dup', 'نسخة من الكائن', true, function (e) {
+        e.stopPropagation();
+        selectObject(o.id);
+        if (typeof duplicateObj === 'function') duplicateObj();
+      });
       var del = icoBtn('del', 'امسح الكائن', true, function (e) {
         e.stopPropagation();
         doc.objects = doc.objects.filter(function (x) { return x.id !== o.id; });
@@ -7804,7 +7838,8 @@ return restoreContour(c);
           var a = activeObj(); result = a ? a.result : null; }
         updateObjList(); showSel(); render(); autoSaveSoon();
       });
-      row.appendChild(nm); row.appendChild(cnt); row.appendChild(eye); row.appendChild(lock); row.appendChild(del);
+      row.appendChild(nm); row.appendChild(cnt); row.appendChild(eye); row.appendChild(lock);
+      row.appendChild(dup); row.appendChild(del);
       row.onclick = function (e) { selectObject(o.id, !!(e && (e.shiftKey || e.ctrlKey || e.metaKey))); };
       box.appendChild(row);
     });
@@ -7950,6 +7985,7 @@ return restoreContour(c);
   /* ---------- preview + editing ---------- */
   var cam = { z: 1, tx: 0, ty: 0 };
   var sel = -1, drag = null, hoverNode = -1, hoverContour = -1;
+  var pendingNewObj = null, pendingPrevActive = null;   /* a shape tool's own object, dropped if nothing was drawn */
   var undoStack = [], redoStack = [];
 
   // geometry is y-up everywhere (DXF convention); the screen is y-down
@@ -8444,6 +8480,7 @@ return restoreContour(c);
     if (c.closed !== false) ctx.closePath();
   }
   function render() {
+    if (!doc || !doc.board) return;        /* render can fire while the document is still being built */
     var dpr = window.devicePixelRatio || 1;
     var W = view.clientWidth, H = view.clientHeight;
     if (view.width !== Math.round(W * dpr) || view.height !== Math.round(H * dpr)) {
@@ -8451,11 +8488,22 @@ return restoreContour(c);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = C('--canvas'); ctx.fillRect(0, 0, W, H);
-    if (!result || !result.contours || !result.contours.length) {
+    var actNow = activeObj(), actHidden = !!(actNow && actNow.visible === false);
+    if (!result || !result.contours || !result.contours.length || actHidden) {
       $('zoomInfo').textContent = '';
       // the sheet is always there: a blank document is a sheet, not an empty canvas
       drawSheet();
       if (showGrid) drawGrid();
+      /* hiding the object he is on used to leave it painted, because the sheet is drawn
+         from the active result: hide only reached the export */
+      doc.objects.forEach(function (o) {
+        if (o.id === doc.activeId || !o.visible || !o.result || !o.result.contours) return;
+        ctx.beginPath();
+        o.result.contours.forEach(function (c) {
+          contourPath(c, function (px, py) { var t = objPoint(o, px, py); return worldToScreen(t[0], t[1]); }, cam.z);
+        });
+        ctx.strokeStyle = geo('ghost'); ctx.lineWidth = 1; ctx.stroke();
+      });
       penDraw();
       return;
     }
@@ -12339,6 +12387,29 @@ return restoreContour(c);
       addObject('draw', 'شكل مرسوم', result);
       $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
     }
+    /* a shape tool draws into its own object. Before this, line, rectangle and circle
+       appended to whatever object was selected, so the shape landed inside a piece he
+       was not looking at and the page looked untouched. A locked or hidden selection
+       gets a new object too: drawing into something he cannot see is the same as not
+       drawing at all. */
+    if (drawingTool && (editTool === 'line' || editTool === 'arc' || editTool === 'rect' ||
+        editTool === 'circle' || editTool === 'ellipse' || editTool === 'dim')) {
+      var ao0 = activeObj();
+      var needNew = !ao0 || !ao0.result || !ao0.result.contours || ao0.result.contours.length > 0 ||
+                    ao0.visible === false || ao0.locked;
+      if (needNew) {
+        var freshRes = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+        pendingPrevActive = ao0 ? ao0.id : null;
+        var no = addObject('draw', 'شكل مرسوم', freshRes);
+        pendingNewObj = no;
+        result = freshRes; sel = -1; selNode = -1;
+        $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+        $('editHint').textContent = ao0 && ao0.visible === false
+          ? 'الكائن اللي كنت عليه مخفي — الشكل الجديد في كائن لوحده.'
+          : (ao0 && ao0.locked ? 'الكائن اللي كنت عليه مقفول — الشكل الجديد في كائن لوحده.'
+            : 'الشكل الجديد في كائن لوحده — اللي قبله ما اتغيرش.');
+      }
+    }
     var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
     if (drawingTool) w = snapWorld(w);
     // Shift is the selection modifier now, so panning is middle or right button only
@@ -12739,6 +12810,17 @@ return restoreContour(c);
     view.style.cursor = hoverNode >= 0 ? 'grab' : (hoverContour >= 0 ? 'pointer' : 'default');
     render();
   });
+  /* a click with no shape behind it must not leave an empty object in his list */
+  function dropPendingIfEmpty() {
+    var pn = pendingNewObj; pendingNewObj = null;
+    if (!pn) return;
+    if (pn.result && pn.result.contours && pn.result.contours.length) return;
+    doc.objects = doc.objects.filter(function (x) { return x.id !== pn.id; });
+    doc.activeId = pendingPrevActive;
+    var a = activeObj(); result = a ? a.result : null;
+    pendingPrevActive = null;
+    updateObjList(); showSel(); render();
+  }
   window.addEventListener('mouseup', function () {
     penDrag = null;
     if (drawDown) {
@@ -12750,6 +12832,7 @@ return restoreContour(c);
         if (editTool === 'rect') drawRect(da, dl.w);
         else if (editTool === 'circle') drawCircle(da, dl.w);
         else if (editTool === 'line') drawLine(da, dl.w);
+        pendingNewObj = null;
         render();
         return;
       }
@@ -12760,6 +12843,7 @@ return restoreContour(c);
       updateProps(); updateObjList(); refresh(); autoSaveSoon();
     }
     if (drag && drag.type === 'obj') { if (!drag.moved) undoStack.pop(); updBtns(); autoSaveSoon(); }
+    dropPendingIfEmpty();
     if (drag && (drag.type === 'node' || (drag.type === 'move' && drag.moved))) {
       refresh();
     } else if (drag && drag.type === 'move') {
@@ -12767,6 +12851,32 @@ return restoreContour(c);
     }
     drag = null;
   });
+  /* the editor listens to the mouse; a finger or a stylus arrives as touch events, and
+     without this the tools do nothing on a tablet. Translate them into the mouse events
+     the tools already understand, and stop the browser's own compatibility copies so a
+     single drag never counts twice. */
+  (function () {
+    var touching = false;
+    function mev(type, t) {
+      view.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true,
+        clientX: t.clientX, clientY: t.clientY, button: 0, buttons: type === 'mouseup' ? 0 : 1 }));
+    }
+    view.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      touching = true; e.preventDefault(); mev('mousedown', e.touches[0]);
+    }, { passive: false });
+    view.addEventListener('touchmove', function (e) {
+      if (!touching || e.touches.length !== 1) return;
+      e.preventDefault(); mev('mousemove', e.touches[0]);
+    }, { passive: false });
+    view.addEventListener('touchend', function (e) {
+      if (!touching) return;
+      touching = false; e.preventDefault();
+      var t = (e.changedTouches && e.changedTouches[0]) || { clientX: 0, clientY: 0 };
+      mev('mouseup', t);
+    }, { passive: false });
+    view.addEventListener('touchcancel', function () { touching = false; });
+  })();
   view.addEventListener('dblclick', function (e) {
     if (!result || sel < 0) return;
     var sp0 = localPos(e), w0 = screenToLocal(sp0[0], sp0[1]);
@@ -12905,7 +13015,7 @@ return restoreContour(c);
     if (bedOut.n) {
       $('editHint').innerHTML = 'وقف قبل التصدير · ' + bedOutMsg(bedOut);
       $('stats').insertAdjacentHTML('afterbegin', '<div class="note">' + bedOutMsg(bedOut) + ' الملف ماتصدّرش لسه.</div>');
-      askDialog('الشكل بره اللوح', bedOutMsg(bedOut) + ' تصدّر زي ما هو؟', 'صدّر زي ما هو', writeDxf);
+      askDialogHTML('الشكل بره اللوح', bedOutMsg(bedOut) + ' تصدّر زي ما هو؟', 'صدّر زي ما هو', writeDxf);
       return;
     }
     writeDxf();
@@ -14821,7 +14931,7 @@ return restoreContour(c);
     var k = el.getAttribute('data-key');
     if (k) {
       var s = document.createElement('span');
-      s.className = 'tk'; s.textContent = k;
+      s.className = 'tk'; s.textContent = '· ' + k;
       tip.appendChild(s);
     }
     tip.style.display = 'block';
