@@ -427,6 +427,12 @@
     padding:0 calc(8 * var(--u)); background:var(--panel); border-top:1px solid var(--line);
     font-size:calc(11 * var(--u)); color:var(--muted); direction:ltr; overflow:hidden; white-space:nowrap}
   .statusbar .sbhint{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; direction:rtl; text-align:left}
+  /* the status bar is one line and cuts long messages at the right edge, so a number
+     at the end of a sentence ("the depth this size allows: 0.02 mm") was never on
+     screen. Anything that does not fit is repeated in full just above the bar. */
+  #hintBubble{position:fixed; right:14px; bottom:40px; max-width:min(760px,92vw); background:var(--panel); border:1px solid var(--line);
+    box-shadow:0 6px 22px rgba(0,0,0,.18); border-radius:9px; padding:9px 12px; direction:rtl; text-align:right;
+    font-size:calc(12 * var(--u)); line-height:1.7; color:var(--ink); z-index:90; display:none; cursor:pointer}
   .statusbar .sb-r{flex:none; display:flex; align-items:center; gap:calc(10 * var(--u))}
   .statusbar .sb{display:flex; align-items:center; gap:calc(4 * var(--u))}
   .statusbar .sb b{color:var(--ink2); font-weight:600; font-variant-numeric:tabular-nums}
@@ -1099,6 +1105,10 @@
               <div class="row"><label>الارتفاع</label><input id="pH" type="number" step="1" min="0.5">
                 <button class="ib" id="pRatio" title="النسبة مقفولة — العرض والارتفاع بيتحركوا مع بعض. دوس عشان تمطّ اتجاه واحد لوحده">🔗</button></div>
               <div class="row"><label>الدوران</label><input id="pR" type="number" step="1"></div>
+              <div class="row"><label title="مقاس الرسمة كله بالعرض — الارتفاع بيتحرك بالنسبة">مقاس الرسمة</label>
+                <input id="scaleTo" type="number" min="1" step="10" title="العرض المطلوب بالمليمتر">
+                <button class="mini" id="pScale" title="كبّر أو صغّر الرسمة كلها لنفس المقاس">طبّق</button>
+              </div>
               <div class="acts">
                 <button class="mini" id="pDup" title="Ctrl+D">نسخة</button>
                 <button class="mini" id="pBeside" title="نسخة تانية على نفس اللوح، بمسافة البنطة بينهم">جنبها</button>
@@ -5489,7 +5499,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='ffac4bb6342df66e';</script>
+<script>window.__BUILD='6f76bd2890754501';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -6811,6 +6821,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
   if ($('pDup')) $('pDup').addEventListener('click', duplicateObj);
   if ($('pBeside')) $('pBeside').addEventListener('click', copyBeside);
+  if ($('pScale')) $('pScale').addEventListener('click', scaleDrawing);
   if ($('pFwd')) $('pFwd').addEventListener('click', function () { moveOrder(1); });
   if ($('pBack')) $('pBack').addEventListener('click', function () { moveOrder(-1); });
   [['tWeld', 'union'], ['tSub', 'diff'], ['tInter', 'intersect']].forEach(function (x) {
@@ -8882,6 +8893,23 @@ return restoreContour(c);
     $('pW').value = Math.round((ext[2] - ext[0]) * 10) / 10;
     if ($('pH')) $('pH').value = Math.round((ext[3] - ext[1]) * 10) / 10;
     lastProps.w = parseFloat($('pW').value); lastProps.h = parseFloat($('pH').value); lastProps.id = o.id;
+    /* the scale box starts at the size the drawing is now, so it reads as a size he
+       can type over instead of an empty field he has to guess a number for */
+    if ($('scaleTo') && document.activeElement !== $('scaleTo')) {
+      var tw0 = 1e9, tw1 = -1e9;
+      doc.objects.forEach(function (q) {
+        if (q.visible === false || !q.result || !q.result.contours || !q.result.contours.length) return;
+        var e3 = objExtent(q);
+        if (e3[0] < tw0) tw0 = e3[0]; if (e3[2] > tw1) tw1 = e3[2];
+      });
+      if (isFinite(tw0) && tw1 > tw0) {
+        var wNow = Math.round((tw1 - tw0) * 10) / 10, st0 = $('scaleTo');
+        /* never overwrite a number he typed: only a box that is empty or still
+           holding the size it was given last time follows the drawing */
+        if (st0.value === '' || (st0._w !== undefined && parseFloat(st0.value) === st0._w)) st0.value = String(wNow);
+        st0._w = wNow;
+      }
+    }
     $('pR').value = Math.round((o.rot || 0) * 10) / 10;
     var rb = $('pRatio');
     if (rb) {
@@ -9019,6 +9047,70 @@ return restoreContour(c);
   /* the second side of a wardrobe is the same part again: put a copy beside this one with
      the bit's width between them, and if it does not fit on the sheet, say so instead of
      dropping it half off the edge */
+  /* ---------- scale the whole drawing to a size he types ----------
+     Redoing a design at another size is one of the two things he said costs him time.
+     The width is the number he knows; the height follows the same factor, so the drawing
+     keeps its shape. After the change the app measures the gaps again and says what
+     V-bit depth the new size actually allows: a V-bit's groove width is 3.464 × depth
+     for a 120° bit, so a drawing whose lines are 6 mm apart can only go 1.73 mm deep. */
+  function scaleDrawing() {
+    var objs = doc.objects.filter(function (o) { return o.visible !== false && o.result && o.result.contours && o.result.contours.length; });
+    if (!objs.length) { $('editHint').textContent = 'مفيش رسمة تكبّرها — استورد رسمة أو ارسم الأول.'; return; }
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    objs.forEach(function (o) {
+      var e = objExtent(o);
+      if (e[0] < x0) x0 = e[0]; if (e[1] < y0) y0 = e[1];
+      if (e[2] > x1) x1 = e[2]; if (e[3] > y1) y1 = e[3];
+    });
+    var w0 = x1 - x0, h0 = y1 - y0;
+    if (!(w0 > 0)) { $('editHint').textContent = 'الرسمة مفيهاش عرض — مش هينفع تتكبّر.'; return; }
+    var want = parseFloat($('scaleTo').value);
+    if (!(want > 0)) { $('editHint').textContent = 'اكتب العرض المطلوب بالمليمتر الأول.'; return; }
+    var k = want / w0;
+    if (Math.abs(k - 1) < 1e-6) { $('editHint').textContent = 'الرسمة عرضها ' + fmt(w0, 1) + ' مم بالفعل — مفيش تغيير.'; return; }
+    pushUndo('تكبير الرسمة');
+    /* the object scales about its own centre, so the corner is put back below */
+    /* read both factors before writing either: objScaleY falls back to s, so
+       writing s first made sy follow the new s and the drawing lost its height
+       twice (220 x 50 came out 110 x 12.5 instead of 110 x 25) */
+    objs.forEach(function (o) { var s0 = objScale(o), sy0 = objScaleY(o); o.s = s0 * k; o.sy = sy0 * k; });
+    /* keep the drawing where it was: shift so its left/bottom corner stays put */
+    var objs2 = doc.objects.filter(function (o) { return o.result && o.result.contours && o.result.contours.length; });
+    var nx0 = Infinity, ny0 = Infinity;
+    objs2.forEach(function (o) { var e = objExtent(o); if (e[0] < nx0) nx0 = e[0]; if (e[1] < ny0) ny0 = e[1]; });
+    objs2.forEach(function (o) { o.x = (o.x || 0) + (x0 - nx0); o.y = (o.y || 0) + (y0 - ny0); });
+    sel = -1; selNode = -1; refresh(); updateObjList(); updateProps(); render(); autoSaveSoon();
+    var e2 = (function () { var a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      objs2.forEach(function (o) { var e = objExtent(o);
+        if (e[0] < a) a = e[0]; if (e[1] < b) b = e[1]; if (e[2] > c) c = e[2]; if (e[3] > d) d = e[3]; });
+      return [a, b, c, d]; })();
+    var line = 'كانت ' + fmt(w0, 1) + ' × ' + fmt(h0, 1) + ' مم → بقت ' + fmt(e2[2] - e2[0], 1) + ' × ' + fmt(e2[3] - e2[1], 1) +
+      ' مم (×' + fmt(k, 3) + ').';
+    var gap = Infinity, touch = false, gapT = 0;
+    try {
+      var pd = precutData();
+      if (isFinite(pd.minGap) && pd.minGap <= 0.05) { touch = true; gapT = pd.minGap; gap = pd.minGapPos; }
+      else if (isFinite(pd.minGap)) gap = pd.minGap;
+    } catch (e) { }
+    function gmm(x) { return fmt(x, x < 1 ? 3 : 2); }
+    if (isFinite(gap)) {
+      if (touch) line += ' في خطين ملزوقين في بعض عند المقاس ده — أقرب مسافة حقيقية بين خطين ';
+      else line += ' أضيق مسافة بين خطين ';
+      line += gmm(gap) + ' مم → أقصى عمق لسن V120 عند المقاس ده ' + gmm(gap / 3.464) + ' مم.';
+    } else if (touch) {
+      line += ' في خطين ملزوقين في بعض عند المقاس ده — مفيش مسافة حقيقية بين خطين تتقاس.';
+    } else {
+      /* the gap search stops measuring past 200 mm to stay quick, so an empty result
+         here means "wider than 200 mm", not "no lines" */
+      line += ' أقرب مسافة بين خطين أكبر من 200 مم — مش هي اللي بتحكم في عمق السن عند المقاس ده.';
+    }
+    /* a drawing that no longer fits the sheet is a piece of wood cut off the edge */
+    if (e2[2] - e2[0] > doc.board.w + 0.01 || e2[3] - e2[1] > doc.board.h + 0.01) {
+      line += ' الرسمة أكبر من اللوح (' + fmt(doc.board.w, 0) + ' × ' + fmt(doc.board.h, 0) + ' مم) — هتطلع بره.';
+    }
+    $('editHint').textContent = line;
+    if ($('scaleTo')) $('scaleTo').value = String(Math.round((e2[2] - e2[0]) * 10) / 10);
+  }
   function copyBeside() {
     var o = activeObj();
     if (!o || !o.result || !o.result.contours || !o.result.contours.length) {
@@ -9493,7 +9585,7 @@ return restoreContour(c);
     var d = { nObj: objs.length, open: 0, narrow: 0, narrowest: Infinity, close: 0, outside: 0, overlap: 0,
               cross: 0, inside: 0, insideWho: '',
               lenM: 0, min: 0, levels: 1, feed: feed, rapid: rapid, plunge: plunge, cut: [], jumps: {},
-              pieces: 0, minGap: Infinity, minEdge: Infinity, layers: {},
+              pieces: 0, minGap: Infinity, minGapPos: Infinity, minEdge: Infinity, layers: {},
               skipped: false };
     objs.forEach(function (o) {
       var cs = o.result.contours;
@@ -9553,7 +9645,22 @@ return restoreContour(c);
       o.result.contours.forEach(function (c) {
         if (c.closed === false || !c.stats || !(c.stats.area > 0)) return;
         var bb3 = c.stats.bbox;
-        plist.push({ o: o, c: c, ext: [bb3[0] + (o.x || 0), bb3[1] + (o.y || 0), bb3[2] + (o.x || 0), bb3[3] + (o.y || 0)] });
+        /* the box has to be the world box, not the stored one: after a scale the
+           stored box is the old size, and the gap search uses this box to decide
+           which pairs are worth measuring at all. A stale box skips the pair that
+           is actually the narrowest, and the depth he is told is wrong. */
+        /* the world points are worked out once here. The gap search used to call
+           objPoint twice per segment comparison, and on a 243-piece panel that made
+           the check take tens of seconds; the points do not move during the search. */
+        var cw0 = 1e9, cw1 = 1e9, cw2 = -1e9, cw3 = -1e9;
+        var wp = [], cp = c.pts;
+        for (var wi = 0; wi + 1 < cp.length; wi += 2) {
+          var w2 = objPoint(o, cp[wi], cp[wi + 1]);
+          wp.push(w2[0], w2[1]);
+          if (w2[0] < cw0) cw0 = w2[0]; if (w2[0] > cw2) cw2 = w2[0];
+          if (w2[1] < cw1) cw1 = w2[1]; if (w2[1] > cw3) cw3 = w2[1];
+        }
+        plist.push({ o: o, c: c, wp: wp, ext: [cw0, cw1, cw2, cw3] });
       });
     });
     plist.forEach(function (p, pi) { p.label = (p.o.name || 'قطعة') + ' #' + (pi + 1); });
@@ -9595,18 +9702,24 @@ return restoreContour(c);
         if (GA.sigKey && GA.sigKey === GB.sigKey) continue;   /* the same line: the duplicate row owns it */
         var ea2 = GA.ext, eb2 = GB.ext;
         var bgap = Math.max(ea2[0] - eb2[2], eb2[0] - ea2[2], ea2[1] - eb2[3], eb2[1] - ea2[3]);
-        if (bgap >= d.minGap || bgap > 200) continue;   /* its box gap is already bigger than the best so far */
+        /* two numbers, not one: the narrowest gap at all (which is zero when two pieces
+           touch) and the narrowest real gap, which is what limits a V-bit's depth. The
+           box gap only rules a pair out when it cannot beat either number. */
+        if (bgap > 200) continue;
+        if (bgap >= d.minGap && bgap >= d.minGapPos) continue;
         var budget = 0;
         {
           {
-            var pa2 = GA.c.pts, pb2 = GB.c.pts;
+            var pa2 = GA.wp, pb2 = GB.wp, bseg = [];
+            for (var n3 = 0; n3 + 3 < pb2.length; n3 += 2) bseg.push([pb2[n3], pb2[n3 + 1], pb2[n3 + 2], pb2[n3 + 3]]);
             for (var m2 = 0; m2 + 3 < pa2.length; m2 += 2) {
-              var A1 = objPoint(GA.o, pa2[m2], pa2[m2 + 1]), A2 = objPoint(GA.o, pa2[m2 + 2], pa2[m2 + 3]);
-              for (var n3 = 0; n3 + 3 < pb2.length; n3 += 2) {
+              var A1 = [pa2[m2], pa2[m2 + 1]], A2 = [pa2[m2 + 2], pa2[m2 + 3]];
+              for (var bi2 = 0; bi2 < bseg.length; bi2++) {
                 if (++budget > 60000) break;
-                var B1 = objPoint(GB.o, pb2[n3], pb2[n3 + 1]), B2 = objPoint(GB.o, pb2[n3 + 2], pb2[n3 + 3]);
-                var dd = segSegDist(A1, A2, B1, B2);
+                var bs2 = bseg[bi2];
+                var dd = segSegDist(A1, A2, [bs2[0], bs2[1]], [bs2[2], bs2[3]]);
                 if (dd < d.minGap) { d.minGap = dd; d.gapWho = [GA.label, GB.label]; }
+                if (dd > 0.05 && dd < d.minGapPos) { d.minGapPos = dd; d.gapPosWho = [GA.label, GB.label]; }
               }
               if (budget > 60000) break;
             }
@@ -9735,7 +9848,7 @@ return restoreContour(c);
       'edge', d.minEdge < bitMM ? 'bad' : '');
     h += pcRow('الوقت تقديري', fmtTime(d.min) + ' · تقديري', '', '');
     $('pcBody').innerHTML = h;
-    window.__pcReport = { pieces: d.pieces, lenM: d.lenM, minGap: d.minGap, minEdge: d.minEdge,
+    window.__pcReport = { pieces: d.pieces, lenM: d.lenM, minGap: d.minGap, minGapPos: d.minGapPos, minEdge: d.minEdge,
                           gapWho: d.gapWho || null, edgeWho: d.edgeWho || null,
                           layers: Object.keys(d.layers), scope: $('pcScope') ? $('pcScope').textContent : '' };
     var lyr = Object.keys(d.layers).sort().join(' · ') || '—';
@@ -9773,6 +9886,30 @@ return restoreContour(c);
                                          : 'اتشال ' + n + ' شكل زيادة كانوا على نفس الخط. Ctrl+Z يرجّع.');
   }
   if (document.getElementById('pcDedup')) document.getElementById('pcDedup').addEventListener('click', function (e) { e.stopPropagation(); precutDedup(); });
+  /* long hints: the bar clips them, so show the whole sentence in a bubble above it */
+  (function () {
+    var eh = $('editHint');
+    if (!eh || !window.MutationObserver) return;
+    var bub = document.createElement('div');
+    bub.id = 'hintBubble';
+    bub.title = 'دوس عليه يختفي';
+    bub.addEventListener('click', function () { bub.style.display = 'none'; });
+    document.body.appendChild(bub);
+    var tmr = null;
+    function refresh() {
+      bub.style.display = 'none';
+      var txt = eh.textContent || '';
+      if (!txt) return;
+      if (eh.scrollWidth <= eh.clientWidth + 2) return;   /* it fits: the bar already shows it */
+      bub.textContent = txt;
+      bub.style.display = 'block';
+      if (tmr) clearTimeout(tmr);
+      tmr = setTimeout(function () { bub.style.display = 'none'; }, 10000);
+    }
+    new MutationObserver(refresh).observe(eh, { childList: true, characterData: true, subtree: true });
+    window.addEventListener('resize', function () { if (bub.style.display === 'block') refresh(); });
+    window.__hintBubble = refresh;
+  })();
   window.__precut = function () { precutOpen(); return window.__pcLast ? { open: !$('precut').hidden, v: $('pcVerdict').textContent, rows: document.querySelectorAll('#pcBody .pcrow').length } : null; };
   function keysOpen() { if (!$('keys')) return; keysRender(); $('keys').hidden = false; }
   function keysClose() { if ($('keys')) $('keys').hidden = true; }
