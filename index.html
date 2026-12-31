@@ -1079,7 +1079,7 @@
             <div class="hintline" id="boardInfo">—</div>
             <div class="row"><label>العرض النهائي</label><input id="wmm" type="number" value="1220" min="10" step="10"></div>
             <div class="row"><label>الارتفاع النهائي</label><input id="hmm" type="number" value="2440" min="10" step="10"></div>
-            <label class="chk"><input type="checkbox" id="lock"> حافظ على نسبة الرسمة</label>
+            <label class="chk"><input type="checkbox" id="lock" checked> حافظ على نسبة الرسمة</label>
           </div>
 
           <div class="sec">
@@ -2504,6 +2504,90 @@
     return Math.min(12, Math.max(0.15, Math.pow(1.9, 6 - v)));
   }
 
+
+  /* ---------- outer / hole / engrave: the normal way a drawing is cut ---------- */
+  /* A drawing comes out as one connected outer boundary, the closed regions
+     inside it as holes, and everything else as engraving. The nesting is read
+     from the geometry itself: a contour is inside another when a point of it
+     lies inside that other contour, and the smallest such container is its
+     parent. A closed region directly inside a boundary is either a hole or a
+     decorative cell, and area decides: at least `share` of its container is a
+     hole the machine cuts through, less is a line to engrave. Boundaries that do
+     not touch each other are separate pieces and stay separate - the app says
+     how many there are instead of gluing them together. */
+  function pip(pts, x, y) {
+    var n = pts.length / 2, inside = false;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var xi = pts[i * 2], yi = pts[i * 2 + 1], xj = pts[j * 2], yj = pts[j * 2 + 1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  /* a point that is inside the contour and not on it: the bbox centre when it
+     falls inside, otherwise the centre pulled towards the longest edge */
+  function innerPoint(pts, stats) {
+    var b = stats.bbox, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    if (pip(pts, cx, cy)) return [cx, cy];
+    var n = pts.length / 2, best = -1, bi = 0, i, j;
+    for (i = 0; i < n; i++) {
+      j = (i + 1) % n;
+      var d = Math.hypot(pts[j * 2] - pts[i * 2], pts[j * 2 + 1] - pts[i * 2 + 1]);
+      if (d > best) { best = d; bi = i; }
+    }
+    var j2 = (bi + 1) % n;
+    var mx = (pts[bi * 2] + pts[j2 * 2]) / 2, my = (pts[bi * 2 + 1] + pts[j2 * 2 + 1]) / 2;
+    for (var t = 0.6; t > 0.03; t *= 0.7) {
+      var px = cx + (mx - cx) * t, py = cy + (my - cy) * t;
+      if (pip(pts, px, py)) return [px, py];
+    }
+    return [cx, cy];
+  }
+  function partitionContours(list, share) {
+    share = (share > 0 && share < 1) ? share : 0.10;
+    var closed = [], open = [], i, j;
+    for (i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.closed !== false && c.stats && c.stats.area > 0) closed.push(c); else open.push(c);
+    }
+    open.forEach(function (c) { c.layer = 'DECOR'; });
+    if (!closed.length) return { outers: 0, holes: 0, engrave: open.length, pieces: 0, share: share, closedCount: 0 };
+    closed.sort(function (a, b) { return b.stats.area - a.stats.area; });
+    var pt = closed.map(function (c) { return innerPoint(c.pts, c.stats); });
+    var parent = [], depth = [];
+    for (i = 0; i < closed.length; i++) {
+      var bestA = Infinity; parent[i] = -1;
+      for (j = 0; j < closed.length; j++) {
+        if (i === j) continue;
+        if (closed[j].stats.area <= closed[i].stats.area) continue;
+        if (!pip(closed[j].pts, pt[i][0], pt[i][1])) continue;
+        if (closed[j].stats.area < bestA) { bestA = closed[j].stats.area; parent[i] = j; }
+      }
+    }
+    for (i = 0; i < closed.length; i++) {
+      var d = 0, k = i;
+      while (parent[k] >= 0 && d < 64) { d++; k = parent[k]; }
+      depth[i] = d;
+    }
+    /* how many regions sit directly inside each one: a boundary with a single
+       region inside it is a washer - that region is the hole whatever its size */
+    var childCount = new Array(closed.length).fill(0);
+    for (i = 0; i < closed.length; i++) if (parent[i] >= 0) childCount[parent[i]]++;
+    var pieces = 0, holes = 0, engraveClosed = 0, holesMM = 0, smallestHole = Infinity;
+    for (i = 0; i < closed.length; i++) {
+      var cc = closed[i];
+      if (depth[i] === 0) { cc.layer = 'OUTER_CUT'; pieces++; continue; }
+      var pa = parent[i] >= 0 ? closed[parent[i]].stats.area : cc.stats.area;
+      var frac = pa > 0 ? cc.stats.area / pa : 1;
+      if ((depth[i] % 2) === 1 && (frac >= share || childCount[parent[i]] === 1)) {
+        cc.layer = 'OUTER_CUT'; holes++; holesMM += cc.stats.area;
+        if (cc.stats.area < smallestHole) smallestHole = cc.stats.area;
+      } else { cc.layer = 'DECOR'; engraveClosed++; }
+    }
+    return { outers: pieces, pieces: pieces, holes: holes, engrave: engraveClosed + open.length,
+             engraveClosed: engraveClosed, engraveOpen: open.length, share: share,
+             closedCount: closed.length, holesMM2: Math.round(holesMM),
+             smallestHoleMM2: isFinite(smallestHole) ? Math.round(smallestHole) : 0 };
+  }
   function processGray(gray, w, h, o) {
     o = o || {};
     var t0 = now();
@@ -2532,8 +2616,11 @@
         (o.maxLoops || 60000) + ' شكل مقفول. جرّب صورة أبيض وأسود أنضف، أو صغّر الصورة.', contours: [] };
     }
     var sx = o.widthMM / cw, sy = o.heightMM / ch;
-    if (o.lockAspect) sy = sx;
-    var wantW = o.widthMM, wantH = (o.lockAspect ? ch * sx : o.heightMM);
+    /* keep the picture's own proportions: one scale for both axes, taken from
+       the tighter side, so a circle stays a circle; the free axis is centred at
+       placement. Off = stretch to the box, which is there when he wants it. */
+    if (o.lockAspect) { var sfit = Math.min(sx, sy); sx = sy = sfit; }
+    var wantW = o.widthMM, wantH = o.heightMM;
     var clean = [], kept = 0, speckDropped = 0, nullDropped = 0;
     var deadline = now() + (o.timeLimitMs || 20000);
     // the speck threshold follows the drawing's own detail scale: a halftone
@@ -2587,10 +2674,11 @@
       var ds = replaceDotScreens(keep, o.bit || 3, o);
       if (ds) { keep = ds.contours; dotScreen = ds.report; }
     }
-    // cut layers: ask the analyzer; default = everything DECOR, then the
-    // largest closed contour is promoted to OUTER_CUT (the part silhouette).
-    keep.forEach(function (c, i) { c.layer = A.classify(c, i) || 'DECOR'; });
-    if (o.autoOuter !== false && !keep.some(function (c) { return c.layer === 'OUTER_CUT'; })) {
+    /* the partition decides the layers: the silhouette and the holes on
+       OUTER_CUT, every decorative line on DECOR, so the machine cuts one piece
+       and engraves the detail instead of cutting a pile of outlines */
+    var part = partitionContours(keep, o.holeShare);
+    if (!keep.some(function (c) { return c.layer === 'OUTER_CUT'; }) && o.autoOuter !== false) {
       var biggest = -1, bigArea = -1;
       keep.forEach(function (c, i) { if (c.stats.area > bigArea) { bigArea = c.stats.area; biggest = i; } });
       if (biggest >= 0) keep[biggest].layer = 'OUTER_CUT';
@@ -2603,11 +2691,22 @@
       if (b[0] < bx0) bx0 = b[0]; if (b[1] < by0) by0 = b[1];
       if (b[2] > bx1) bx1 = b[2]; if (b[3] > by1) by1 = b[3];
     });
-    var kx = wantW / (bx1 - bx0), ky = wantH / (by1 - by0);
+    var bw = Math.max(1e-6, bx1 - bx0), bh = Math.max(1e-6, by1 - by0);
+    var kx, ky, ox = 0, oy = 0;
+    if (o.lockAspect) {
+      /* the picture keeps its own proportions: one scale for both axes, fitted
+         inside the requested size and centred in it, so a circle stays a circle */
+      var ku = Math.min(wantW / bw, wantH / bh);
+      kx = ky = ku;
+      ox = (wantW - bw * ku) / 2;
+      oy = (wantH - bh * ku) / 2;
+    } else {
+      kx = wantW / bw; ky = wantH / bh;
+    }
     keep.forEach(function (c) {
       for (var i = 0; i < c.pts.length; i += 2) {
-        c.pts[i] = Math.round((c.pts[i] - bx0) * kx * 1000) / 1000;
-        c.pts[i + 1] = Math.round((c.pts[i + 1] - by0) * ky * 1000) / 1000;
+        c.pts[i] = Math.round(((c.pts[i] - bx0) * kx + ox) * 1000) / 1000;
+        c.pts[i + 1] = Math.round(((c.pts[i + 1] - by0) * ky + oy) * 1000) / 1000;
       }
       c.pts = dedupe(c.pts, 0.001);
       c.stats = polyStats(c.pts);
@@ -2615,14 +2714,28 @@
     keep = keep.filter(function (c) { return c.pts.length >= 6; });
     var bit = o.bit || 3.0;
     var rep = bitReport(keep, bit);
-    var bbox = [0, 0, 0, 0];
-    keep.forEach(function (c) { var b = c.stats.bbox; bbox[2] = Math.max(bbox[2], b[2]); bbox[3] = Math.max(bbox[3], b[3]); });
+    /* the piece can sit anywhere in the requested box now (a picture keeps its
+       proportions and is centred), so the box is read from both sides */
+    var bbox = [Infinity, Infinity, -Infinity, -Infinity];
+    keep.forEach(function (c) {
+      var b = c.stats.bbox;
+      if (b[0] < bbox[0]) bbox[0] = b[0]; if (b[1] < bbox[1]) bbox[1] = b[1];
+      if (b[2] > bbox[2]) bbox[2] = b[2]; if (b[3] > bbox[3]) bbox[3] = b[3];
+    });
+    if (!isFinite(bbox[0])) { bbox = [0, 0, 0, 0]; }
     var f = A.upscale;
+    /* where the picture itself sits after placement, so the preview lines the two
+       up: the piece can be fitted and centred now, not stretched to the box */
+    var mmX = function (px) { return ((px - minX) * sx - bx0) * kx + ox; };
+    var mmY = function (py) { return ((maxY + 1 - py) * sy - by0) * ky + oy; };
+    var imgRect = [mmX(0), mmY(f * h), mmX(f * w), mmY(0)];
     return {
-      contours: keep, bbox: bbox, bit: rep, threshold: A.threshold, upscale: f,
+      contours: keep, bbox: bbox, bit: rep, threshold: A.threshold, upscale: f, imgRect: imgRect,
       notes: A.notes || [],
       working: [cw, ch], loops: loops.length, prefiltered: kept, ms: Math.round(now() - t0),
       openContours: 0, minSpeckMM2: minSpeck, speckDropped: speckDropped, nullDropped: nullDropped,
+      partition: part, placedMM: [Math.round(bw * kx * 10) / 10, Math.round(bh * ky * 10) / 10],
+      aspectLocked: !!o.lockAspect,
       dotScreen: dotScreen,
       srcBBox: [minX / f, minY / f, (maxX + 1) / f, (maxY + 1) / f],
       points: keep.reduce(function (a, c) { return a + c.stats.n; }, 0)
@@ -4780,7 +4893,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='1a2f92abb17dce9d';</script>
+<script>window.__BUILD='f2d59d157e20379c';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -7071,6 +7184,10 @@ return restoreContour(c);
           o.fitTol = o.engrFitTol;
           res = CNCEngine.engraveFromGray(gray, iw, ih, o);
         } else if (mode === 'relief') {
+          /* the relief path keeps the placement it was verified with: its output
+             is a gate (390,216 bytes), so the picture-proportion default is not
+             applied here until he asks for it there too */
+          o.lockAspect = false;
           res = CNCEngine.reliefFromGray(gray, iw, ih, o);
         } else {
           res = CNCEngine.processGray(gray, iw, ih, o);
@@ -7342,6 +7459,13 @@ return restoreContour(c);
     }
     rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 2) + ' × ' + fmt(bboxH(r.bbox), 2), 'good']);
     rows.push(['عدد الخطوط', r.contours.length + '  (OUTER_CUT ' + outer + ' / DECOR ' + decor + ')', '']);
+    if (r.partition && !r.isDXF) {
+      var pt2 = r.partition;
+      rows.push(['قطع خارجي / فتحات / نقش', pt2.pieces + ' / ' + pt2.holes + ' / ' + pt2.engrave, pt2.pieces === 1 ? 'good' : 'warn']);
+      if (pt2.pieces > 1) rows.push(['الحدود الخارجية', pt2.pieces + ' قطع منفصلة — الرسمة نفسها مفصولة، مش متوصلة', 'warn']);
+      if (pt2.holes) rows.push(['أصغر فتحة (مم²)', fmt(pt2.smallestHoleMM2, 0) + '  ·  الحد ' + Math.round(pt2.share * 100) + '% من المساحة', '']);
+    }
+    if (r.aspectLocked && r.placedMM) rows.push(['المقاس (بنسبة الصورة)', fmt(r.placedMM[0], 1) + ' × ' + fmt(r.placedMM[1], 1) + ' مم', 'good']);
     rows.push(['عدد النقاط', r.points, '']);
     rows.push(['خطوط أرفع من البنطة', r.bit.thinCount + (r.bit.thinCount ? '  (دوائر ' + (r.bit.thinRound || 0) + ' / مش دوائر ' + (r.bit.thinShaped || 0) + ')  أرفعهم ' + fmt(r.bit.thin[0].width, 2) + ' مم' : ''), r.bit.thinCount ? 'warn' : 'good']);
     rows.push(['خطوط أقرب من البنطة', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
