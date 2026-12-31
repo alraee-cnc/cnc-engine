@@ -2297,7 +2297,7 @@
     return best;
   }
 
-  function bitReport(contours, bit) {
+  function bitReport(contours, bit, vopt) {
     var thin = [], close = [], screenPairs = 0, i, j;
     var thinRound = 0, thinShaped = 0;
     var nearest = new Float64Array(contours.length);
@@ -2338,8 +2338,39 @@
       }
     }
     close.sort(function (a, b) { return a[0] - b[0]; });
+    /* A V-bit has a point, not a diameter, so nothing is too narrow for it: the
+       bit enters any width and what changes is the depth. A width w carves
+       w / (2 tan(angle/2)) deep. Report that instead of an exclusion, and leave
+       the endmill answer above exactly as it is when no angle is set. */
+    var vbit = null;
+    if (vopt && vopt.angle > 0 && vopt.cutMode) {
+      vbit = { angle: vopt.angle, cutMode: true, k: 2 * Math.tan((vopt.angle / 2) * Math.PI / 180) };
+    } else if (vopt && vopt.angle > 0) {
+      var k = 2 * Math.tan((vopt.angle / 2) * Math.PI / 180);
+      var thr = vopt.minDepth > 0 ? vopt.minDepth : 0.2;
+      var minD = Infinity, maxD = 0, sumD = 0, cnt = 0, shallow = 0, shallowLen = 0, deepest = null;
+      for (var vi = 0; vi < contours.length; vi++) {
+        var vc = contours[vi];
+        if (vc.generated) continue;
+        /* a cut contour is the piece's outline, not a line to carve: its inscribed
+           width is the whole piece, and it would report a 42 mm deep "groove" */
+        if (vc.layer === 'OUTER_CUT') continue;
+        var vw = vc.stats.width || 0;
+        if (!(vw > 0)) continue;
+        var vd = vw / k;
+        if (vd < minD) minD = vd;
+        if (vd > maxD) { maxD = vd; deepest = vc.stats.bbox ? { x: (vc.stats.bbox[0] + vc.stats.bbox[2]) / 2, y: (vc.stats.bbox[1] + vc.stats.bbox[3]) / 2, width: vw } : null; }
+        sumD += vd; cnt++;
+        if (vd < thr) { shallow++; shallowLen += (vc.lenMM || vc.stats.perimeter || 0); }
+      }
+      vbit = { angle: vopt.angle, k: k, threshold: thr, narrowestWidth: cnt ? minD * k : 0,
+               minDepth: cnt ? minD : 0, maxDepth: maxD, meanDepth: cnt ? sumD / cnt : 0,
+               count: cnt, shallowCount: shallow, shallowLenMM: Math.round(shallowLen),
+               widthForThreshold: thr * k, widthForOneMM: k, deepestAt: deepest };
+    }
     return { thin: thin, thinCount: thin.length, thinRound: thinRound, thinShaped: thinShaped,
-             closePairs: close.length, closest: closest, close: close.slice(0, 20), screenPairs: screenPairs };
+             closePairs: close.length, closest: closest, close: close.slice(0, 20), screenPairs: screenPairs,
+             vbit: vbit };
   }
   function samplePts(pts, maxPts) {
     var n = pts.length / 2, step = Math.max(1, Math.floor(n / maxPts)), out = [];
@@ -2713,7 +2744,11 @@
     });
     keep = keep.filter(function (c) { return c.pts.length >= 6; });
     var bit = o.bit || 3.0;
-    var rep = bitReport(keep, bit);
+    /* a V-bit in the cut path does not derive depth from width: the cut depth is
+       his pass depth. Mark it so the panel stops claiming lines are "too narrow"
+       for a bit that has a point, and points him at the engrave path instead. */
+    var rep = bitReport(keep, bit, (o.bitType === 'v' && o.bitAngle > 0)
+      ? { angle: o.bitAngle, cutMode: true } : null);
     /* the piece can sit anywhere in the requested box now (a picture keeps its
        proportions and is centred), so the box is read from both sides */
     var bbox = [Infinity, Infinity, -Infinity, -Infinity];
@@ -3245,7 +3280,10 @@
     raw = pruneSpurs(raw, Math.max(3, Math.round(2.5 / pxMM)));
     var kDet = detailK(o.detail);
     var sx = o.widthMM / cw, sy = o.heightMM / ch;
-    if (o.lockAspect) sy = sx;
+    /* keep the picture's proportions and stay inside the size he asked for: one
+       scale from the tighter side, never past the box (sy = sx alone overshot it
+       whenever the ink was taller than it was wide) */
+    if (o.lockAspect) { var sfit = Math.min(sx, sy); sx = sy = sfit; }
     // simplify AFTER smoothing: a pixel staircase has a half-pixel wobble that
     // Douglas-Peucker cannot remove, so it keeps every single pixel
     var eps = Math.min(1.4, Math.max(0.15, 0.50 * pxMM) * kDet);
@@ -3339,8 +3377,27 @@
       return { pts: pts2, w: ws2, widthMM: wmed, closed: false, layer: 'DECOR', stats: E.polyStats(pts2), lenMM: polyLen(pts2) };
     });
     joined.sort(function (a, b) { return b.lenMM - a.lenMM; });
+    /* V-carve depth, measured on the centrelines: a width w carves
+       w / (2 tan(angle/2)) deep. This is the number a V-bit user needs. */
+    var vbitDepth = null;
+    if (o.vbit && o.bitAngle > 0) {
+      var kk = 2 * Math.tan((o.bitAngle / 2) * Math.PI / 180), thr2 = 0.2;
+      var mn = Infinity, mx = 0, sm = 0, cn = 0, sh = 0, shLen = 0;
+      joined.forEach(function (c) {
+        var w = c.widthMM || 0;
+        if (!(w > 0)) return;
+        var d = w / kk;
+        if (d < mn) mn = d;
+        if (d > mx) mx = d;
+        sm += d; cn++;
+        if (d < thr2) { sh++; shLen += (c.lenMM || 0); }
+      });
+      vbitDepth = { angle: o.bitAngle, k: kk, count: cn, minDepth: cn ? mn : 0, maxDepth: mx,
+                    meanDepth: cn ? sm / cn : 0, threshold: thr2, shallowCount: sh,
+                    shallowLenMM: Math.round(shLen), widthForOneMM: kk };
+    }
     return {
-      mode: 'engrave', contours: joined, bbox: bx, points: joined.reduce(function (a, c) { return a + c.stats.n; }, 0),
+      mode: 'engrave', vbitDepth: vbitDepth, contours: joined, bbox: bx, points: joined.reduce(function (a, c) { return a + c.stats.n; }, 0),
       openContours: joined.length, closedContours: 0, loops: closedCount, dropped: dropped,
       pathsBeforeJoin: pathsBeforeJoin, pathsAfterJoin: joined.length,
       travelBeforeMM: Math.round(travelBefore), travelAfterMM: Math.round(chained.travel),
@@ -4893,7 +4950,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='f2d59d157e20379c';</script>
+<script>window.__BUILD='35565c5b812317c6';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -7384,6 +7441,12 @@ return restoreContour(c);
       rows.push(['خطوط مزدوجة أقرب من ' + fmt(r.tipFlat, 2) + ' مم',
         r.clearance.pairs ? (r.clearance.pairs + ' زوج  ·  طولها ' + fmt(r.clearance.doubledMM, 1) + ' مم') : 'ولا زوج',
         r.clearance.pairs ? 'bad' : 'good']);
+      if (r.vbitDepth) {
+        var vd3 = r.vbitDepth;
+        rows.push(['عمق النقش مع V' + vd3.angle + '°', 'من ' + fmt(vd3.minDepth, 3) + ' إلى ' + fmt(vd3.maxDepth, 3) + ' مم  ·  متوسط ' + fmt(vd3.meanDepth, 3) + ' مم  ·  ' + vd3.count + ' مسار', vd3.maxDepth < 1 ? 'warn' : '']);
+        rows.push(['أضعف من ' + fmt(vd3.threshold, 2) + ' مم عمق', vd3.shallowCount + ' مسار  ·  ' + vd3.shallowLenMM + ' مم طول  ·  محتاج عرض ' + fmt(vd3.threshold * vd3.widthForOneMM, 2) + ' مم للعمق ده', vd3.shallowCount ? 'warn' : 'good']);
+        rows.push(['عرض لازم لعمق 1 مم', fmt(vd3.widthForOneMM, 2) + ' مم  ·  نفس النسبة لأي عمق', '']);
+      }
       rows.push(['خطوط أرفع من طرف السن', r.narrowCount ? (r.narrowCount + '  أرفعهم ' + fmt(r.narrowestMM, 2) + ' مم') : 'ولا خط',
         r.narrowCount ? 'warn' : 'good']);
       if (r.holesFilled) rows.push(['فتحات رقيقة جوّه الخطوط اتقفلت', r.holesFilled + ' (عشان الخط مايطلعش خطين)', 'warn']);
@@ -7467,8 +7530,23 @@ return restoreContour(c);
     }
     if (r.aspectLocked && r.placedMM) rows.push(['المقاس (بنسبة الصورة)', fmt(r.placedMM[0], 1) + ' × ' + fmt(r.placedMM[1], 1) + ' مم', 'good']);
     rows.push(['عدد النقاط', r.points, '']);
+    if (r.bit.vbit && r.bit.vbit.cutMode) {
+      /* a V-bit has a point: in the cut path the depth is his pass depth, not a
+         width, so the "too narrow" claim does not apply at all */
+      rows.push(['بنطة V' + r.bit.vbit.angle + '° في وضع القص', 'السن مدبب: مفيش خط «أرفع من البنطة». عمق القص = عمق الـ pass اللي إنت بتظبطه، مش من عرض الخط. للـ V-carve (العمق من العرض) استخدم وضع النقش.', 'warn']);
+      rows.push(['أقرب خطين', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
+    } else if (r.bit.vbit) {
+      /* a V-bit is a point: no line is too narrow for it, the question is how deep
+         each line carves. Depth = width / (2 tan(angle/2)). */
+      var vb = r.bit.vbit;
+      rows.push(['عمق القص مع V' + vb.angle + '°', 'من ' + fmt(vb.minDepth, 3) + ' إلى ' + fmt(vb.maxDepth, 3) + ' مم  ·  متوسط ' + fmt(vb.meanDepth, 3) + ' مم  ·  ' + vb.count + ' شكل', vb.maxDepth < 1 ? 'warn' : '']);
+      rows.push(['أضعف من ' + fmt(vb.threshold, 2) + ' مم عمق', vb.shallowCount + ' مكان  ·  ' + vb.shallowLenMM + ' مم طول  ·  محتاج عرض ' + fmt(vb.widthForThreshold, 2) + ' مم للعمق ده', vb.shallowCount ? 'warn' : 'good']);
+      rows.push(['عرض لازم لعمق 1 مم', fmt(vb.widthForOneMM, 2) + ' مم  ·  نفس النسبة لأي عمق', '']);
+      rows.push(['أقرب خطين', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
+    } else {
     rows.push(['خطوط أرفع من البنطة', r.bit.thinCount + (r.bit.thinCount ? '  (دوائر ' + (r.bit.thinRound || 0) + ' / مش دوائر ' + (r.bit.thinShaped || 0) + ')  أرفعهم ' + fmt(r.bit.thin[0].width, 2) + ' مم' : ''), r.bit.thinCount ? 'warn' : 'good']);
     rows.push(['خطوط أقرب من البنطة', r.bit.closePairs + (r.bit.closest ? '  أقربهم ' + fmt(r.bit.closest.d, 2) + ' مم' : ''), r.bit.closePairs ? 'warn' : 'good']);
+    }
     rows.push(['أقصر ضلع (مم)', fmt(minSeg(r), 3), '']);
     if (r.dotScreen) {
       var ds = r.dotScreen;
@@ -7515,7 +7593,7 @@ return restoreContour(c);
     var need = 0;
     if (isFinite(wMin) && wMin > 0) need = Math.max(need, bit / wMin);
     if (isFinite(dMin) && dMin > 0) need = Math.max(need, bit / dMin);
-    if (need > 1.001) {
+    if (need > 1.001 && !(r.bit && r.bit.vbit)) {
       var needW = bboxW(r.bbox) * need;
       rows.splice(rows.length - 1, 0, ['أقل عرض للتصميم مع بنطة ' + bit + ' مم', fmt(needW, 0) + ' مم  (×' + fmt(need, 2) + ')', 'warn']);
       html = rows.map(function (x) {
@@ -7547,7 +7625,19 @@ return restoreContour(c);
         'اكتب مقاس أكبر (' + Math.max(20, Math.ceil(Math.max(bboxW(r.bbox), bboxH(r.bbox)) * 2 / 10) * 10) +
         ' مم مثلاً، أكبر من المقاس الحالي) في الخانتين ودوس «حوّل الرسمة» تاني. مفيش ملف اتصدّر.</div>';
     }
-    if (r.bit.thinCount) {
+    if (r.vbitDepth) {
+      var vd2 = r.vbitDepth;
+      rows.push(['عمق النقش مع V' + vd2.angle + '°', 'من ' + fmt(vd2.minDepth, 3) + ' إلى ' + fmt(vd2.maxDepth, 3) + ' مم  ·  متوسط ' + fmt(vd2.meanDepth, 3) + ' مم  ·  ' + vd2.count + ' مسار', vd2.maxDepth < 1 ? 'warn' : '']);
+      rows.push(['أضعف من ' + fmt(vd2.threshold, 2) + ' مم عمق', vd2.shallowCount + ' مسار  ·  ' + vd2.shallowLenMM + ' مم طول  ·  عرض لازم للعمق ده ' + fmt(vd2.threshold * vd2.widthForOneMM, 2) + ' مم', vd2.shallowCount ? 'warn' : 'good']);
+      rows.push(['عرض لازم لعمق 1 مم', fmt(vd2.widthForOneMM, 2) + ' مم', '']);
+    }
+    if (r.bit.vbit && !r.bit.vbit.cutMode) {
+      var vb2 = r.bit.vbit;
+      html += '<div class="note">V' + vb2.angle + '°: السن مدبب، فمفيش خط أرفع من البنطة — اللي بيتغير هو العمق. ' +
+        'العمق = العرض ÷ ' + fmt(vb2.widthForOneMM, 2) + '، فده بيحفر من ' + fmt(vb2.minDepth, 3) + ' لـ ' + fmt(vb2.maxDepth, 3) +
+        ' مم (متوسط ' + fmt(vb2.meanDepth, 3) + ' مم). ' + vb2.shallowCount + ' مكان أضعف من ' + fmt(vb2.threshold, 2) +
+        ' مم عمق، طولهم ' + vb2.shallowLenMM + ' مم. عايز عمق 1 مم؟ الخط لازم يكون عرضه ' + fmt(vb2.widthForOneMM, 2) + ' مم.</div>';
+    } else if (r.bit.thinCount) {
       html += '<div class="note">' + r.bit.thinCount + ' خط أرفع من البنطة ' + bit + ' مم. لو هتشتغل ببنطة ' +
         bit + ' مم الخطوط دي هتطلع أتخن من رسمتها — بنطة أصغر أو V-bit على DECOR بيسيب التفاصيل. العرض هنا = أكبر دايرة تدخل جوه الشكل (أكبر بنطة تعدي)، مش 2×المساحة/المحيط.</div>';
       html += thinListHTML(r, bit);
