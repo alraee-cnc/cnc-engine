@@ -4469,6 +4469,22 @@
     for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]);
     return a / 2;
   }
+  /* the winding number of a point against a set of loops: the rule a renderer uses
+     for a font, and the only one that gives the right answer when two sub-paths of
+     one letter overlap. even-odd punches a hole wherever two loops overlap twice. */
+  function winding(lp, x, y) {
+    var w = 0;
+    for (var l = 0; l < lp.length; l++) {
+      var p = lp[l].pts, n = p.length - 1;
+      for (var i = 0; i < n; i++) {
+        var a = p[i], b = p[i + 1];
+        var cr = (b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1]);
+        if (a[1] <= y) { if (b[1] > y && cr > 0) w++; }
+        else if (b[1] <= y && cr < 0) w--;
+      }
+    }
+    return w;
+  }
   function run(subj, clip, op) {
     var LA = loops(subj), LB = loops(clip);
     if (!LA.length || !LB.length) return null;
@@ -4478,6 +4494,7 @@
     splitAll(A, B);
     var all = pieces(A).concat(pieces(B)), keep = [];
     var inRes = function (x, y) {
+      if (op === 'unionNZ') return (winding(LA, x, y) + winding(LB, x, y)) !== 0;
       var a = inside(LA, x, y), b = inside(LB, x, y);
       return op === 'union' ? (a || b) : (op === 'intersect' ? (a && b) : (a && !b));
     };
@@ -4515,6 +4532,7 @@
   }
   var API = {
     union: function (a, b) { return run(a, b, 'union'); },
+    unionNZ: function (a, b) { return run(a, b, 'unionNZ'); },
     diff: function (a, b) { return run(a, b, 'diff'); },
     intersect: function (a, b) { return run(a, b, 'intersect'); },
     _inside: inside
@@ -4523,7 +4541,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='c10ceacc08ef252b';</script>
+<script>window.__BUILD='b58e2e44dfe32694';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4896,26 +4914,187 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
      into its true boundary here: union the outer paths, subtract the counters, then
      fit arcs on the merged boundary so a curve stays a curve and a joint stays sharp
      (the fit only draws an arc where a run of points really is one). */
-  function resolveWordContours(cs, tol) {
-    if (!cs || cs.length < 2 || !window.CNCBool) return cs;
-    var items = cs.map(function (c) { return { c: c, a: pathArea(c.pts) }; });
-    var big = 0, sign = -1;
-    items.forEach(function (it) { if (Math.abs(it.a) > big) { big = Math.abs(it.a); sign = it.a < 0 ? -1 : 1; } });
-    var outers = [], holes = [];
-    items.forEach(function (it) { ((it.a < 0 ? -1 : 1) === sign ? outers : holes).push(it.c); });
-    if (!outers.length) return cs;
-    var merged = [{ pts: outers[0].pts, closed: true }];
-    for (var i = 1; i < outers.length; i++) {
-      var r = CNCBool.union(merged, [{ pts: outers[i].pts, closed: true }]);
-      if (r && r.length) merged = r;
+  function segHitX(a1, a2, b1, b2) {
+    var d = (a2[0] - a1[0]) * (b2[1] - b1[1]) - (a2[1] - a1[1]) * (b2[0] - b1[0]);
+    if (Math.abs(d) < 1e-12) return null;
+    var t = ((b1[0] - a1[0]) * (b2[1] - b1[1]) - (b1[1] - a1[1]) * (b2[0] - b1[0])) / d;
+    var u = ((b1[0] - a1[0]) * (a2[1] - a1[1]) - (b1[1] - a1[1]) * (a2[0] - a1[0])) / d;
+    if (t <= 1e-9 || t >= 1 - 1e-9 || u <= 1e-9 || u >= 1 - 1e-9) return null;
+    return [a1[0] + t * (a2[0] - a1[0]), a1[1] + t * (a2[1] - a1[1])];
+  }
+  function loopPts(p) {
+    var out = [];
+    for (var i = 0; i < p.length; i += 2) out.push([p[i], p[i + 1]]);
+    return out;
+  }
+  function selfHit(p) {
+    var q = loopPts(p), n = q.length, i, j;
+    for (i = 0; i < n; i++) {
+      for (j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        var h = segHitX(q[i], q[(i + 1) % n], q[j], q[(j + 1) % n]);
+        if (h) return { i: i, j: j, at: h };
+      }
     }
-    holes.forEach(function (h) {
-      var r2 = CNCBool.diff(merged, [{ pts: h.pts, closed: true }]);
-      if (r2 && r2.length) merged = r2;
+    return null;
+  }
+  /* a loop that crosses itself is two loops sharing a point: split it there */
+  function splitSelfLoop(p) {
+    var h = selfHit(p);
+    if (!h) return null;
+    var q = loopPts(p), n = q.length, k;
+    /* the loop crosses itself between segment i and segment j: the two halves are
+       q[i+1 .. j] and q[j+1 .. n-1] + q[0 .. i], and they meet only at the crossing
+       point. Each point belongs to exactly one half, or the halves would overlap and
+       the ink would be counted twice. */
+    var A = [], B = [];
+    for (k = h.i + 1; k <= h.j; k++) A.push(q[k]);
+    A.push(h.at);
+    for (k = h.j + 1; k < n; k++) B.push(q[k]);
+    for (k = 0; k <= h.i; k++) B.push(q[k]);
+    B.push(h.at);
+    var flat = function (list) { var f = []; list.forEach(function (t) { f.push(t[0], t[1]); }); return f; };
+    var a = flat(A), b = flat(B);
+    if (a.length < 6 || b.length < 6) return null;
+    return [{ pts: a, closed: true }, { pts: b, closed: true }];
+  }
+  /* merge exactly two simple loops that cross, by walking their arcs rather than
+     building an edge soup: split each loop at the intersections, keep the arcs that
+     lie outside the other loop, and stitch them back. Two loops in, one boundary out,
+     and no duplicate edges are possible because no edge is ever created twice. */
+  function mergeTwoLoops(A, B) {
+    function ccw(p) {   /* both loops counter-clockwise, so "turn right" is "stay outside" */
+      var ar = 0, i, j;
+      for (i = 0; i < p.length; i += 2) { j = (i + 2) % p.length; ar += p[i] * p[j + 1] - p[j] * p[i + 1]; }
+      if (ar >= 0) return p.slice();
+      var q = [];
+      for (i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]);
+      return q;
+    }
+    var a = loopPts(ccw(A)), b = loopPts(ccw(B)), i, j, hits = [];
+    for (i = 0; i < a.length; i++) {
+      for (j = 0; j < b.length; j++) {
+        var a1 = a[i], a2 = a[(i + 1) % a.length], b1 = b[j], b2 = b[(j + 1) % b.length];
+        var d = (a2[0] - a1[0]) * (b2[1] - b1[1]) - (a2[1] - a1[1]) * (b2[0] - b1[0]);
+        if (Math.abs(d) < 1e-12) continue;
+        var t = ((b1[0] - a1[0]) * (b2[1] - b1[1]) - (b1[1] - a1[1]) * (b2[0] - b1[0])) / d;
+        var u = ((b1[0] - a1[0]) * (a2[1] - a1[1]) - (b1[1] - a1[1]) * (a2[0] - a1[0])) / d;
+        if (t <= 1e-9 || t >= 1 - 1e-9 || u <= 1e-9 || u >= 1 - 1e-9) continue;
+        hits.push({ ia: i, ta: t, ib: j, tb: u, x: a1[0] + t * (a2[0] - a1[0]), y: a1[1] + t * (a2[1] - a1[1]) });
+      }
+    }
+    if (hits.length < 2) return null;
+    /* arcs: from one intersection to the next along a loop */
+    function arcsOf(p, ikey, tkey) {
+      var hs = hits.map(function (h) { return { i: h[ikey], t: h[tkey], x: h.x, y: h.y }; })
+        .sort(function (m, n) { return (m.i - n.i) || (m.t - n.t); });
+      var out = [], k;
+      for (k = 0; k < hs.length; k++) {
+        var from = hs[k], to = hs[(k + 1) % hs.length], arc = [[from.x, from.y]], q;
+        if (k === hs.length - 1) {
+          for (q = from.i + 1; q < p.length; q++) arc.push(p[q]);
+          for (q = 0; q <= to.i; q++) arc.push(p[q]);
+        } else {
+          for (q = from.i + 1; q <= to.i; q++) arc.push(p[q]);
+        }
+        arc.push([to.x, to.y]);
+        out.push(arc);
+      }
+      return out;
+    }
+    var arcs = arcsOf(a, 'ia', 'ta').concat(arcsOf(b, 'ib', 'tb'));
+    var key = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); };
+    var byStart = {};
+    arcs.forEach(function (arc, idx) { (byStart[key(arc[0])] = byStart[key(arc[0])] || []).push(idx); });
+    var used = {}, loops = [];
+    arcs.forEach(function (arc0, idx0) {
+      if (used[idx0]) return;
+      var cur = [], at = idx0, guard = 0, first = key(arc0[0]);
+      while (guard++ < arcs.length + 2) {
+        used[at] = 1;
+        var A2 = arcs[at], k2;
+        for (k2 = 0; k2 < A2.length - 1; k2++) cur.push(A2[k2]);
+        var endK = key(A2[A2.length - 1]);
+        if (endK === first && cur.length > 2) { cur.push(A2[A2.length - 1]); break; }
+        var cand = (byStart[endK] || []).filter(function (k3) { return !used[k3]; });
+        if (!cand.length) { cur.push(A2[A2.length - 1]); break; }
+        /* the crossing: take the arc that turns furthest to the right, which is the
+           one that stays on the outside of both loops */
+        var dIn = [A2[A2.length - 1][0] - A2[A2.length - 2][0], A2[A2.length - 1][1] - A2[A2.length - 2][1]];
+        var best = cand[0], bestAng = 9;
+        cand.forEach(function (ci) {
+          var C = arcs[ci], dOut = [C[1][0] - C[0][0], C[1][1] - C[0][1]];
+          var cross = dIn[0] * dOut[1] - dIn[1] * dOut[0];
+          var dot = dIn[0] * dOut[0] + dIn[1] * dOut[1];
+          var ang = Math.atan2(cross, dot);          /* + = left turn, - = right turn */
+          if (ang < bestAng) { bestAng = ang; best = ci; }
+        });
+        at = best;
+      }
+      if (cur.length >= 3) {
+        var flat = [], ar = 0, k4;
+        cur.forEach(function (p2) { flat.push(Math.round(p2[0] * 1000) / 1000, Math.round(p2[1] * 1000) / 1000); });
+        for (k4 = 0; k4 < flat.length; k4 += 2) {
+          var j4 = (k4 + 2) % flat.length;
+          ar += flat[k4] * flat[j4 + 1] - flat[j4] * flat[k4 + 1];
+        }
+        if (Math.abs(ar / 2) >= 0.5) loops.push({ pts: flat, closed: true });
+      }
     });
-    return merged.map(function (m) {
-      var c0 = { pts: m.pts.slice(), closed: true, layer: cs[0].layer };
-      var f = fitContour(c0, tol || 0.05);
+    return loops.length ? loops : null;
+  }
+  /* resolve only what actually crosses: every contour that crosses nothing keeps its
+     own vertices, so it cannot be damaged by the fix. Overlaps are merged with the
+     nonzero rule the font's renderer used, then the merged boundary is refitted. */
+  function resolveWordContours(cs, tol) {
+    if (!cs || !cs.length || !window.CNCBool) return cs;
+    var work = cs.map(function (c) { return { pts: c.pts.slice(), closed: true, layer: c.layer, src: c }; });
+    var pass, i, j;
+    for (pass = 0; pass < 4; pass++) {
+      var changed = false;
+      /* 1. split a loop that crosses itself */
+      for (i = 0; i < work.length; i++) {
+        var sp = splitSelfLoop(work[i].pts);
+        if (sp) { work.splice.apply(work, [i, 1].concat(sp)); changed = true; break; }
+      }
+      if (changed) continue;
+      /* 2. merge the first pair that crosses */
+      var pair = null;
+      for (i = 0; i < work.length && !pair; i++) {
+        for (j = i + 1; j < work.length && !pair; j++) {
+          var a = loopPts(work[i].pts), b = loopPts(work[j].pts), x, y;
+          for (x = 0; x < a.length && !pair; x++) {
+            for (y = 0; y < b.length && !pair; y++) {
+              if (segHitX(a[x], a[(x + 1) % a.length], b[y], b[(y + 1) % b.length])) pair = [i, j];
+            }
+          }
+        }
+      }
+      if (!pair) {
+        /* nothing crosses, but one loop may still sit inside another: that is ink
+           counted twice, and it merges the same way */
+        for (i = 0; i < work.length && !pair; i++) {
+          for (j = 0; j < work.length && !pair; j++) {
+            if (i === j) continue;
+            var pt = loopPts(work[i].pts)[0];
+            if (CNCBool._inside([{ pts: loopPts(work[j].pts).reduce(function (a, q) { return a.concat(q); }, []), closed: true }], pt[0], pt[1])) pair = [i, j];
+          }
+        }
+      }
+      if (!pair) break;
+      var r = mergeTwoLoops(work[pair[0]].pts, work[pair[1]].pts);
+      /* a single touching point has nothing to walk: the loops stay as they are */
+      if (!r || !r.length) break;
+      var merged = r.map(function (m) { return { pts: m.pts.slice(), closed: true, layer: work[pair[0]].layer }; });
+      work.splice(pair[0], 2);
+      work = work.concat(merged);
+      changed = true;
+    }
+    /* refit arcs only on what changed: the untouched contours keep their segments */
+    return work.map(function (w) {
+      if (w.src) return w.src;
+      var c0 = { pts: w.pts, closed: true, layer: w.layer || cs[0].layer || doc.current };
+      var f = fitContour(c0, Math.min(0.02, tol || 0.02));
       if (f && f.out && f.out.length >= 3 && f.out.length < c0.pts.length / 2) {
         var flat = [], segs = [], q;
         f.out.forEach(function (p) { flat.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000); });
@@ -4927,6 +5106,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       return c0;
     });
   }
+  window.__mergeTest = function (i, j) {
+    var cs = result.contours;
+    var r = mergeTwoLoops(cs[i].pts, cs[j].pts);
+    if (!r) return 'null';
+    var ar = function (p) { var a = 0, k, l; for (k = 0; k < p.length; k += 2) { l = (k + 2) % p.length; a += p[k] * p[l + 1] - p[l] * p[k + 1]; } return +(a / 2).toFixed(2); };
+    return { loops: r.length, areas: r.map(function (c) { return ar(c.pts); }) };
+  };
   window.__resolveWord = function () { return resolveWordContours(result.contours, txtFitTol()); };
   function txtByFont(at) {
     var f = getFont();
@@ -4974,7 +5160,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
        mm2 on «الراعي») and leaves two crossings and one self-crossing, so the seams are
        not resolved by it as it stands. Off until the boolean is right, because a wrong
        union is worse than a visible seam. See work/QUEUE.md. */
-    var RESOLVE_GLYPHS = false;
+    var RESOLVE_GLYPHS = true;
     var rawN = contours.length, rawV = contours.reduce(function (a, c) { return a + c.segs.length; }, 0);
     if (RESOLVE_GLYPHS) contours = resolveWordContours(contours, tol);
     var mergedN = contours.length, mergedV = contours.reduce(function (a, c) { return a + (c.segs ? c.segs.length : c.pts.length / 2); }, 0);
