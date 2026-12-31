@@ -3624,7 +3624,11 @@
     var f = o.field, w = f.w, h = f.h;
     var px = o.pxMM > 0 ? o.pxMM : 0.2;
     var depth = o.depthMM > 0 ? o.depthMM : 6;
-    var base = o.baseMM > 0 ? o.baseMM : 2;
+    /* baseMM is the height of the flat top of the slab: the relief rises from there, and
+       the bottom face sits on z = 0. A model whose base is below zero has to be dropped
+       or shifted before it means anything in ArtCAM, and "drop Z into the model" exists
+       because people get that wrong. */
+    var base = o.baseMM >= 0 ? o.baseMM : 12;
     var step = Math.max(1, Math.round(o.step || 1));
     var nx = Math.max(2, Math.floor((w - 1) / step) + 1), ny = Math.max(2, Math.floor((h - 1) / step) + 1);
     var Z = function (ix, iy) {
@@ -3632,7 +3636,7 @@
       var g = f.f[sy * w + sx];
       if (!(g >= 0)) g = 0;
       if (g > 1) g = 1;
-      return (1 - g) * depth;
+      return base + (1 - g) * depth;
     };
     var X = function (ix) { return ix * step * px; };
     var Y = function (iy) { return iy * step * px; };
@@ -3644,7 +3648,7 @@
       var p11 = [X(i + 1), Y(j + 1), Z(i + 1, j + 1)], p01 = [X(i), Y(j + 1), Z(i, j + 1)];
       push(p00, p10, p11); push(p00, p11, p01);
     }
-    var zb = -base;
+    var zb = 0;
     var edge = function (a, b) {
       var a2 = [a[0], a[1], zb], b2 = [b[0], b[1], zb];
       push(a, b, b2); push(a, b2, a2);
@@ -4716,7 +4720,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='438785446d6df977';</script>
+<script>window.__BUILD='ca7f29887d0e1721';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4783,6 +4787,22 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       $('dropSub').textContent = c.width + ' × ' + c.height + ' بكسل' + (sizeText ? ' — ' + sizeText : '');
       $('run').disabled = false;
       if (after) { after(); return; }
+      /* the size boxes are the target, so a leftover value from the last drawing silently
+         decides the size of this picture — a 0.6 mm relief comes out, every depth contour
+         is shorter than the minimum line, and the panel shows 0 and 0.00 with no reason.
+         A picture imported with no usable size gets a sensible one, and says so. */
+      var wv = parseFloat($('wmm').value), hv = parseFloat($('hmm').value);
+      if (!(wv > 20) || !(hv > 20)) {
+        var longMM = 200;
+        var ar = c.width / c.height;
+        var nw = ar >= 1 ? longMM : longMM * ar;
+        var nh = ar >= 1 ? longMM / ar : longMM;
+        $('wmm').value = Math.round(nw * 10) / 10;
+        $('hmm').value = Math.round(nh * 10) / 10;
+        $('editHint').textContent = 'الصورة دخلت من غير مقاس واضح (الخانات كان فيها ' + (wv || 0) + ' × ' + (hv || 0) +
+          ' مم)، فحطيت مقاس معقول: ' + Math.round(nw * 10) / 10 + ' × ' + Math.round(nh * 10) / 10 +
+          ' مم على الضلع الطويل 200 مم. غيّره لو عايز.';
+      }
       kindOverride = false;
       classifyAndApply();
       render();
@@ -7171,6 +7191,18 @@ return restoreContour(c);
   }
 
   function showStats(r) {
+    /* an empty relief is the worst thing this panel can print: 0 contours, 0 points, no
+       reason. Say what happened and what to do about it. */
+    if ((!r.contours || !r.contours.length) && (r.mode === 'relief' || modeOf() === 'relief')) {
+      $('stats').innerHTML = '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
+        'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
+        fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول، ' +
+        'فكل الخطوط اتشالت كخطوط قصيرة. اكتب مقاس أكبر في الخانتين (200 مم مثلاً) ودوس «حوّل الرسمة» تاني. ' +
+        'مفيش ملف اتصدّر.</div>';
+      if (typeof updateLayers === 'function') updateLayers();
+      if (typeof updateStatus === 'function') updateStatus();
+      return;
+    }
     if (r.mode === 'engrave' || r.mode === 'relief') { showModeStats(r); return; }
     var outer = r.contours.filter(function (c) { return c.layer === 'OUTER_CUT'; }).length;
     var decor = r.contours.length - outer;
@@ -7232,6 +7264,12 @@ return restoreContour(c);
         fmt(needW, 0) + ' مم على الأقل (أوسع من الحالي ×' + fmt(need, 2) + '). تحته كده الخطوط هتطلع أتخن من رسمتها.</div>';
     }
     html += html_extra;
+    if ((r.mode || 'cut') === 'relief' && (!r.contours || !r.contours.length)) {
+      html += '<div class="note" style="color:#c0392b"><b>الحفر البارز طلع صفر خط عمق.</b> ' +
+        'الحجم اللي في خانات العرض والارتفاع هو اللي بيحدد حجم الشغل، والصورة دي نزلت على ' +
+        fmt(r.bbox ? r.bbox[2] : 0, 1) + ' × ' + fmt(r.bbox ? r.bbox[3] : 0, 1) + ' مم — أصغر من إن أي خط منها يعدي الحد الأدنى للطول. ' +
+        'اكتب مقاس أكبر (200 مم مثلاً) في الخانتين ودوس «حوّل الرسمة» تاني. مفيش ملف اتصدّر.</div>';
+    }
     if (r.bit.thinCount) {
       html += '<div class="note">' + r.bit.thinCount + ' خط أرفع من البنطة ' + bit + ' مم. لو هتشتغل ببنطة ' +
         bit + ' مم الخطوط دي هتطلع أتخن من رسمتها — بنطة أصغر أو V-bit على DECOR بيسيب التفاصيل. العرض هنا = أكبر دايرة تدخل جوه الشكل (أكبر بنطة تعدي)، مش 2×المساحة/المحيط.</div>';
@@ -12877,13 +12915,19 @@ return restoreContour(c);
     if (!result || !result.field) return;
     var step = parseInt($('stlStep').value, 10) || 1;
     var t0 = performance.now();
+    /* the slab is his board: the flat top sits at (thickness - relief depth) and the
+       relief rises to the full thickness, so the model's height is the board he typed
+       in, not a number I made up */
+    var relDepth = parseFloat($('rdepth').value) || 6;
+    var thick = parseFloat($('thickness').value) || 18;
+    var base = Math.max(0.5, thick - relDepth);
     var out = CNCEngine.buildSTL({ field: result.field, pxMM: result.pxMM || 0.2,
-      depthMM: parseFloat($('rdepth').value) || 6, baseMM: 3, step: step });
+      depthMM: relDepth, baseMM: base, step: step });
     saveBlob(new Blob([out.bytes], { type: 'model/stl' }),
       (imgName || 'relief') + '_' + Math.round(out.sizeMM[0]) + 'x' + Math.round(out.sizeMM[1]) + '.stl');
     $('editHint').textContent = 'STL: ' + out.triangles.toLocaleString('en-US') + ' مثلث · ' +
       fmt(out.sizeMM[0], 1) + ' × ' + fmt(out.sizeMM[1], 1) + ' مم · عمق ' + fmt(out.depthMM, 1) +
-      ' مم · ' + Math.round(performance.now() - t0) + ' م.ث';
+      ' مم · القاعدة عند Z 0 والسطح على ' + fmt(thick, 1) + ' مم · ' + Math.round(performance.now() - t0) + ' م.ث';
   });
   $('run').addEventListener('click', process);
   ['wmm', 'hmm', 'bit', 'lock', 'up', 'thr', 'close', 'speck', 'dotscreen',
@@ -13211,14 +13255,22 @@ return restoreContour(c);
       if (Math.abs(field.data[i] - bestV) < 1e-6) { sx += (i % w); sy += Math.floor(i / w); n++; }
     }
     if (n > 0) {
-      var mx = sx / n, my = sy / n, bd = 1e9;
-      for (i = 0; i < w * h; i++) {
-        if (Math.abs(field.data[i] - bestV) > 1e-6) continue;
-        var ddx = (i % w) - mx, ddy = Math.floor(i / w) - my, dd = ddx * ddx + ddy * ddy;
-        if (dd < bd) { bd = dd; best = i; }
+      var mx = sx / n, my = sy / n;
+      if (n > w * h * 0.3) {
+        /* the deepest area IS the piece — a through cut. Its middle is the middle of the
+           piece; hunting for a cell that touches the deepest value would put the bit on
+           the kerf, which is the edge of the work, not the work. */
+        bx = mx * px; by = my * px;
+      } else {
+        var bd = 1e9;
+        for (i = 0; i < w * h; i++) {
+          if (Math.abs(field.data[i] - bestV) > 1e-6) continue;
+          var ddx = (i % w) - mx, ddy = Math.floor(i / w) - my, dd = ddx * ddx + ddy * ddy;
+          if (dd < bd) { bd = dd; best = i; }
+        }
+        bx = (best % w) * px; by = Math.floor(best / w) * px;
       }
     }
-    bx = (best % w) * px; by = Math.floor(best / w) * px;
     var depth = Math.max(0, (field.thickness || 0) - bestV);
     var r = bit / 2, seg = 48, verts = [];
     var top = field.thickness || 0, bot = top - Math.max(depth, 0.01);
