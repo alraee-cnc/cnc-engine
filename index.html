@@ -123,7 +123,8 @@
     font-size:calc(12 * var(--u)); font-weight:600; color:var(--ink);
     padding-inline-end:calc(9 * var(--u)); border-inline-end:1px solid var(--line)}
   .ob-tool .ob-ico{width:calc(16 * var(--u)); height:calc(16 * var(--u)); color:var(--muted)}
-  .ob-groups{display:flex; align-items:center; gap:calc(8 * var(--u)); min-width:0; overflow:hidden; flex:1}
+  .ob-groups{display:flex; align-items:center; gap:calc(8 * var(--u)); min-width:0; flex:1;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
   .ob-g{display:none; align-items:center; gap:calc(8 * var(--u)); min-width:0}
   .ob-g.on{display:flex}
   .ob-lbl{color:var(--muted); font-size:calc(11 * var(--u)); white-space:nowrap}
@@ -610,6 +611,11 @@
         <input id="rcH" type="number" step="1" min="0.1" placeholder="ارتفاع" title="ارتفاع المستطيل بالمليمتر">
         <span class="ob-lbl">مم</span>
         <button class="mini" id="rcGo" title="ارسم مستطيل بالمقاس المكتوب">ارسم</button>
+        <span class="ob-lbl">قطع ناقص</span>
+        <input id="elA" type="number" step="1" min="0.1" placeholder="نصف أفقي" title="نصف المحور الأفقي (مم)">
+        <span class="ob-lbl">×</span>
+        <input id="elB" type="number" step="1" min="0.1" placeholder="نصف رأسي" title="نصف المحور الرأسي (مم)">
+        <span class="ob-lbl">مم</span>
         <div class="snappop" id="selByPop" hidden>
           <div class="sbrow"><span>الطبقة</span><select id="sbLayer"><option value="">كل الطبقات</option></select></div>
           <div class="sbrow"><span>النوع</span><select id="sbShape">
@@ -664,6 +670,18 @@
         </select>
         <input type="checkbox" id="ortho" hidden>
       </div>
+      <div class="ob-g" data-g="arc">
+        <span class="ob-lbl">القوس</span>
+        <select id="arcMode" title="طريقة رسم القوس">
+          <option value="3pt">٣ نقط</option>
+          <option value="cse">مركز + بداية + نهاية</option>
+          <option value="ser">بداية + نهاية + نصف قطر</option>
+        </select>
+        <input id="arcR" type="number" step="1" min="0.1" placeholder="نصف القطر" title="نصف القطر (مم) — للطريقة التالتة">
+        <span class="ob-lbl">مم</span>
+        <label class="ob-chk"><input type="checkbox" id="arcBig"> القوس الكبير</label>
+        <span class="hintline" id="arcInfo"></span>
+      </div>
       <div class="ob-g" data-g="text">
         <span class="ob-lbl">الخط</span>
         <select id="txtfont" title="الخط"></select>
@@ -692,6 +710,8 @@
           <input id="offD" type="number" step="0.5" value="5" title="المسافة بالمليمتر (سالب = للداخل)">
           <span class="ob-lbl">مم</span>
           <label class="chk"><input type="checkbox" id="offRound" checked> أركان مدوّرة</label>
+          <label class="chk" title="مشغّل = الإزاحة تتحفظ كمسار جديد والأصل يفضل"><input type="checkbox" id="offCopy" checked> سيب الأصل</label>
+          <span class="ob-lbl">رسم مش مسار قطع — البت والمسار في ArtCAM</span>
           <button class="mini" id="offApply">طبّق</button>
           <button class="mini" id="offCancel">إلغاء</button>
           <span class="hintline" id="offInfo"></span>
@@ -781,6 +801,9 @@
       </button>
       <button class="ltool" id="tCircle" data-tip="دايرة" data-key="C">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span class="lbl">دايرة</span>
+      </button>
+      <button class="ltool" id="tEll" data-tip="قطع ناقص" data-key="B">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg><span class="lbl">قطع ناقص</span>
       </button>
       <button class="ltool" id="tText" data-tip="نص لمسارات" data-key="T">
         <svg viewBox="0 0 24 24"><path d="M6 5h12M12 5v14M9 19h6"/></svg><span class="lbl">نص</span>
@@ -1619,6 +1642,9 @@
 
   /* ---------- 7. DXF (R12 / AC1009) ------------------------------------- */
   function f(v) { var s = v.toFixed(3); if (s === '-0.000') s = '0.000'; return s; }
+  /* a bulge is a ratio, not a length: three decimals is enough for a coordinate
+     but it tilts an arc by a hair, so the 42 group keeps ten */
+  function fb(v) { var s = v.toFixed(10); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); if (s === '-0' || s === '') s = '0'; return s; }
   // DXF R12 is a plain-ASCII format: a layer name written with Arabic letters
   // shows up as garbage in ArtCAM. Keep a readable ASCII name instead and use the
   // same name for the LAYER table and the entities, so both always agree.
@@ -1700,9 +1726,23 @@
         g(0, 'POLYLINE'); g(8, nm(c.layer)); g(66, 1); g(70, isC ? 1 : 0);
         g(10, '0.0'); g(20, '0.0'); g(30, '0.0');
         g(0, 'VERTEX'); g(8, nm(c.layer)); g(10, f(p0[0])); g(20, f(p0[1])); g(30, '0.0');
-        g(42, f(Math.tan(half / 4)));
+        g(42, fb(Math.tan(half / 4)));
         g(0, 'VERTEX'); g(8, nm(c.layer)); g(10, f(p1[0])); g(20, f(p1[1])); g(30, '0.0');
-        if (isC) { g(42, f(Math.tan(Math.PI / 4))); }
+        if (isC) { g(42, fb(Math.tan(Math.PI / 4))); }
+        g(0, 'SEQEND'); g(8, nm(c.layer));
+        return;
+      }
+      /* a contour that knows its own arcs (a rounded corner, an ellipse) carries
+         its vertices with one bulge each: the arc from this vertex to the next.
+         ArtCAM reads that as a real arc, so nothing is approximated. */
+      if (c.segs && c.segs.length > 1) {
+        g(0, 'POLYLINE'); g(8, nm(c.layer)); g(66, 1); g(70, c.closed === false ? 0 : 1);
+        g(10, '0.0'); g(20, '0.0'); g(30, '0.0');
+        for (var si = 0; si < c.segs.length; si++) {
+          var sg = c.segs[si];
+          g(0, 'VERTEX'); g(8, nm(c.layer)); g(10, f(sg.x)); g(20, f(sg.y)); g(30, '0.0');
+          if (sg.b && Math.abs(sg.b) > 1e-9) g(42, fb(sg.b));
+        }
         g(0, 'SEQEND'); g(8, nm(c.layer));
         return;
       }
@@ -1713,7 +1753,7 @@
         /* a fitted contour carries one bulge per vertex: the arc from this vertex
            to the next. 0 means a straight segment, which is what a plain polyline
            has always written, so nothing changes for a contour without bulges. */
-        if (c.bulges && c.bulges[i] && Math.abs(c.bulges[i]) > 1e-9) g(42, f(c.bulges[i]));
+        if (c.bulges && c.bulges[i] && Math.abs(c.bulges[i]) > 1e-9) g(42, fb(c.bulges[i]));
       }
       g(0, 'SEQEND'); g(8, nm(c.layer));
     });
@@ -4047,7 +4087,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='37842b69164fb944';</script>
+<script>window.__BUILD='d3b38f3d6bd2db0a';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -4442,9 +4482,10 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       txtGo([w[0], w[1]]);
     }, true);
   }
-  var TOOLMAP = { tSel: 'select', tNode: 'select', tLine: 'line', tArc: 'arc', tJoin: 'join',
+  var TOOLMAP = { tSel: 'select', tNode: 'node', tLine: 'line', tArc: 'arc', tJoin: 'join',
                   tTrim: 'trim', tExtend: 'extend',
-                  tRect: 'rect', tCircle: 'circle', tMeasure: 'measure', tPen: 'pen', tDim: 'dim' };
+                  tRect: 'rect', tCircle: 'circle', tEll: 'ellipse', tMeasure: 'measure',
+                  tPen: 'pen', tDim: 'dim' };
   Object.keys(TOOLMAP).forEach(function (id) {
     if ($(id)) $(id).addEventListener('click', function () {
       setEditTool(TOOLMAP[id], id);
@@ -6116,9 +6157,24 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     var v = el ? parseInt(el.value, 10) : 0;
     return (isFinite(v) && v >= 1) ? v : 0;
   }
+  /* the name has to mean something on his desktop: the project name when there is
+     one, cleaned so it cannot break a path, and «لوحة» with the date when there is
+     not - never a leading underscore */
+  function nameStamp() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function fileBase() {
+    var s = String(imgName || '');
+    if (!s || s === 'project') return 'لوحة ' + nameStamp();
+    s = s.replace(/[\\/:*?"<>|]+/g, ' ').replace(/[\u0000-\u001f]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim().replace(/^[._\-\s]+/, '').replace(/[._\-\s]+$/, '');
+    return s.slice(0, 48) || ('لوحة ' + nameStamp());
+  }
+  window.__fileBase = fileBase;
   /* the sheet number rides in the file name so two DXFs are told apart on the desk */
   function dxfName(sheetNo) {
-    return imgName + '_' + modeTag() + '_R12_' +
+    return fileBase() + '_' + modeTag() + '_R12_' +
       (sheetNo ? 'sheet' + sheetNo + '_' : '') +
       Math.round(result.bbox[2]) + 'x' + Math.round(result.bbox[3]) + '.dxf';
   }
@@ -6769,6 +6825,15 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (typeof updateProps === 'function') updateProps();
     if (typeof updateLayers === 'function') updateLayers();
   }
+  /* a tool that can be driven before the board has anything on it still needs a
+     result to snapshot, or the undo step has nothing to hold */
+  function ensureResult() {
+    if (result) return result;
+    result = { mode: 'cut', bbox: [0, 0, 0, 0], contours: [], points: 0 };
+    addObject('draw', 'شكل مرسوم', result);
+    $('export').disabled = false; $('exportSvg').disabled = false; $('saveProject').disabled = false;
+    return result;
+  }
   function pushUndo(desc) {
     window.__suppressAutosave = false;            /* he is working again: save it */
     undoStack.push({ c: snapshot(), sel: sel, d: snapshotDoc(), what: desc || '' });
@@ -7124,12 +7189,13 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
   window.__dims = dimScreen;
   var TOOL_HINT = {
-    tSel: 'اختيار: اسحب نقطة تحرّكها، دبل كليك تضيف نقطة، Delete يمسح النقطة أو الخط.',
-    tNode: 'تحرير النقط: كليك يختار النقطة، اسحب تحرّكها، دبل كليك تضيف نقطة، Alt+كليك يمسح نقطة.',
+    tSel: 'اختيار وتحريك: كليك يختار القطعة، اسحب تحرّكها على اللوح كلها مع بعض. كليك على فراغ يلغي الاختيار.',
+    tNode: 'تحرير النقط: كليك على شكل يختاره، كليك على نقطة يمسكها، اسحب تحرّك النقطة لوحدها، دبل كليك تضيف، Delete يمسح.',
     tLine: 'خط: كليك أول نقطة، وكليك تاني يخلص الخط.',
-    tArc: 'قوس: ٣ كليكات — بداية، نقطة في النص، نهاية.',
+    tArc: 'قوس: ٣ كليكات — بداية، نقطة في النص، نهاية. أو اختار من الشريط: مركز + بداية + نهاية، أو بداية + نهاية + نصف قطر.',
     tRect: 'مستطيل: اسحب من ركن للركن اللي مقابله.',
     tCircle: 'دايرة: اسحب من المركز للحد الخارجي.',
+    tEll: 'قطع ناقص: اكتب نصف المحور الأفقي ونصف المحور الرأسي في الشريط، وبعدين كليك على المركز.',
     tMeasure: 'قياس: كليك أول نقطة، وكليك تاني — المسافة والزاوية في الشريط، ومش بتتسجّل على اللوحة.',
     tPen: 'قلم بيزيه: كليك يحط نقطة، اسحب من النقطة تطلع المقبضين، كليك على أول نقطة يقفل الشكل، Enter يخلص مفتوح.',
     tJoin: 'وصل: كليك على طرف خط مفتوح، وكليك على الطرف التاني. لو نفس الخط، بيتقفل.',
@@ -7356,63 +7422,66 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   /* ---------- fillet / chamfer ----------
      Rounds (or cuts) the corners of the selected path. With a node selected only
-     that corner changes; otherwise every corner of the path does. A radius that
-     will not fit is shrunk to what the shorter neighbouring edge allows, and the
-     hint says how many corners that happened to. */
-  var filletInfo = null;
+     that corner changes; otherwise every corner of the path does. Every corner is
+     checked before anything is touched: if one of them cannot take the radius the
+     whole action is refused and the drawing stays exactly as it was, because a
+     half-rounded panel outline is worse than a refusal. The rounded corners go into
+     the file as real arcs - one bulge per corner - not as a run of chords. */
   var markedNodes = [];
   function nodeMarked(i) { return markedNodes.indexOf(i) >= 0; }
   function toggleNode(i) {
     var k = markedNodes.indexOf(i);
     if (k >= 0) markedNodes.splice(k, 1); else markedNodes.push(i);
   }
-  function filletPts(pts, closed, r, straight, onlyNode) {
-    var onlySet = (onlyNode && onlyNode.length !== undefined) ? onlyNode : (onlyNode != null ? [onlyNode] : null);
-    var n = pts.length / 2, out = [], did = 0, clampN = 0;
-    function P(i) { return [pts[i * 2], pts[i * 2 + 1]]; }
-    for (var i = 0; i < n; i++) {
-      var isEnd = !closed && (i === 0 || i === n - 1);
-      var p1 = P(i);
-      if (isEnd || (onlySet && onlySet.indexOf(i) < 0)) { out.push(p1[0], p1[1]); continue; }
-      var p0 = P((i - 1 + n) % n), p2 = P((i + 1) % n);
-      var v1x = p0[0] - p1[0], v1y = p0[1] - p1[1], l1 = Math.hypot(v1x, v1y);
-      var v2x = p2[0] - p1[0], v2y = p2[1] - p1[1], l2 = Math.hypot(v2x, v2y);
-      if (l1 < 1e-6 || l2 < 1e-6) { out.push(p1[0], p1[1]); continue; }
-      var u1x = v1x / l1, u1y = v1y / l1, u2x = v2x / l2, u2y = v2y / l2;
-      var dot = Math.max(-1, Math.min(1, u1x * u2x + u1y * u2y));
-      var ang = Math.acos(dot);
-      if (ang < 1e-3 || Math.PI - ang < 1e-3) { out.push(p1[0], p1[1]); continue; }
-      var half = ang / 2, lim = 0.45 * Math.min(l1, l2), t, rad = 0;
-      if (straight) { t = Math.min(r, lim); if (r > lim) clampN++; }
-      else {
-        t = Math.abs(r / Math.tan(half));
-        if (t > lim) { t = lim; clampN++; }
-        rad = Math.abs(t * Math.tan(half));
-      }
-      var ax = p1[0] + u1x * t, ay = p1[1] + u1y * t;
-      var bx = p1[0] + u2x * t, by = p1[1] + u2y * t;
-      did++;
-      if (straight || rad < 1e-6) { out.push(ax, ay, bx, by); continue; }
-      var mx = u1x + u2x, my = u1y + u2y, ml = Math.hypot(mx, my);
-      if (ml < 1e-9) { out.push(ax, ay, bx, by); continue; }
-      mx /= ml; my /= ml;
-      var cd = rad / Math.sin(half);
-      var cx = p1[0] + mx * cd, cy = p1[1] + my * cd;
-      var a0 = Math.atan2(ay - cy, ax - cx), a1 = Math.atan2(by - cy, bx - cx);
-      var span = a1 - a0;
-      while (span > Math.PI) span -= 2 * Math.PI;
-      while (span < -Math.PI) span += 2 * Math.PI;
-      // keep the arc within 0.05 mm of the true radius whatever the radius is
-      var tol = 0.05, dth = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tol / rad)));
-      var steps = Math.max(2, Math.min(96, Math.ceil(Math.abs(span) / Math.max(dth, 1e-3))));
-      out.push(ax, ay);
-      for (var k = 1; k < steps; k++) {
-        var aa = a0 + span * k / steps;
-        out.push(cx + rad * Math.cos(aa), cy + rad * Math.sin(aa));
-      }
-      out.push(bx, by);
+  function filletSegs(P, closed, r, straight, onlySet) {
+    var n = P.length, i, plans = {}, fails = [], did = 0, idx = [];
+    for (i = 0; i < n; i++) {
+      if (!closed && (i === 0 || i === n - 1)) continue;
+      if (onlySet && onlySet.indexOf(i) < 0) continue;
+      idx.push(i);
     }
-    return { pts: out, did: did, clampN: clampN };
+    for (var q = 0; q < idx.length; q++) {
+      i = idx[q];
+      var p1 = P[i], p0 = P[(i - 1 + n) % n], p2 = P[(i + 1) % n];
+      var l1 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]);
+      var l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      if (l1 < 1e-6 || l2 < 1e-6) continue;                 /* a doubled vertex is not a corner */
+      var u1 = [(p0[0] - p1[0]) / l1, (p0[1] - p1[1]) / l1];
+      var u2 = [(p2[0] - p1[0]) / l2, (p2[1] - p1[1]) / l2];
+      var dot = Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]));
+      var ang = Math.acos(dot);
+      if (ang < 1e-3 || Math.PI - ang < 1e-3) continue;     /* straight through: nothing to round */
+      var half = ang / 2, lim = 0.5 * Math.min(l1, l2);
+      var maxR = straight ? lim : lim * Math.tan(half);
+      var t = straight ? r : r / Math.tan(half);
+      if (t > lim + 1e-9) { fails.push({ i: i, at: [p1[0], p1[1]], maxR: maxR }); continue; }
+      plans[i] = { t: t, rad: straight ? 0 : t * Math.tan(half), u1: u1, u2: u2, p1: p1, half: half };
+      did++;
+    }
+    if (fails.length) return { fails: fails, did: 0, segs: null };
+    var segs = [];
+    for (i = 0; i < n; i++) {
+      var pl = plans[i];
+      if (!pl) { segs.push({ x: P[i][0], y: P[i][1], b: 0 }); continue; }
+      var A = [pl.p1[0] + pl.u1[0] * pl.t, pl.p1[1] + pl.u1[1] * pl.t];
+      var B = [pl.p1[0] + pl.u2[0] * pl.t, pl.p1[1] + pl.u2[1] * pl.t];
+      var mx = pl.u1[0] + pl.u2[0], my = pl.u1[1] + pl.u2[1], ml = Math.hypot(mx, my);
+      if (straight || ml < 1e-9) {
+        segs.push({ x: A[0], y: A[1], b: 0 });
+        segs.push({ x: B[0], y: B[1], b: 0 });
+        continue;
+      }
+      mx /= ml; my /= ml;
+      var cd = pl.rad / Math.sin(pl.half);
+      var cx = pl.p1[0] + mx * cd, cy = pl.p1[1] + my * cd;
+      var a0 = Math.atan2(A[1] - cy, A[0] - cx), a1 = Math.atan2(B[1] - cy, B[0] - cx);
+      var sp = a1 - a0;
+      while (sp > Math.PI) sp -= 2 * Math.PI;
+      while (sp < -Math.PI) sp += 2 * Math.PI;
+      segs.push({ x: A[0], y: A[1], b: Math.tan(sp / 4) });
+      segs.push({ x: B[0], y: B[1], b: 0 });
+    }
+    return { segs: segs, did: did, fails: [] };
   }
   function filletStart() {
     if (!result || !result.contours || sel < 0 || !result.contours[sel]) {
@@ -7432,20 +7501,59 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (!(r > 0)) { $('filInfo').textContent = 'اكتب نصف قطر أكبر من صفر.'; return; }
     var straight = !!($('filStraight') && $('filStraight').checked);
     var only = markedNodes.length ? markedNodes.slice() : (selNode >= 0 ? [selNode] : null);
-    var res = filletPts(c.pts, c.closed !== false, r, straight, only);
+    var o = openPts(c), P = o.P, closed = o.closed;
+    if (P.length < 3) { $('filInfo').textContent = 'الشكل ده مفيهوش أركان تتدرّج.'; return; }
+    var res = filletSegs(P, closed, r, straight, only);
+    if (res.fails && res.fails.length) {
+      var f0 = res.fails[0];
+      /* the corner is always named, even when others fail too: he has to know
+         which one to shrink */
+      var name = 'الركن عند X ' + fmt(f0.at[0], 1) + ' · Y ' + fmt(f0.at[1], 1) +
+        (res.fails.length > 1 ? ' (و' + (res.fails.length - 1) + ' ركن كمان)' : '');
+      var msg = 'مرفوض: ' + name + ' عايز ' + (straight ? 'شطف ' : 'نصف قطر ') + fmt(r, 1) + ' مم، وأكبر ' +
+        (straight ? 'شطف' : 'نصف قطر') + ' يقدر عليه الضلع القصير ' + fmt(f0.maxR, 2) +
+        ' مم. مفيش حاجة اتغيّرت.';
+      $('filInfo').textContent = msg;
+      $('editHint').textContent = msg;
+      return;
+    }
     if (!res.did) { $('filInfo').textContent = 'مفيش ركن يتدوّر هنا.'; return; }
     pushUndo();
-    c.pts = res.pts;
+    var pts = segsPts(res.segs, closed, 0.02);
+    c.pts = pts;
+    c.segs = res.segs;
+    if (c.bulges) delete c.bulges;
+    if (c.shape) delete c.shape;
+    c.nodes = null;
+    c.stats = CNCEngine.polyStats(pts);
     if (selNode >= 0) selNode = -1;
-    refresh();
+    result.points = result.contours.reduce(function (a, x) { return a + x.stats.n; }, 0);
     markedNodes.length = 0;
+    if (typeof computeDiag === 'function') computeDiag();
+    refresh(); showSel();
     $('editHint').textContent = (straight ? 'اتشطف ' : 'اتدوّر ') + res.did + ' ركن' +
-      (only ? '' : '') + ' بنصف قطر ' + fmt(r, 1) + ' مم' +
-      (res.clampN ? ' — ' + res.clampN + ' ركن اتصغّر عشان الضلع قصير' : '') + '. Ctrl+Z يرجّع.';
+      (straight ? ' بشطف ' : ' بنصف قطر ') + fmt(r, 1) + ' مم — ' + res.did +
+      (straight ? ' شطف مستقيم' : ' قوس حقيقي') + ' في الملف، مش خطوط قصيرة. Ctrl+Z يرجّع.';
+    if ($('filInfo')) $('filInfo').textContent = '';
     $('filletBox').hidden = true;
     if ($('tFillet')) $('tFillet').className = 'ltool';
     render();
   }
+  window.__filletAt = function (rad, straight) {
+    if ($('filR')) $('filR').value = rad;
+    if ($('filStraight')) $('filStraight').checked = !!straight;
+    filletApply();
+    return { hint: $('editHint').textContent, info: $('filInfo').textContent };
+  };
+  window.__select = function (i) { sel = i; selAll = false; showSel(); render(); return sel; };
+  window.__poly = function (P) {
+    var flat = [], i;
+    for (i = 0; i < P.length; i++) flat.push(P[i][0], P[i][1]);
+    ensureResult();
+    pushUndo();
+    addContour(flat, true);
+    return result.contours.length - 1;
+  };
   /* ---------- array / mirror ----------
      Both work on what is selected: a single path if one is picked, everything on
      the board when nothing is. Copies keep the layer they came from, and the whole
@@ -8086,21 +8194,30 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       return;
     }
     pushUndo('إزاحة');
-    var made = 0, last = -1;
+    var madeList = [], srcIdx = [], made = 0, last = -1;
     (offState.previews || []).forEach(function (pv) {
       var src = result.contours[pv.i];
       if (!src) return;
       var pts = pv.pts.slice(), i;
       for (i = 0; i < pts.length; i++) pts[i] = Math.round(pts[i] * 1000) / 1000;
-      result.contours.push({ pts: pts, closed: src.closed !== false, layer: src.layer, stats: CNCEngine.polyStats(pts) });
-      made++; last = result.contours.length - 1;
+      madeList.push({ pts: pts, closed: src.closed !== false, layer: src.layer, stats: CNCEngine.polyStats(pts) });
+      srcIdx.push(pv.i);
+      made++;
     });
-    if (last >= 0) sel = last;
+    /* the original stays unless he unticked «سيب الأصل», and either way it is one
+       undo step: the same stack entry puts it back */
+    var keepOrig = !$('offCopy') || $('offCopy').checked;
+    if (!keepOrig && srcIdx.length) {
+      result.contours = result.contours.filter(function (cc, i) { return srcIdx.indexOf(i) < 0; });
+    }
+    madeList.forEach(function (cc) { result.contours.push(cc); });
+    if (madeList.length) { last = result.contours.length - 1; sel = last; }
     selSet.length = 0;
     offState = null; $('offBox').hidden = true;
     refresh();
     $('editHint').textContent = (made > 1 ? ('اتضافت ' + made + ' إزاحة كمسارات جديدة') : 'الإزاحة اتضافت كمسار جديد') +
-      ' — الأصل زي ما هو، وتقدر تعدّل الجديد نقطة نقطة.';
+      (keepOrig ? ' — الأصل زي ما هو' : ' — والأصل اتشال') +
+      '، وتقدر تعدّل الجديد نقطة نقطة. ده رسم مش مسار قطع: البت والمسار في ArtCAM.';
   }
 
   function drawRect(a, b) {
@@ -8148,6 +8265,220 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     $('editHint').textContent = 'دايرة نصف قطرها ' + fmt(r, 2) + ' مم · 4 عقد · بيتصدّر ' +
       exportPointCount([{ pts: pts, nodes: nodes, closed: closed }]) + ' نقطة عند تسوية ' + flatTol() + ' مم.';
   }
+  /* ---------- real arcs: bulges instead of chords ----------
+     A contour may carry `segs`: one entry per vertex, {x, y, b}, where b is the
+     bulge of the arc that runs from this vertex to the next - tan(sweep / 4),
+     positive = counter-clockwise. The DXF writer turns each one into a VERTEX 42
+     group, so a rounded corner or an ellipse reaches ArtCAM as arcs. `pts` stays
+     the dense polyline every other tool reads: display, snaps, measure, area,
+     offset, packing. */
+  function segsPts(segs, closed, tol) {
+    tol = tol || 0.02;
+    var n = segs.length, out = [], i;
+    if (n < 2) return out;
+    var last = closed === false ? n - 1 : n;      /* how many segments the path has */
+    for (i = 0; i < n; i++) {
+      var s = segs[i];
+      out.push(s.x, s.y);
+      if (i >= last) break;
+      var nx = segs[(i + 1) % n];
+      var b = s.b || 0;
+      if (Math.abs(b) < 1e-9) continue;
+      var th = 4 * Math.atan(b);
+      var dx = nx.x - s.x, dy = nx.y - s.y, L = Math.hypot(dx, dy);
+      if (L < 1e-9) continue;
+      var r = L / (2 * Math.sin(Math.abs(th) / 2));
+      if (!(r > 1e-9)) continue;
+      var h = r * Math.cos(Math.abs(th) / 2) * (th > 0 ? 1 : -1);
+      var cx = (s.x + nx.x) / 2 - dy / L * h, cy = (s.y + nx.y) / 2 + dx / L * h;
+      var a0 = Math.atan2(s.y - cy, s.x - cx);
+      var step = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tol / r)));
+      var k = Math.max(2, Math.ceil(Math.abs(th) / Math.max(step, 1e-3)));
+      for (var q = 1; q < k; q++) {
+        var aa = a0 + th * q / k;
+        out.push(cx + r * Math.cos(aa), cy + r * Math.sin(aa));
+      }
+    }
+    return out;
+  }
+  function segsLen(segs, closed) {
+    var n = segs.length, L = 0, i;
+    if (n < 2) return 0;
+    var last = closed === false ? n - 1 : n;
+    for (i = 0; i < last; i++) {
+      var s = segs[i], nx = segs[(i + 1) % n];
+      var ch = Math.hypot(nx.x - s.x, nx.y - s.y), b = s.b || 0;
+      if (Math.abs(b) < 1e-9) { L += ch; continue; }
+      var th = 4 * Math.atan(b), r = ch / (2 * Math.sin(Math.abs(th) / 2));
+      L += r * Math.abs(th);
+    }
+    return L;
+  }
+  /* the arcs are only written when the points still are the ones they were made
+     from: if he edits the points afterwards, the DXF gets the polyline he sees
+     rather than an arc that no longer describes it */
+  function segsMatch(c) {
+    if (!c || !c.segs || c.segs.length < 2 || !c.pts) return false;
+    var d = segsPts(c.segs, c.closed !== false, 0.02);
+    if (d.length !== c.pts.length) return false;
+    for (var i = 0; i < d.length; i++) if (Math.abs(d[i] - c.pts[i]) > 1e-6) return false;
+    return true;
+  }
+  window.__segsOf = function (i) {
+    var c = result && result.contours ? result.contours[i] : null;
+    return c && c.segs ? { n: c.segs.length, ok: segsMatch(c), len: segsLen(c.segs, c.closed !== false),
+                           segs: c.segs.map(function (s) { return [s.x, s.y, s.b]; }) } : null;
+  };
+  /* an ellipse has no ELLIPSE entity in R12 (that arrived in R13), so it is written
+     as circular arcs through three points of the true curve, and the count is
+     chosen so the curve never strays more than the tolerance from the ellipse.
+     The vertices sit on both axes, so the axes measure exact. */
+  function ellipseArcs(a, b, tol) {
+    var cands = [16, 24, 32, 48, 64, 96, 128, 192, 256], i, N = 256, dev = 0;
+    for (i = 0; i < cands.length; i++) {
+      N = cands[i]; dev = 0;
+      for (var k = 0; k < N; k++) {
+        var t0 = 2 * Math.PI * k / N, t1 = 2 * Math.PI * (k + 1) / N, tm = (t0 + t1) / 2;
+        var cir = fitCircle([a * Math.cos(t0), b * Math.sin(t0)],
+                            [a * Math.cos(tm), b * Math.sin(tm)],
+                            [a * Math.cos(t1), b * Math.sin(t1)]);
+        if (!cir) return null;
+        for (var q = 1; q < 12; q++) {
+          var t = t0 + (t1 - t0) * q / 12;
+          var dd = Math.abs(Math.hypot(a * Math.cos(t) - cir.c[0], b * Math.sin(t) - cir.c[1]) - cir.r);
+          if (dd > dev) dev = dd;
+        }
+      }
+      if (dev <= tol) break;
+    }
+    return { N: N, dev: dev };
+  }
+  function ellipseSegs(cx, cy, a, b, tol) {
+    var e = ellipseArcs(a, b, tol || 0.003);
+    if (!e) return null;
+    var segs = [], k;
+    for (k = 0; k < e.N; k++) {
+      var t0 = 2 * Math.PI * k / e.N, t1 = 2 * Math.PI * (k + 1) / e.N, tm = (t0 + t1) / 2;
+      var P0 = [cx + a * Math.cos(t0), cy + b * Math.sin(t0)];
+      var cir = fitCircle(P0, [cx + a * Math.cos(tm), cy + b * Math.sin(tm)],
+                          [cx + a * Math.cos(t1), cy + b * Math.sin(t1)]);
+      if (!cir) return null;
+      var a0 = Math.atan2(P0[1] - cir.c[1], P0[0] - cir.c[0]);
+      var a1 = Math.atan2(cy + b * Math.sin(t1) - cir.c[1], cx + a * Math.cos(t1) - cir.c[0]);
+      var sp = a1 - a0;
+      while (sp > Math.PI) sp -= 2 * Math.PI;
+      while (sp < -Math.PI) sp += 2 * Math.PI;
+      segs.push({ x: P0[0], y: P0[1], b: Math.tan(sp / 4) });
+    }
+    return { segs: segs, N: e.N, dev: e.dev };
+  }
+  function drawEllipseAt(ctr) {
+    dynClear();
+    var a = parseFloat($('elA') ? $('elA').value : '');
+    var b = parseFloat($('elB') ? $('elB').value : '');
+    if (!isFinite(a) || !isFinite(b) || a <= 0 || b <= 0) {
+      $('editHint').textContent = 'اكتب نصف المحور الأفقي ونصف المحور الرأسي الأول — أكبر من صفر. مفيش حاجة اتغيرت.';
+      return false;
+    }
+    if (typeof activeLayerBlock === 'function') {
+      var lm = activeLayerBlock(); if (lm) { $('editHint').textContent = lm; return false; }
+    }
+    var r = ellipseSegs(ctr[0], ctr[1], a, b, 0.003);
+    if (!r) { $('editHint').textContent = 'القطع الناقص ده مش طالع — جرّب مقاس تاني.'; return false; }
+    var pts = segsPts(r.segs, true, 0.02);
+    ensureResult();
+    pushUndo();
+    addContour(pts, true, { segs: r.segs, shape: { kind: 'ellipse', c: [ctr[0], ctr[1]], a: a, b: b, n: r.N } });
+    $('editHint').textContent = 'قطع ناقص ' + fmt(2 * a, 2) + ' × ' + fmt(2 * b, 2) + ' مم · ' + r.N +
+      ' قوس · أقصى انحراف ' + fmt(r.dev, 4) + ' مم عن القطع الحقيقي · الملف فيه ' + r.N + ' رأس بقوس. Ctrl+Z يرجّع.';
+    window.__ell = { c: ctr.slice(), a: a, b: b, n: r.N, dev: r.dev };
+    return true;
+  }
+  window.__drawEllipse = function (x, y, a, b) {
+    if ($('elA')) $('elA').value = a;
+    if ($('elB')) $('elB').value = b;
+    return drawEllipseAt([x, y]);
+  };
+  /* one arc as bulged vertices: over a half turn it is split in two, so no bulge
+     ever runs away towards infinity */
+  function arcFromSweep(C, r, a0, sw, S) {
+    var S0 = S || [C[0] + r * Math.cos(a0), C[1] + r * Math.sin(a0)];
+    if (Math.abs(sw) > Math.PI + 1e-9) {
+      var mid = a0 + sw / 2;
+      var b2 = Math.tan(sw / 8);
+      return { segs: [{ x: S0[0], y: S0[1], b: b2 },
+                      { x: C[0] + r * Math.cos(mid), y: C[1] + r * Math.sin(mid), b: b2 }],
+               shape: null };
+    }
+    return { segs: [{ x: S0[0], y: S0[1], b: Math.tan(sw / 4) }],
+             shape: { kind: 'arc', c: [C[0], C[1]], r: r, a0: a0, sweep: sw } };
+  }
+  function putArc(built, C, r, a0, sw) {
+    var pts = segsPts(built.segs, false, 0.02);
+    ensureResult();
+    pushUndo();
+    if (built.shape) addContour(pts, false, { segs: built.segs, shape: built.shape });
+    else addContour(pts, false, { segs: built.segs });
+    var deg = Math.abs(sw) * 180 / Math.PI;
+    $('editHint').textContent = 'قوس نصف قطره ' + fmt(r, 2) + ' مم · ' + fmt(deg, 2) + '° · ' +
+      (built.segs.length === 1 ? 'رأس واحد بقوس في الملف' : 'رأسين بقوس في الملف') + ' (مش خطوط قصيرة). Ctrl+Z يرجّع.';
+    if ($('arcInfo')) $('arcInfo').textContent = 'نصف القطر ' + fmt(r, 2) + ' مم · ' + fmt(deg, 2) + '°';
+    window.__arc = { c: [C[0], C[1]], r: r, a0: a0, sweep: sw, verts: built.segs.length };
+    return true;
+  }
+  /* centre, start, end: both points must be on the circle the centre defines */
+  function drawArcCSE(C, S, E) {
+    dynClear();
+    var r0 = Math.hypot(S[0] - C[0], S[1] - C[1]), r1 = Math.hypot(E[0] - C[0], E[1] - C[1]);
+    if (r0 < 0.05) { $('editHint').textContent = 'البداية على المركز نفسه — مفيش نصف قطر. مفيش حاجة اتغيرت.'; return false; }
+    if (Math.abs(r1 - r0) > 0.05) {
+      $('editHint').textContent = 'مرفوض: النهاية على بعد ' + fmt(r1, 2) + ' مم من المركز، والبداية على ' +
+        fmt(r0, 2) + ' مم — القوس محتاج النقطتين على نفس البعد. مفيش حاجة اتغيرت.';
+      return false;
+    }
+    if (typeof activeLayerBlock === 'function') {
+      var lm = activeLayerBlock(); if (lm) { $('editHint').textContent = lm; return false; }
+    }
+    var a0 = Math.atan2(S[1] - C[1], S[0] - C[0]), a1 = Math.atan2(E[1] - C[1], E[0] - C[0]);
+    var sw = a1 - a0;
+    while (sw <= 1e-9) sw += 2 * Math.PI;
+    if (sw >= 2 * Math.PI - 1e-6) { $('editHint').textContent = 'النقطتين على نفس الاتجاه — مفيش قوس. مفيش حاجة اتغيرت.'; return false; }
+    return putArc(arcFromSweep(C, r0, a0, sw, S), C, r0, a0, sw);
+  }
+  window.__drawArcCSE = function (cx, cy, sx, sy, ex, ey) { return drawArcCSE([cx, cy], [sx, sy], [ex, ey]); };
+  /* start, end, radius: two centres fit the chord, the small arc takes one and the
+     big arc the other */
+  function drawArcSER(S, E, r, big) {
+    dynClear();
+    if (!isFinite(r) || r <= 0) { $('editHint').textContent = 'اكتب نصف قطر أكبر من صفر. مفيش حاجة اتغيرت.'; return false; }
+    var dx = E[0] - S[0], dy = E[1] - S[1], L = Math.hypot(dx, dy);
+    if (L < 0.05) { $('editHint').textContent = 'النقطتين فوق بعض — مفيش قوس. مفيش حاجة اتغيرت.'; return false; }
+    if (2 * r < L - 1e-9) {
+      $('editHint').textContent = 'مرفوض: نصف القطر ' + fmt(r, 2) + ' مم أصغر من نص الوتر (' + fmt(L / 2, 2) +
+        ' مم) — أصغر نصف قطر يقدر على الوتر ده ' + fmt(L / 2, 2) + ' مم. مفيش حاجة اتغيرت.';
+      return false;
+    }
+    if (typeof activeLayerBlock === 'function') {
+      var lm = activeLayerBlock(); if (lm) { $('editHint').textContent = lm; return false; }
+    }
+    var h = Math.sqrt(Math.max(0, r * r - L * L / 4));
+    var mx = (S[0] + E[0]) / 2, my = (S[1] + E[1]) / 2, nx = -dy / L, ny = dx / L;
+    var cands = [[mx + nx * h, my + ny * h], [mx - nx * h, my - ny * h]], pick = null;
+    for (var i = 0; i < cands.length && !pick; i++) {
+      var C = cands[i];
+      var a0 = Math.atan2(S[1] - C[1], S[0] - C[0]), a1 = Math.atan2(E[1] - C[1], E[0] - C[0]);
+      var sw = a1 - a0;
+      while (sw <= 1e-9) sw += 2 * Math.PI;
+      if ((sw <= Math.PI + 1e-9) === !big) pick = { C: C, a0: a0, sw: sw };
+    }
+    if (!pick) { $('editHint').textContent = 'مفيش قوس بالمسافة دي. مفيش حاجة اتغيرت.'; return false; }
+    return putArc(arcFromSweep(pick.C, r, pick.a0, pick.sw, S), pick.C, r, pick.a0, pick.sw);
+  }
+  window.__drawArcSER = function (sx, sy, ex, ey, r, big) {
+    if ($('arcR')) $('arcR').value = r;
+    if ($('arcBig')) $('arcBig').checked = !!big;
+    return drawArcSER([sx, sy], [ex, ey], r, !!big);
+  };
   /* ---------- bezier pen ----------
      A click drops an anchor; dragging from it pulls the two handles out (they stay
      mirrored). Clicking the first anchor closes the path, Enter finishes it open.
@@ -8371,6 +8702,11 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     return (list || []).map(function (c) {
       if (!c) return c;
       if (c.shape && (c.shape.kind === 'circle' || c.shape.kind === 'arc')) return c;   /* exact, written as bulges */
+      if (c.segs && c.segs.length > 1) {
+        if (segsMatch(c)) return c;                       /* arcs still describe the points */
+        return { pts: c.pts, closed: c.closed, layer: c.layer, widthMM: c.widthMM || 0,
+                 stats: c.stats, nodes: c.nodes };        /* he edited them: write what he sees */
+      }
       if (!c.nodes || !c.nodes.length) return c;
       var pts = flattenNodes(c.nodes, c.closed !== false, tol);
       return { pts: pts, closed: c.closed, layer: c.layer, widthMM: c.widthMM || 0, stats: CNCEngine.polyStats(pts), nodes: c.nodes };
@@ -8379,6 +8715,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   function exportPointCount(list) {
     return (list || []).reduce(function (a, c) {
       if (c && c.shape && (c.shape.kind === 'circle' || c.shape.kind === 'arc')) return a + 2;   /* two bulged vertices */
+      if (c && c.segs && c.segs.length > 1 && segsMatch(c)) return a + c.segs.length;
       var pts = (c && c.nodes && c.nodes.length) ? flattenNodes(c.nodes, c.closed !== false, flatTol()) : (c && c.pts ? c.pts : []);
       return a + pts.length / 2;
     }, 0);
@@ -9433,7 +9770,14 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     pop.style.position = 'fixed';
     pop.style.marginTop = '0';
     pop.style.left = '0px'; pop.style.top = '0px';
-    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    /* a button can sit past the end of a bar that is narrower than its contents:
+       bring it into view first, so the popup opens under it, not in the corner */
+    var r = btn.getBoundingClientRect();
+    if (r.left < 0 || r.right > window.innerWidth || r.top < 0 || r.bottom > window.innerHeight) {
+      try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
+      r = btn.getBoundingClientRect();
+    }
+    var w = pop.offsetWidth, h = pop.offsetHeight;
     if (!w || !h) {                       /* last resort: give it a sane size */
       w = Math.max(180, pop.scrollWidth || 0);
       h = Math.max(120, pop.scrollHeight || 0);
@@ -9679,9 +10023,14 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (typeof updateObjList === 'function') updateObjList();
     refresh(); showSel(); render();
     var pct = totalUsed / (sheetArea * sheets.length) * 100;
+    var leftArea = Math.max(0, sheetArea * sheets.length - totalUsed);
+    /* one small piece on a sheet is not «99% waste»: the empty area always, the
+       percentage only when there is enough on the sheet for it to mean something */
+    var showPct = pct >= 20;
     $('packInfo').textContent = lines.join(' · ') + ' · الجملة ' +
-      Math.round(totalUsed).toLocaleString('en-US') + ' مم² (' + (Math.round(pct * 10) / 10) + '%) · مهدور ' +
-      (Math.round((100 - pct) * 10) / 10) + '%' +
+      Math.round(totalUsed).toLocaleString('en-US') + ' مم² · المساحة الفاضية ' +
+      Math.round(leftArea).toLocaleString('en-US') + ' مم²' +
+      (showPct ? ' (فاضي ' + (Math.round((100 - pct) * 10) / 10) + '% من اللوح)' : '') +
       (rest.length ? ' · ' + rest.length + ' قطعة مش اتسعت' : '');
     $('editHint').textContent = 'اللوح اترتب على ' + sheets.length + ' لوح بفراغ ' + fmt(gap, 1) +
       ' مم بين القطع و' + fmt(edge, 1) + ' مم من الحرف. Ctrl+Z يرجّع.';
@@ -9953,8 +10302,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   }
   view.addEventListener('mousedown', function (e) {
     var drawingTool = (editTool === 'line' || editTool === 'arc' || editTool === 'rect' ||
-                       editTool === 'circle' || editTool === 'measure' || editTool === 'pen' ||
-                       editTool === 'dim');
+                       editTool === 'circle' || editTool === 'ellipse' || editTool === 'measure' ||
+                       editTool === 'pen' || editTool === 'dim');
     if (drawingTool && typeof activeLayerBlock === 'function') {
       var blockMsg = activeLayerBlock();
       if (blockMsg) { $('editHint').textContent = blockMsg; return; }
@@ -9975,10 +10324,12 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     // The node tool means "I am editing points": on a selected contour a point
     // or node under the cursor wins over the size handles, so a corner of a
     // plain contour can be grabbed even where the scale handle sits.
-    var nodeToolOn = $('tNode') && $('tNode').className.indexOf('on') >= 0;
-    if (editTool === 'select' && sel >= 0 && result.contours[sel] &&
-        (nodeToolOn || hitNode(w[0], w[1], 6) >= 0 || nodeHit(w[0], w[1], 6))) {
-      var nhP = nodeHit(w[0], w[1], nodeToolOn ? 9 : 6);
+    /* node editing is its own tool: in the arrow tool a drag on a shape moves the
+       piece, and only in node mode does a drag bend a vertex */
+    var nodeToolOn = editTool === 'node';
+    if (editTool === 'node' && sel >= 0 && result.contours[sel] &&
+        (hitNode(w[0], w[1], 6) >= 0 || nodeHit(w[0], w[1], 6))) {
+      var nhP = nodeHit(w[0], w[1], 9);
       if (nhP && !(e.altKey && nhP.part === 'p')) {
         pushUndo();
         selNode = nhP.i;
@@ -10097,6 +10448,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         else { var r0 = pend[0]; pend = []; drawRect(r0, w); }
         render(); return;
       }
+      if (editTool === 'ellipse') { drawEllipseAt(w); render(); return; }
       if (editTool === 'circle') {
         if (!pend.length) { pend = [w]; drawDown = [sp[0], sp[1]]; drawLast = null; $('editHint').textContent = 'دوس على حرف الدايرة أو اسحب.'; }
         else { var c0 = pend[0]; pend = []; drawCircle(c0, w); }
@@ -10113,10 +10465,21 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
         render(); return;
       }
       if (editTool === 'arc') {
+        var amode = $('arcMode') ? $('arcMode').value : '3pt';
         pend.push(w);
-        if (pend.length < 3) { $('editHint').textContent = 'نقطة ' + pend.length + ' من ٣.'; render(); return; }
-        var arcA = pend[0], arcM = pend[1], arcB = pend[2]; pend = [];
-        drawArc(arcA, arcM, arcB); return;
+        var need = amode === 'ser' ? 2 : 3;
+        if (pend.length < need) {
+          $('editHint').textContent = 'نقطة ' + pend.length + ' من ' + need + ' — ' +
+            (amode === 'cse' ? ['المركز', 'البداية', 'النهاية'][pend.length]
+             : amode === 'ser' ? ['البداية', 'النهاية'][pend.length]
+             : ['البداية', 'نقطة في النص', 'النهاية'][pend.length]) + '.';
+          render(); return;
+        }
+        var ap = pend.slice(); pend = [];
+        if (amode === 'cse') drawArcCSE(ap[0], ap[1], ap[2]);
+        else if (amode === 'ser') drawArcSER(ap[0], ap[1], parseFloat($('arcR') ? $('arcR').value : ''), $('arcBig') && $('arcBig').checked);
+        else drawArc(ap[0], ap[1], ap[2]);
+        return;
       }
       if (editTool === 'join') {
         var hp = hitEnd(w[0], w[1], 12);
@@ -10145,7 +10508,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       }
       return;
     }
-    var nh = nodeHit(w[0], w[1], 9);
+    var nh = editTool === 'node' ? nodeHit(w[0], w[1], 9) : null;
     if (nh && e.altKey && nh.part === 'p') {          /* Alt+click a node deletes it */
       pushUndo();
       nodeDeleteAt(nh.i);
@@ -10166,7 +10529,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       render();
       return;
     }
-    var node = hitNode(w[0], w[1], 8);
+    var node = editTool === 'node' ? hitNode(w[0], w[1], 8) : -1;
     if (node >= 0) {
       if (e.shiftKey) {                 // mark corners for a fillet or chamfer
         if (sel < 0) { showSel(); render(); return; }
@@ -10201,17 +10564,31 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
       }
       if (selSet.indexOf(hit) < 0) { selSet.length = 0; selSet.push(hit); }
       if (hit !== sel) { sel = hit; showSel(); render(); }
-      var hp0 = hitNode(w[0], w[1], 9);
-      if (hp0 >= 0) {                    /* the click landed on a point: grab it, not the whole shape */
-        pushUndo();
-        selNode = hp0;
-        drag = { type: 'node', i: hit, n: hp0 };
-        $('editHint').textContent = 'بتحرّك النقطة — Ctrl+Z يرجّع.';
+      if (editTool === 'node') {
+        var hp0 = hitNode(w[0], w[1], 9);
+        if (hp0 >= 0) {                  /* in node mode the click lands on a point and grabs it */
+          pushUndo();
+          selNode = hp0;
+          drag = { type: 'node', i: hit, n: hp0 };
+          $('editHint').textContent = 'بتحرّك النقطة — Ctrl+Z يرجّع.';
+          showSel(); render();
+          return;
+        }
+        selNode = -1;
+        $('editHint').textContent = 'النقط بتتحرّك من هنا بس — كليك على نقطة يمسكها، دبل كليك يزوّد، Delete يمسح.';
         showSel(); render();
         return;
       }
+      /* the arrow tool moves the piece as one object: every contour of it goes
+         together, and no vertex is ever bent here */
+      var act0 = (typeof activeObj === 'function') ? activeObj() : null;
+      var bwm = screenToWorld(sp[0], sp[1]);
       pushUndo();
-      drag = { type: 'move', i: hit, lx: w[0], ly: w[1], moved: false };
+      if (act0) {
+        drag = { type: 'obj', id: act0.id, lx: bwm[0], ly: bwm[1], moved: false };
+      } else {
+        drag = { type: 'move', i: hit, lx: w[0], ly: w[1], moved: false };
+      }
       return;
     }
     // nothing of the active object here: try to grab another object
@@ -10335,6 +10712,9 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
           ob2.x = Math.round((ob2.x + sn[0]) * 100) / 100;
           ob2.y = Math.round((ob2.y + sn[1]) * 100) / 100;
           drag.lx = bw2[0]; drag.ly = bw2[1]; drag.moved = true;
+          var eo = objExtent(ob2);
+          var ro = 'بتحرّك «' + (ob2.name || 'الشكل') + '» — X ' + fmt(eo[0], 1) + ' · Y ' + fmt(eo[1], 1) + ' مم';
+          if ($('editHint').textContent !== ro) $('editHint').textContent = ro;
           updateProps(); render();
         }
       } else if (drag.type === 'move') {
@@ -12008,7 +12388,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
 
   /* ---------- contextual options bar ---------- */
   var LABEL = {
-    select: 'اختيار وتحريك', draw: 'رسم', text: 'نص لمسارات', import: 'استيراد',
+    select: 'اختيار وتحريك', draw: 'رسم', arc: 'قوس', text: 'نص لمسارات', import: 'استيراد',
     offset: 'إزاحة', fillet: 'تدوير الأركان', array: 'مصفوفة', mirror: 'عكس', bool: 'عمليات على الأشكال', node: 'تحرير النقط',
     join: 'وصل و إغلاق'
   };
@@ -12042,7 +12422,8 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
     if (id === 'tWeld' || id === 'tSub' || id === 'tInter') return 'bool';
     var st = window.__state ? window.__state() : null;
     var drawn = !!(st && st.result && st.result.contours && st.result.contours.length);
-    if (id === 'tLine' || id === 'tArc' || id === 'tRect' || id === 'tCircle' || id === 'tPen') return 'draw';
+    if (id === 'tArc') return 'arc';
+    if (id === 'tLine' || id === 'tRect' || id === 'tCircle' || id === 'tEll' || id === 'tPen') return 'draw';
     if (id === 'tNode') return 'node';
     if (id === 'tJoin') return 'join';
     if ($('textBox') && $('textBox').open) return 'text';
