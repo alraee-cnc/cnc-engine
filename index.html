@@ -1094,8 +1094,11 @@
             <div class="row" id="rowAngle"><label>زاوية السن</label>
               <select id="bitangle"><option value="120" selected>V120</option><option value="90">V90</option><option value="60">V60</option><option value="free">مخصص</option></select>
             </div>
-            <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة)</label><input id="bitanglefree" type="number" value="120" min="10" max="170" step="5"></div>
+            <div class="row" id="rowAngleFree" hidden><label>الزاوية (درجة) — 0 = بنطة عادية</label><input id="bitanglefree" type="number" value="120" min="0" max="170" step="5"></div>
             <div class="row" id="rowTip"><label>طرف السن المسطح (مم)</label><input id="tipflat" type="number" value="0.2" min="0" step="0.1"></div>
+            <div class="row" id="rowVInv"><label>V-carve معكوس</label><label class="chk"><input type="checkbox" id="vinvert"> احفر الخلفية والخطوط تفضل بارزة</label></div>
+            <div class="row" id="rowVPocket"><label>جيب الخلفية</label><label class="chk"><input type="checkbox" id="vpocket"> الخلفية كشكل مقفول (POCKET)</label></div>
+            <div class="row" id="rowVSimp"><label>بسّط الرسمة (املأ الخلايا)</label><label class="chk"><input type="checkbox" id="vsimpl"> املأ كل خلية أضيق من <input id="simplmm" type="number" value="2" min="0.4" step="0.2" style="width:52px"> مم — الورقة تبقى شكل مصمت زي ما هي</label></div>
             <div class="row" id="rowDepth"><label>عمق النقش (مم)</label><input id="engravedepth" type="number" value="3" min="0.2" step="0.5"></div>
             <div class="row" id="rowFeed"><label>سرعة القص (مم/دقيقة)</label><input id="feed" type="number" value="1200" min="100" step="100"></div>
             <div class="row" id="rowThick"><label>تخانة الخشب (مم)</label><input id="thickness" type="number" value="18" min="1" step="1"></div>
@@ -2619,11 +2622,31 @@
              closedCount: closed.length, holesMM2: Math.round(holesMM),
              smallestHoleMM2: isFinite(smallestHole) ? Math.round(smallestHole) : 0 };
   }
+
+  /* morphological opening by a radius in pixels: removes every stroke thinner
+     than 2r and leaves the rest at its own width. Used when the drawing has to
+     be reduced to what will stand in the material. */
+  function openMask(mask, w, h, rPx) {
+    var dt = distTransform(mask, w, h), i;
+    var er = new Uint8Array(w * h), inv = new Uint8Array(w * h);
+    for (i = 0; i < er.length; i++) { er[i] = (mask[i] && dt[i] >= rPx) ? 1 : 0; inv[i] = er[i] ? 0 : 1; }
+    var dte = distTransform(inv, w, h);
+    var out = new Uint8Array(w * h);
+    for (i = 0; i < out.length; i++) out[i] = (dte[i] <= rPx) ? 1 : 0;
+    return out;
+  }
   function processGray(gray, w, h, o) {
     o = o || {};
     var t0 = now();
     var A = (o.analyzer || defaultAnalyzer)(gray, w, h, o);
     var mask = A.mask, up = { w: A.w, h: A.h };
+    if (o.simplifyMM > 0 && typeof o.simplifyFn === 'function') {
+      /* keep only what will stand: the app hands in the opening, because the
+         distance transform it needs lives in the modes module, not here */
+      mask = o.simplifyFn(mask, A.w, A.h, o.widthMM / A.w);
+      A = { mask: mask, w: A.w, h: A.h, threshold: A.threshold, upscale: A.upscale, notes: A.notes,
+            classify: A.classify };
+    }
     // crop to the ink bbox
     var minX = up.w, minY = up.h, maxX = -1, maxY = -1;
     for (var y = 0; y < up.h; y++) {
@@ -2761,9 +2784,10 @@
     var f = A.upscale;
     /* where the picture itself sits after placement, so the preview lines the two
        up: the piece can be fitted and centred now, not stretched to the box */
-    var mmX = function (px) { return ((px - minX) * sx - bx0) * kx + ox; };
-    var mmY = function (py) { return ((maxY + 1 - py) * sy - by0) * ky + oy; };
-    var imgRect = [mmX(0), mmY(f * h), mmX(f * w), mmY(0)];
+    /* the picture's own rectangle is worked out in the preview from srcBBox and
+       bbox, both already in their right spaces; the contour mapping above
+       double-applies the ink offset when it is reused for the photo */
+    var imgRect = null;
     return {
       contours: keep, bbox: bbox, bit: rep, threshold: A.threshold, upscale: f, imgRect: imgRect,
       notes: A.notes || [],
@@ -4024,6 +4048,392 @@
              depthMax: thick - minH, mode: mode, notes: notes };
   }
 
+
+  /* ---- V-carve the background: the drawing stays, the open space is cut ----
+     Inverted V-carving keeps the line art as raised ridges and cuts the space
+     between and around it. What a V-bit can do at a point is set by the distance
+     to the nearest ridge: depth = distance / tan(angle/2), capped at the depth he
+     asks for. The open areas between the fronds are wide, so they reach full
+     depth; two lines close together leave a valley that cannot. The result is a
+     set of depth-level lines on their own layer. */
+  function vcarveInvert(gray, w, h, o) {
+    o = o || {};
+    var t0 = now();
+    var A = (o.analyzer || E.defaultAnalyzer)(gray, w, h, o);
+    var mask = A.mask, mw = A.w, mh = A.h;
+    var pxMM = o.widthMM / mw;
+    if (o.solidifyMM > 0) mask = closeMask(mask, mw, mh, (o.solidifyMM / 2) / pxMM);
+    var ang = o.bitAngle > 0 ? o.bitAngle : 120;
+    var slope = Math.tan((ang / 2) * Math.PI / 180);
+    var maxDepth = o.engraveDepthMM > 0 ? o.engraveDepthMM : 3;
+    var inv = new Uint8Array(mw * mh), i;
+    for (i = 0; i < inv.length; i++) inv[i] = mask[i] ? 0 : 1;
+    var dt = distTransform(inv, mw, mh);
+    var f = new Float64Array(mw * mh);
+    var nCarve = 0, nDeep = 0, sumD = 0, minD = Infinity, inkPx = 0, sliver = 0;
+    for (i = 0; i < f.length; i++) {
+      if (mask[i]) { f[i] = 0; inkPx++; continue; }
+      var dep = Math.min(maxDepth, dt[i] * pxMM / slope);
+      f[i] = dep / maxDepth;
+      nCarve++; sumD += dep;
+      if (dep >= maxDepth - 1e-9) nDeep++;
+      if (dep < 0.12) sliver++;
+      if (dep > 0 && dep < minD) minD = dep;
+    }
+    var nLev = Math.min(20, Math.max(2, Math.round(o.reliefLevels || 6)));
+    var contours = [], points = 0, eps = 0.35;
+    for (var L = 1; L <= nLev; L++) {
+      var lv = L / (nLev + 1);
+      var lines = isoLines(f, mw, mh, lv);
+      for (var li = 0; li < lines.length; li++) {
+        var p = lines[li], mm = new Array(p.length);
+        for (var j = 0; j < p.length; j += 2) {
+          mm[j] = p[j] * pxMM;
+          mm[j + 1] = (mh - 1 - p[j + 1]) * pxMM;
+        }
+        if (mm[0] === mm[mm.length - 2] && mm[1] === mm[mm.length - 1]) mm.length -= 2;
+        var simp = IN.dpOpen(mm, eps);
+        simp = IN.dedupe(simp, 0.001);
+        if (simp.length < 4) continue;
+        contours.push({ pts: simp, closed: false, layer: 'VCARVE', level: L,
+                        depthMM: Math.round(lv * maxDepth * 100) / 100, stats: E.polyStats(simp) });
+        points += simp.length / 2;
+      }
+    }
+    var pxA = pxMM * pxMM;
+    var gs = gapStatsCoarse(mask, mw, mh, pxMM);
+    return {
+      mode: 'vcarve', contours: contours, points: points, gaps: gs,
+      maxDepthSupported: gs.max / (2 * Math.tan((ang / 2) * Math.PI / 180)),
+      clearancePerMM: 2 * Math.tan((ang / 2) * Math.PI / 180),
+      bbox: [0, 0, mw * pxMM, mh * pxMM],
+      vcarve: { angle: ang, slope: slope, maxDepth: maxDepth, levels: nLev, pxMM: pxMM,
+                carveAreaMM2: Math.round(nCarve * pxA), deepAreaMM2: Math.round(nDeep * pxA),
+                deepShare: nCarve ? nDeep / nCarve : 0, meanDepth: nCarve ? sumD / nCarve : 0,
+                minDepth: isFinite(minD) ? minD : 0, sliverMM2: Math.round(sliver * pxA),
+                ridgeMM2: Math.round(inkPx * pxA),
+                widthForMax: maxDepth * slope },
+      openContours: contours.length, closedContours: 0, ms: Math.round(now() - t0),
+      notes: ['V-carve معكوس: الخلفية هي اللي بتتحفر والخطوط بتفضل بارزة. العمق عند أي نقطة = ' +
+        'المسافة لأقرب خط ÷ ' + (Math.round(slope * 100) / 100) + '، وبحد أقصى ' + maxDepth +
+        ' مم (بيتوصل عند مسافة ' + (Math.round(maxDepth * slope * 10) / 10) + ' مم من الخط). ' +
+        'خطوط العمق على طبقة VCARVE، والإطار على OUTER_CUT.']
+    };
+  }
+
+  /* ---- the background as a pocket: the inverse region, closed --------------
+     What a V-carve cannot give at this size, a pocket can: he sets the depth in
+     ArtCAM and gets exactly 3 mm. The pocket is every enclosed white area - white
+     the image border cannot reach. The frame, the scrollwork and the pockets are
+     three separate things and each goes on its own layer. */
+
+  /* ---- keep only what will stand -------------------------------------------
+     Opening with a radius of half the minimum fin width removes every stroke
+     thinner than that minimum, and leaves the rest at its own width, which is at
+     least the minimum by construction. The frame is kept and thickened to the
+     same minimum, because he always wants the frame. */
+
+  /* ---- redraw the same drawing bolder --------------------------------------
+     Filtering pixels by width deletes a line drawing, because in a line drawing
+     every stroke is thinner than the filter. So the centreline of every stroke is
+     taken and stamped back at the width asked for: same composition, same lines
+     in the same places, drawn with a heavier pen. Only the shortest strokes are
+     dropped, and that is where the line count comes down. */
+
+  /* ---- solidify the drawing -----------------------------------------------
+     This drawing is built from outlines: every leaf and petal is a pair of lines
+     a millimetre or two apart, with veins inside. Stroking the centrelines bolder
+     keeps the density and loses the depth; deleting one line of each pair loses
+     the shape. Closing the ink fills every cell narrower than the closing radius,
+     so each leaf becomes one solid form: same composition, interior detail gone,
+     forms thick enough to stand, and wider open space for the bit. */
+
+  /* ---- how much room the drawing leaves, and how deep that allows ----------
+     A V-bit's flanks rise at tan(angle/2), so a valley g wide between two lines
+     can only go g / (2 tan(angle/2)) deep: for a V120 that is 3.464 mm of
+     clearance per millimetre of depth. Measuring the clearance on the drawing
+     turns straight into the deepest cut the drawing supports, before he cuts. */
+
+  /* white that the image border cannot reach: the open space inside the piece,
+     with the margin around it left out */
+  function enclosedMask(mask, mw, mh) {
+    var seen = new Uint8Array(mw * mh), q = [], i, x, y;
+    function push(px, py) {
+      if (px < 0 || py < 0 || px >= mw || py >= mh) return;
+      var kk = py * mw + px;
+      if (seen[kk] || mask[kk]) return;
+      seen[kk] = 1; q.push(kk);
+    }
+    for (x = 0; x < mw; x++) { push(x, 0); push(x, mh - 1); }
+    for (y = 0; y < mh; y++) { push(0, y); push(mw - 1, y); }
+    while (q.length) {
+      var k = q.pop(); x = k % mw; y = (k - x) / mw;
+      push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+    }
+    var out = new Uint8Array(mw * mh);
+    for (i = 0; i < out.length; i++) out[i] = (!mask[i] && !seen[i]) ? 1 : 0;
+    return out;
+  }
+
+  /* the clearance statistics do not need the working resolution, and at the
+     working resolution they were what made a dense drawing crawl: one pass on a
+     coarse copy gives the same numbers in a fraction of the time */
+  function gapStatsCoarse(mask, mw, mh, pxMM) {
+    var step = Math.max(1, Math.ceil(Math.max(mw, mh) / 1200));
+    var sw = Math.ceil(mw / step), sh = Math.ceil(mh / step), i, x, y;
+    var sm = new Uint8Array(sw * sh);
+    for (y = 0; y < sh; y++) {
+      for (x = 0; x < sw; x++) sm[y * sw + x] = mask[Math.min(mh - 1, y * step) * mw + Math.min(mw - 1, x * step)];
+    }
+    var inv = new Uint8Array(sw * sh);
+    for (i = 0; i < inv.length; i++) inv[i] = sm[i] ? 0 : 1;
+    var dt = distTransform(inv, sw, sh);
+    return gapStatsFromDt(dt, sm, pxMM * step, enclosedMask(sm, sw, sh));
+  }
+  function gapStats(mask, mw, mh, pxMM) {
+    var inv = new Uint8Array(mw * mh), i;
+    for (i = 0; i < inv.length; i++) inv[i] = mask[i] ? 0 : 1;
+    return gapStatsFromDt(distTransform(inv, mw, mh), mask, pxMM);
+  }
+  /* the same numbers from a field that was already computed: one distance pass
+     per conversion, reused by every number printed from it */
+  function gapStatsFromDt(dt, mask, pxMM, only) {
+    var i, vals = [];
+    for (i = 0; i < dt.length; i++) {
+      if (mask[i] || !(dt[i] > 0)) continue;
+      if (only && !only[i]) continue;
+      vals.push(2 * dt[i] * pxMM);
+    }
+    vals.sort(function (a, b) { return a - b; });
+    var q = function (p) { return vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * p))] : 0; };
+    return { p50: q(0.5), p90: q(0.9), p99: q(0.99), max: vals.length ? vals[vals.length - 1] : 0, n: vals.length };
+  }
+  function closeMask(mask, mw, mh, rPx) {
+    var i, inv = new Uint8Array(mw * mh);
+    for (i = 0; i < inv.length; i++) inv[i] = mask[i] ? 0 : 1;
+    var dtOut = distTransform(inv, mw, mh);          // how far each empty pixel is from ink
+    var dil = new Uint8Array(mw * mh);
+    for (i = 0; i < dil.length; i++) dil[i] = (mask[i] || dtOut[i] <= rPx) ? 1 : 0;
+    var inv2 = new Uint8Array(mw * mh);
+    for (i = 0; i < inv2.length; i++) inv2[i] = dil[i] ? 0 : 1;
+    var dtIn = distTransform(inv2, mw, mh);          // how deep each filled pixel is
+    var out = new Uint8Array(mw * mh);
+    for (i = 0; i < out.length; i++) out[i] = (dil[i] && dtIn[i] > rPx) ? 1 : 0;
+    return out;
+  }
+  function boldMaskFrom(mask, mw, mh, pxMM, boldMM, minLenMM, keepShare) {
+    var th = thin(mask, mw, mh, 600);
+    var paths = skelPaths(th.sk, mw, mh, 2);
+    paths = mergePaths(paths);
+    paths = pruneSpurs(paths, Math.max(3, Math.round(2.5 / pxMM)));
+    /* fewer lines, same composition: where two strokes run side by side - the
+       double-stroke detail that makes this drawing so dense - keep one and drop
+       the other. Lines go; no part of the design goes. */
+    var gap = keepShare > 0 ? keepShare : 0;   /* the field carries the pair gap, in mm */
+    if (gap > 0 && paths.length > 1) {
+      var samp = [], i3, j3;
+      for (i3 = 0; i3 < paths.length; i3++) {
+        var pp = paths[i3], n3 = pp.length / 2, st3 = Math.max(1, Math.floor(n3 / 14)), sm3 = [];
+        for (j3 = 0; j3 < n3; j3 += st3) sm3.push(pp[j3 * 2] * pxMM, pp[j3 * 2 + 1] * pxMM);
+        samp.push(sm3);
+      }
+      var lens = paths.map(function (p) { return polyLen(p); });
+      var dead = {};
+      for (i3 = 0; i3 < paths.length; i3++) {
+        if (dead[i3]) continue;
+        for (j3 = i3 + 1; j3 < paths.length; j3++) {
+          if (dead[j3]) continue;
+          var A3 = samp[i3], B3 = samp[j3], best = Infinity;
+          for (var a3 = 0; a3 < A3.length; a3 += 2) {
+            for (var b3 = 0; b3 < B3.length; b3 += 2) {
+              var d3 = Math.hypot(A3[a3] - B3[b3], A3[a3 + 1] - B3[b3 + 1]);
+              if (d3 < best) best = d3;
+            }
+          }
+          if (best < gap) dead[lens[i3] < lens[j3] ? i3 : j3] = 1;
+        }
+      }
+      paths = paths.filter(function (p, i) { return !dead[i]; });
+    }
+    var out = new Uint8Array(mw * mh);
+    var kept = 0, dropped = 0, r = (boldMM > 0 ? boldMM : 1) / 2;
+    var stamp = function (x1, y1, x2, y2) {
+      var ax = Math.max(0, Math.floor((Math.min(x1, x2) - r) / pxMM));
+      var bx = Math.min(mw - 1, Math.ceil((Math.max(x1, x2) + r) / pxMM));
+      var ay = Math.max(0, Math.floor((Math.min(y1, y2) - r) / pxMM));
+      var by = Math.min(mh - 1, Math.ceil((Math.max(y1, y2) + r) / pxMM));
+      for (var yy = ay; yy <= by; yy++) {
+        var cy = (yy + 0.5) * pxMM, row = yy * mw;
+        for (var xx = ax; xx <= bx; xx++) {
+          if (out[row + xx]) continue;
+          if (segDist((xx + 0.5) * pxMM, cy, x1, y1, x2, y2) <= r) out[row + xx] = 1;
+        }
+      }
+    };
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i];
+      if (minLenMM > 0 && polyLen(p) * pxMM < minLenMM) { dropped++; continue; }
+      kept++;
+      for (var j = 0; j + 3 < p.length; j += 2) {
+        stamp(p[j] * pxMM, p[j + 1] * pxMM, p[j + 2] * pxMM, p[j + 3] * pxMM);
+      }
+      if (p.length >= 4) stamp(p[p.length - 2] * pxMM, p[p.length - 1] * pxMM, p[0] * pxMM, p[1] * pxMM);
+    }
+    return { mask: out, w: mw, h: mh, paths: paths.length, kept: kept, dropped: dropped, boldMM: boldMM, pxMM: pxMM };
+  }
+  function simplifyMask(mask, mw, mh, pxMM, minW, keepFrame) {
+    var r = (minW / 2) / pxMM, i;
+    var dt = distTransform(mask, mw, mh);
+    var er = new Uint8Array(mw * mh), inv = new Uint8Array(mw * mh);
+    for (i = 0; i < er.length; i++) { er[i] = (mask[i] && dt[i] >= r) ? 1 : 0; inv[i] = er[i] ? 0 : 1; }
+    var dte = distTransform(inv, mw, mh);
+    var out = new Uint8Array(mw * mh);
+    for (i = 0; i < out.length; i++) out[i] = (dte[i] <= r) ? 1 : 0;
+    if (keepFrame) {
+      var band = Math.max(2, Math.round(Math.min(mw, mh) * 0.055));
+      var fm = new Uint8Array(mw * mh), any = 0, x, y;
+      for (y = 0; y < mh; y++) {
+        for (x = 0; x < mw; x++) {
+          if (!mask[y * mw + x]) continue;
+          if (x < band || y < band || x >= mw - band || y >= mh - band) { fm[y * mw + x] = 1; any++; }
+        }
+      }
+      if (any) {
+        var finv = new Uint8Array(mw * mh);
+        for (i = 0; i < finv.length; i++) finv[i] = fm[i] ? 0 : 1;
+        var dtf = distTransform(finv, mw, mh);
+        for (i = 0; i < out.length; i++) if (dtf[i] <= r) out[i] = 1;
+      }
+    }
+    return out;
+  }
+  function pocketRegions(gray, w, h, o) {
+    o = o || {};
+    var t0 = now();
+    var A = (o.analyzer || E.defaultAnalyzer)(gray, w, h, o);
+    var tA = now();
+    var mask = A.mask, mw = A.w, mh = A.h;
+    var pxMM = o.widthMM / mw, pxA = pxMM * pxMM;
+    var i, k, x, y;
+    if (o.simplifyMM > 0) mask = simplifyMask(mask, mw, mh, pxMM, o.simplifyMM, o.keepFrame !== false);
+    var seen = new Uint8Array(mw * mh), q = [];
+    function push(px, py) {
+      if (px < 0 || py < 0 || px >= mw || py >= mh) return;
+      var kk = py * mw + px;
+      if (seen[kk] || mask[kk]) return;
+      seen[kk] = 1; q.push(kk);
+    }
+    for (x = 0; x < mw; x++) { push(x, 0); push(x, mh - 1); }
+    for (y = 0; y < mh; y++) { push(0, y); push(mw - 1, y); }
+    while (q.length) {
+      k = q.pop();
+      x = k % mw; y = (k - x) / mw;
+      push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+    }
+    var pocket = new Uint8Array(mw * mh), nPx = 0;
+    for (i = 0; i < pocket.length; i++) if (!mask[i] && !seen[i]) { pocket[i] = 1; nPx++; }
+    if (!nPx) return { error: 'مفيش خلفية مقفولة في الرسمة — كل الأبيض موصول بالبرة.', contours: [] };
+    var comp = new Int32Array(mw * mh).fill(-1), areas = [], cq = [];
+    for (i = 0; i < pocket.length; i++) {
+      if (!pocket[i] || comp[i] >= 0) continue;
+      var id = areas.length; areas.push(0); comp[i] = id; cq.push(i);
+      while (cq.length) {
+        var k2 = cq.pop(); areas[id]++;
+        var x2 = k2 % mw, y2 = (k2 - x2) / mw;
+        var nb = [];
+        if (x2 > 0) nb.push(k2 - 1);
+        if (x2 < mw - 1) nb.push(k2 + 1);
+        if (y2 > 0) nb.push(k2 - mw);
+        if (y2 < mh - 1) nb.push(k2 + mw);
+        for (var t = 0; t < nb.length; t++) {
+          var kk2 = nb[t];
+          if (pocket[kk2] && comp[kk2] < 0) { comp[kk2] = id; cq.push(kk2); }
+        }
+      }
+    }
+    /* which bit can clean the pocket: a circle of diameter d fits where the
+       distance to the nearest wall is at least d/2. Measured, not guessed. */
+    var dtP = distTransform(pocket, mw, mh);
+    var bits = [0.5, 1.0, 1.5, 2.0, 3.0], reach = {};
+    bits.forEach(function (d) { reach['d' + d] = 0; });
+    for (i = 0; i < pocket.length; i++) {
+      if (!pocket[i]) continue;
+      var half = dtP[i] * pxMM;
+      bits.forEach(function (d) { if (half >= d / 2 - 1e-9) reach['d' + d]++; });
+    }
+    Object.keys(reach).forEach(function (k) { reach[k] = nPx ? reach[k] / nPx : 0; });
+    /* a stroke's width is what it is at its centreline, not at every pixel of its
+       cross-section: measure on the skeleton, or a 0.6 mm line reads as 0.3 mm
+       just because half its pixels sit near an edge */
+    var dtI = distTransform(mask, mw, mh);
+    var skI = thin(mask, mw, mh, 400);
+    var inkPx2 = 0, finUnder = { w05: 0, w10: 0, w15: 0 }, widths = [];
+    for (i = 0; i < mask.length; i++) if (mask[i]) inkPx2++;
+    for (i = 0; i < skI.sk.length; i++) {
+      if (!skI.sk[i]) continue;
+      var wi = 2 * dtI[i] * pxMM;
+      widths.push(wi);
+      if (wi < 0.5) finUnder.w05++;
+      if (wi < 1.0) finUnder.w10++;
+      if (wi < 1.5) finUnder.w15++;
+    }
+    var skLen = widths.length;
+    widths.sort(function (a, b) { return a - b; });
+    var wP1 = widths.length ? widths[Math.floor(widths.length * 0.01)] : 0;
+    var wP5 = widths.length ? widths[Math.floor(widths.length * 0.05)] : 0;
+    var wMed = widths.length ? widths[Math.floor(widths.length * 0.5)] : 0;
+    /* the layer name carries the pocket depth, so the file itself says 3 mm */
+    var pocketLayer = 'POCKET_' + String(Math.round((o.engraveDepthMM > 0 ? o.engraveDepthMM : 3) * 10) / 10).replace('.', 'P') + 'MM';
+    var loops = E.traceContours(pocket, mw, mh, 60000);
+    var tTrace = now();
+    var contours = [], points = 0;
+    for (var li = 0; li < loops.length; li++) {
+      var raw = loops[li], mm = new Array(raw.length);
+      for (var j = 0; j < raw.length; j += 2) {
+        mm[j] = raw[j] * pxMM;
+        mm[j + 1] = (mh - 1 - raw[j + 1]) * pxMM;
+      }
+      var simp = IN.dpOpen(mm, 0.08);
+      simp = IN.dedupe(simp, 0.001);
+      if (simp.length < 6) continue;
+      var st = E.polyStats(simp);
+      if (st.area < 0.05) continue;
+      contours.push({ pts: simp, closed: true, layer: pocketLayer, stats: st });
+      points += simp.length / 2;
+    }
+    /* the pocket's own distance field is the background's: reuse it for the gaps */
+    var tField = now();
+    var gs2 = gapStatsCoarse(mask, mw, mh, pxMM);
+    var pk = {
+      gaps: gs2, maxDepthSupported: gs2.max / (2 * Math.tan(((o.bitAngle > 0 ? o.bitAngle : 120) / 2) * Math.PI / 180)),
+      pockets: areas.length, areaMM2: Math.round(nPx * pxA),
+      largestMM2: Math.round(Math.max.apply(null, areas) * pxA),
+      smallestMM2: Math.round(Math.min.apply(null, areas) * pxA),
+      reach: reach, finUnder: finUnder, finP1: wP1, finP5: wP5, finMed: wMed, skPx: skLen,
+      inkAreaMM2: Math.round(inkPx2 * pxA), pxMM: pxMM
+    };
+    return {
+      mode: 'pocket', contours: contours, points: points, bbox: [0, 0, mw * pxMM, mh * pxMM],
+      pocket: pk, openContours: 0, closedContours: contours.length, ms: Math.round(now() - t0),
+      timings: { analyze: Math.round(tA - t0), field: Math.round(tField - tA),
+                 trace: Math.round(tTrace - tField), convert: Math.round(now() - tTrace) },
+      notes: ['جيب الخلفية: كل أبيض مقفول جوه الإطار. ' + pk.pockets + ' جيب، ' + fmtA(pk.areaMM2) + ' مم². ' +
+        'الوصول ببنطة: 0.5 مم ' + fmtA(pk.reach['d0.5'] * 100, 1) + '% · 1 مم ' + fmtA(pk.reach['d1'] * 100, 1) +
+        '% · 1.5 مم ' + fmtA(pk.reach['d1.5'] * 100, 1) + '% · 2 مم ' + fmtA(pk.reach['d2'] * 100, 1) +
+        '% · 3 مم ' + fmtA(pk.reach['d3'] * 100, 1) + '% من مساحة الجيب. ' +
+        'أرفع خط: 5% من مساحة الرسمة أرفع من ' + fmtA(pk.finP5, 2) + ' مم، ووسيط العرض ' + fmtA(pk.finMed, 2) + ' مم.']
+    };
+  }
+  function fmtA(v, d) { var p = Math.pow(10, d || 0); return (Math.round((v || 0) * p) / p).toFixed(d || 0); }
+  E.gapStatsCoarse = gapStatsCoarse;
+  E.enclosedMask = enclosedMask;
+  E.gapStats = gapStats;
+  E.gapStatsFromDt = gapStatsFromDt;
+  E.closeMask = closeMask;
+  E.boldMaskFrom = boldMaskFrom;
+  E.simplifyMask = simplifyMask;
+  E.pocketRegions = pocketRegions;
+  E.vcarveInvert = vcarveInvert;
   E.engraveFromGray = engraveFromGray;
   E.classifyInput = classifyInput;
   E.buildHeightField = buildHeightField;
@@ -4950,7 +5360,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='c56fb05ca6277eef';</script>
+<script>window.__BUILD='c362866aa14ffe47';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -7037,7 +7447,14 @@ return restoreContour(c);
       reliefDepthMM: parseFloat($('rdepth').value) || 6,
       reliefLevels: parseInt($('rlevels').value, 10) || 8,
       reliefInvert: $('rinv').checked,
-      photo: $('photo').checked
+      photo: $('photo').checked,
+      simplifyMM: ($('vsimpl') && $('vsimpl').checked) ? (parseFloat($('simplmm').value) || 2) : 0,
+      solidifyMM: ($('vsimpl') && $('vsimpl').checked) ? (parseFloat($('simplmm').value) || 2) : 0,
+      simplifyFn: function (m, mw, mh, pxMM) {
+        var mm = parseFloat($('simplmm').value) || 2;
+        return (window.CNCEngine && CNCEngine.closeMask) ? CNCEngine.closeMask(m, mw, mh, (mm / 2) / pxMM) : m;
+      },
+
     };
   }
   /* the machine, not the board he buys: 1350 wide x 3000 long, no clamp margin */
@@ -7230,6 +7647,7 @@ return restoreContour(c);
 
   function runJob(o, mode) {
     try {
+      window.__lastOpts = o;
       var res;
       if (srcKind === 'dxf') {
         res = DXFIO.processDXF(dxfText, { widthMM: o.widthMM, heightMM: o.heightMM, bit: o.bit, units: 'auto' });
@@ -7238,7 +7656,7 @@ return restoreContour(c);
         if (o.photo && !window.__cv) o.photo = false;
         if (o.photo) o.analyzer = photoAnalyzer;
         var iw = img.naturalWidth, ih = img.naturalHeight;
-        if (mode === 'engrave') {
+        if (mode === 'engrave' && !($('vinvert') && $('vinvert').checked) && !($('vpocket') && $('vpocket').checked)) {
           o.upscale = Math.min(o.upscale, 3);
           o.vbit = o.bitType === 'v';
           o.tipFlat = o.vbit ? (isFinite(o.tipFlat) ? o.tipFlat : 0.2) : o.bit;
@@ -7246,6 +7664,30 @@ return restoreContour(c);
           if (o.vbit) o.grooveMM = o.tipFlat + 2 * (o.engraveDepthMM || 3) * Math.tan(((o.bitAngle || 120) / 2) * Math.PI / 180);
           o.fitTol = o.engrFitTol;
           res = CNCEngine.engraveFromGray(gray, iw, ih, o);
+        } else if (mode === 'engrave' && (($('vpocket') && $('vpocket').checked) || ($('vinvert') && $('vinvert').checked))) {
+          /* these two modes run a distance and a skeleton pass over the whole
+             drawing; at the default working width that is half a minute on a dense
+             panel. 2400 px on the long side keeps it under ten seconds and costs
+             0.06 mm per pixel of tracing detail at 150 mm, which a pocket outline
+             does not feel. */
+          o.maxWorkingWidth = 2400;
+          /* the background as a closed pocket region: he pockets it at whatever
+             depth he sets, and the scrollwork stays as it is drawn */
+          res = CNCEngine.pocketRegions(gray, iw, ih, o);
+          var cutRes2 = CNCEngine.processGray(gray, iw, ih, o);
+          if (cutRes2 && !cutRes2.error && cutRes2.contours) {
+            cutRes2.contours.forEach(function (c) { res.contours.push(c); });
+          }
+          ensureLayerNamed('POCKET');
+        } else if (mode === 'engrave' && $('vinvert') && $('vinvert').checked) {
+          /* carve the background, keep the drawing: the depth-level lines come from
+             the distance to the ridges, and the border frame still cuts */
+          res = CNCEngine.vcarveInvert(gray, iw, ih, o);
+          var cutRes = CNCEngine.processGray(gray, iw, ih, o);
+          if (cutRes && !cutRes.error && cutRes.contours) {
+            cutRes.contours.forEach(function (c) { if (c.layer === 'OUTER_CUT') res.contours.push(c); });
+          }
+          ensureLayerNamed('VCARVE');
         } else if (mode === 'relief') {
           /* the relief path keeps the placement it was verified with: its output
              is a gate (390,216 bytes), so the picture-proportion default is not
@@ -7271,6 +7713,23 @@ return restoreContour(c);
       } else {
         undoStack.length = 0; redoStack.length = 0; updBtns();
         sel = -1; showSel();
+        /* the numbers live in the properties pane: open it, or the rows exist and
+           nobody can see them */
+        if (typeof setDockTab === 'function') setDockTab('props');
+        /* the page takes the drawing's own size: nobody imports a 150 mm panel to
+           work on a 3 metre sheet */
+        var bb2 = res.bbox;
+        if (bb2 && isFinite(bb2[0])) {
+          var pw = Math.max(20, Math.ceil((bb2[2] - bb2[0]) + 20));
+          var ph = Math.max(20, Math.ceil((bb2[3] - bb2[1]) + 20));
+          var ob = activeObj();
+          if (pw < doc.board.w * 0.9 || ph < doc.board.h * 0.9) {
+            if (ob) { ob.x = (ob.x || 0) - bb2[0]; ob.y = (ob.y || 0) - bb2[1]; }
+            doc.board.w = pw; doc.board.h = ph;
+            if ($('boardw')) $('boardw').value = String(pw);
+            if ($('boardh')) $('boardh').value = String(ph);
+          }
+        }
         fitView();
         showStats(res);
         $('export').disabled = res.contours.length === 0;
@@ -7435,6 +7894,49 @@ return restoreContour(c);
   function showModeStats(r) {
     var rows = [], extra = '';
     var bit = parseFloat($('bit').value) || 3;
+    if (r.mode === 'pocket' && r.pocket) {
+      var pk2 = r.pocket;
+      var byL2 = {};
+      r.contours.forEach(function (c) { byL2[c.layer] = (byL2[c.layer] || 0) + 1; });
+      rows.push(['وضع الشغل', 'جيب الخلفية — شكل مقفول، العمق تحدده في ArtCAM', 'good']);
+      rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1), 'good']);
+      rows.push(['الجيوب', pk2.pockets + ' جيب  ·  ' + pk2.areaMM2 + ' مم²  (أكبر ' + pk2.largestMM2 + ' / أصغر ' + pk2.smallestMM2 + ')', '']);
+      rows.push(['وصول البنطة للجيب', '0.5 مم ' + fmt(pk2.reach['d0.5'] * 100, 1) + '%  ·  1 مم ' + fmt(pk2.reach['d1'] * 100, 1) + '%  ·  1.5 مم ' + fmt(pk2.reach['d1.5'] * 100, 1) + '%  ·  2 مم ' + fmt(pk2.reach['d2'] * 100, 1) + '%  ·  3 مم ' + fmt(pk2.reach['d3'] * 100, 1) + '%', 'warn']);
+      if (pk2.gaps) rows.push(['المسافات المقاسة', 'وسيط ' + fmt(pk2.gaps.p50, 2) + ' مم  ·  90% ' + fmt(pk2.gaps.p90, 2) + ' مم  ·  أوسع ' + fmt(pk2.gaps.max, 2) + ' مم', '']);
+      if (pk2.gaps) rows.push(['أقصى عمق تدعمه الرسمة', 'عند الوسيط ' + fmt(pk2.gaps.p50 / 3.464, 2) + ' مم  ·  عند أوسع مسافة ' + fmt(pk2.maxDepthSupported, 2) + ' مم  (V120: 3.46 مم مسافة لكل 1 مم عمق)', pk2.maxDepthSupported >= 3 ? 'warn' : 'warn']);
+      rows.push(['أرفع خط في الرسمة', 'وسيط ' + fmt(pk2.finMed, 2) + ' مم  ·  5% أرفع من ' + fmt(pk2.finP5, 2) + ' مم  ·  ' + fmt(pk2.finUnder.w10 / Math.max(1, pk2.skPx) * 100, 0) + '% من طول الخطوط تحت 1 مم', pk2.finP5 < 0.5 ? 'warn' : 'good']);
+      var layTxt = Object.keys(byL2).map(function (k) { return byL2[k] + ' ' + k; }).join('  ·  ');
+      rows.push(['الطبقات', layTxt, '']);
+      var htmlP = rows.map(function (x) {
+        return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+      }).join('');
+      $('stats').innerHTML = htmlP + '<div class="note">' + (r.notes || []).join('<br>') + '</div>';
+      if (typeof updateLayers === 'function') updateLayers();
+      if (typeof updateStatus === 'function') updateStatus();
+      return;
+    }
+    if (r.mode === 'vcarve' && r.vcarve) {
+      var vv = r.vcarve;
+      var vCut = r.contours.filter(function (c) { return c.layer === 'OUTER_CUT'; }).length;
+      var vCarve = r.contours.length - vCut;
+      rows.push(['وضع الشغل', 'V-carve معكوس — الخلفية بتتحفر والخطوط بتفضل بارزة', 'good']);
+      rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1), 'good']);
+      rows.push(['عمق أقصى / مستويات', fmt(vv.maxDepth, 1) + ' مم  ·  ' + vv.levels + ' مستوى  ·  V' + vv.angle + '°', '']);
+      rows.push(['خطوط العمق / الإطار', vCarve + ' على VCARVE  ·  ' + vCut + ' على OUTER_CUT', '']);
+      rows.push(['المساحة اللي بتوصل ' + fmt(vv.maxDepth, 1) + ' مم', fmt(vv.deepShare * 100, 1) + '%  ·  ' + vv.deepAreaMM2 + ' من ' + vv.carveAreaMM2 + ' مم²', vv.deepShare > 0.5 ? 'good' : 'warn']);
+      rows.push(['متوسط العمق', fmt(vv.meanDepth, 2) + ' مم  ·  أقل عمق ' + fmt(vv.minDepth, 3) + ' مم', vv.meanDepth > 1 ? 'good' : 'warn']);
+      rows.push(['اللي البنطة مش بتوصله', fmt(vv.ridgeMM2 + vv.sliverMM2, 0) + ' مم²  (الخطوط ' + vv.ridgeMM2 + ' + شريط جانبها ' + vv.sliverMM2 + ')', 'warn']);
+      rows.push(['عرض لازم للعمق الكامل', fmt(vv.widthForMax, 1) + ' مم من الخط', '']);
+      if (r.gaps) rows.push(['المسافات المقاسة', 'وسيط ' + fmt(r.gaps.p50, 2) + ' مم  ·  90% ' + fmt(r.gaps.p90, 2) + ' مم  ·  أوسع ' + fmt(r.gaps.max, 2) + ' مم', '']);
+      if (r.gaps) rows.push(['أقصى عمق تدعمه الرسمة', 'عند الوسيط ' + fmt(r.gaps.p50 / r.clearancePerMM, 2) + ' مم  ·  عند أوسع مسافة ' + fmt(r.maxDepthSupported, 2) + ' مم  (V' + vv.angle + ': ' + fmt(r.clearancePerMM, 2) + ' مم مسافة لكل 1 مم عمق)', 'warn']);
+      var html0 = rows.map(function (x) {
+        return '<div class="stat"><span class="k">' + x[0] + '</span><span class="v ' + x[2] + '">' + x[1] + '</span></div>';
+      }).join('');
+      $('stats').innerHTML = html0 + '<div class="note">' + (r.notes || []).join('<br>') + '</div>';
+      if (typeof updateLayers === 'function') updateLayers();
+      if (typeof updateStatus === 'function') updateStatus();
+      return;
+    }
     if (r.mode === 'engrave') {
       rows.push(['وضع الشغل', 'نقش — خط واحد في نص كل خط', 'good']);
       rows.push(['الحجم النهائي (مم)', fmt(bboxW(r.bbox), 1) + ' × ' + fmt(bboxH(r.bbox), 1), 'good']);
@@ -7454,6 +7956,9 @@ return restoreContour(c);
         r.clearance.pairs ? 'bad' : 'good']);
       if (r.vbitDepth) {
         var vd3 = r.vbitDepth;
+        rows.push(['مسافة V لعمق ' + fmt(parseFloat($('engravedepth').value) || 3, 1) + ' مم',
+          'لازم ' + fmt(vd3.widthForOneMM, 2) + ' مم مسافة بين خطين لكل 1 مم عمق  →  ' +
+          fmt(vd3.widthForOneMM * (parseFloat($('engravedepth').value) || 3), 2) + ' مم للعمق المطلوب', '']);
         rows.push(['عمق النقش مع V' + vd3.angle + '°', 'من ' + fmt(vd3.minDepth, 3) + ' إلى ' + fmt(vd3.maxDepth, 3) + ' مم  ·  متوسط ' + fmt(vd3.meanDepth, 3) + ' مم  ·  ' + vd3.count + ' مسار', vd3.maxDepth < 1 ? 'warn' : '']);
         rows.push(['أضعف من ' + fmt(vd3.threshold, 2) + ' مم عمق', vd3.shallowCount + ' مسار  ·  ' + vd3.shallowLenMM + ' مم طول  ·  محتاج عرض ' + fmt(vd3.threshold * vd3.widthForOneMM, 2) + ' مم للعمق ده', vd3.shallowCount ? 'warn' : 'good']);
         rows.push(['عرض لازم لعمق 1 مم', fmt(vd3.widthForOneMM, 2) + ' مم  ·  نفس النسبة لأي عمق', '']);
@@ -7517,7 +8022,7 @@ return restoreContour(c);
       if (typeof updateStatus === 'function') updateStatus();
       return;
     }
-    if (r.mode === 'engrave' || r.mode === 'relief') { showModeStats(r); return; }
+    if (r.mode === 'engrave' || r.mode === 'relief' || r.mode === 'vcarve' || r.mode === 'pocket') { showModeStats(r); return; }
     var outer = r.contours.filter(function (c) { return c.layer === 'OUTER_CUT'; }).length;
     var decor = r.contours.length - outer;
     var bit = parseFloat($('bit').value) || 3;
@@ -7538,6 +8043,14 @@ return restoreContour(c);
       rows.push(['قطع خارجي / فتحات / نقش', pt2.pieces + ' / ' + pt2.holes + ' / ' + pt2.engrave, pt2.pieces === 1 ? 'good' : 'warn']);
       if (pt2.pieces > 1) rows.push(['الحدود الخارجية', pt2.pieces + ' قطع منفصلة — الرسمة نفسها مفصولة، مش متوصلة', 'warn']);
       if (pt2.holes) rows.push(['أصغر فتحة (مم²)', fmt(pt2.smallestHoleMM2, 0) + '  ·  الحد ' + Math.round(pt2.share * 100) + '% من المساحة', '']);
+      if (pt2.holes) {
+        /* a hole narrower than the bit cannot be cut at all: say how many, so the
+           file never looks finished while it holds a hole the bit cannot enter */
+        var tooNarrow = r.contours.filter(function (c) {
+          return c.layer === 'OUTER_CUT' && c !== r.contours[0] && (c.stats.width || 0) < bit;
+        }).length;
+        rows.push(['فتحات أضيق من البنطة', tooNarrow ? (tooNarrow + ' فتحة أضيق من ' + fmt(bit, 2) + ' مم — مش هتتقص بالبنطة دي') : 'ولا فتحة', tooNarrow ? 'bad' : 'good']);
+      }
     }
     if (r.aspectLocked && r.placedMM) rows.push(['المقاس (بنسبة الصورة)', fmt(r.placedMM[0], 1) + ' × ' + fmt(r.placedMM[1], 1) + ' مم', 'good']);
     rows.push(['عدد النقاط', r.points, '']);
@@ -8438,11 +8951,15 @@ return restoreContour(c);
   function imgRectMM() {
     if (result && result.imgRect) return result.imgRect;
     if (!result || !result.srcBBox || !img) return null;
-    var bb = result.srcBBox, W = bboxW(result.bbox) || 1, H = bboxH(result.bbox) || 1;
-    var kx = (bb[2] - bb[0]) / W, ky = (bb[3] - bb[1]) / H;
-    // image row bb[1] is the TOP of the ink and sits at mm y = H
-    return [-bb[0] / kx, H - (img.naturalHeight - bb[1]) / ky,
-            (img.naturalWidth - bb[0]) / kx, H + bb[1] / ky];
+    /* The photo's ink sits exactly on the traced contours, so the photo's own
+       rectangle is the ink rectangle grown by the photo's own margins. Derived
+       from the ink box on both sides, so it follows the piece wherever the
+       placement put it (fitted, centred, or at 0,0). */
+    var bb = result.srcBBox, b = result.bbox;
+    var iw = Math.max(1e-9, bb[2] - bb[0]), ih = Math.max(1e-9, bb[3] - bb[1]);
+    var kx = (b[2] - b[0]) / iw, ky = (b[3] - b[1]) / ih;
+    return [b[0] - bb[0] * kx, b[1] - (img.naturalHeight - bb[3]) * ky,
+            b[2] + (img.naturalWidth - bb[2]) * kx, b[3] + bb[1] * ky];
   }
   function fitView() {
     var W = view.clientWidth, H = view.clientHeight, pad = 28;
@@ -15235,6 +15752,7 @@ return restoreContour(c);
       : (plainOne ? result.contours.filter(function (c) { return layerExportable(c.layer); }) : boardContours());
     return CNCEngine.buildDXF(exportContours(list), custom ? layList : null);
   };
+  window.__imgRect = function () { return imgRectMM(); };
   window.__pick = function (i) { sel = i; selAll = false; showSel(); render(); };
   window.__pickLargest = function () {
     var cs = result.contours, bi = 0, ba = -1;
