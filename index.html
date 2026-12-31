@@ -149,7 +149,8 @@
      inline, the bar had a fixed height and overflow:hidden, so the array box rendered
      as a clipped strip over the header and could not be clicked at all. */
   #optbar:has(#arrayBox:not([hidden])), #optbar:has(#offBox:not([hidden])),
-  #optbar:has(#filletBox:not([hidden])), #optbar:has(#mirrorBox:not([hidden])){
+  #optbar:has(#filletBox:not([hidden])), #optbar:has(#mirrorBox:not([hidden])),
+  #optbar:has(#smoothBox:not([hidden])){
     height:auto; min-height:var(--opt-h); flex-wrap:wrap; overflow:visible;
     padding-block:calc(4 * var(--u)); row-gap:calc(4 * var(--u));
   }
@@ -773,6 +774,16 @@
           <span class="hintline" id="filInfo"></span>
         </div>
       </div>
+      <div class="ob-g" data-g="smooth">
+        <div id="smoothBox" hidden>
+          <span class="ttl">تنعيم</span>
+          <input id="smoothTol" type="range" min="0.05" max="3" step="0.05" value="0.5" title="أقصى بُعد مسموح عن المسار الأصلي (مم)">
+          <span class="ob-lbl" id="smoothTolLbl">0.50 مم</span>
+          <button class="mini" id="smoothApply">طبّق</button>
+          <button class="mini" id="smoothCancel">إلغاء</button>
+          <span class="hintline" id="smoothInfo"></span>
+        </div>
+      </div>
       <div class="ob-g" data-g="array">
         <div id="arrayBox" hidden>
           <span class="ttl">مصفوفة</span>
@@ -880,6 +891,9 @@
       </button>
       <button class="ltool" id="tFillet" data-tip="تدوير الأركان" data-key="F">
         <svg viewBox="0 0 24 24"><path d="M4 20V11a7 7 0 0 1 7-7h9"/><path d="M4 20h4M20 4v4" opacity=".45"/></svg><span class="lbl">تدوير</span>
+      </button>
+      <button class="ltool" id="tSmooth" data-tip="تنعيم" data-key="M">
+        <svg viewBox="0 0 24 24"><path d="M3 16c3 0 3-8 6-8s3 8 6 8 3-8 6-8"/></svg><span class="lbl">تنعيم</span>
       </button>
       <button class="ltool" id="tWeld" data-tip="دمج" data-key="U">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span class="lbl">دمج</span>
@@ -5430,7 +5444,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='4ca759635660e584';</script>
+<script>window.__BUILD='3a96b81db229e9e7';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -9883,6 +9897,17 @@ return restoreContour(c);
           ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 1.6; ctx.stroke();
         });
       }
+      if (smoothState && smoothState.preview) {
+        var spv = smoothState.preview;
+        ctx.beginPath();
+        for (var k4 = 0; k4 < spv.length; k4 += 2) {
+          var q4 = SW(spv[k4], spv[k4 + 1]);
+          if (!k4) ctx.moveTo(q4[0], q4[1]); else ctx.lineTo(q4[0], q4[1]);
+        }
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = geo('hover'); ctx.lineWidth = 2; ctx.stroke();
+        ctx.setLineDash([]);
+      }
       if (offState && offState.preview) {
         var op = offState.preview;
         ctx.beginPath();
@@ -10864,6 +10889,217 @@ return restoreContour(c);
     }
     return { segs: segs, did: did, fails: [] };
   }
+  /* ---------- تنعيم: a faceted polyline becomes real curves ----------
+     His drawings arrive as straight-segment polylines whose long sweeps are faceted,
+     sometimes 14 mm between vertices. Each run of segments between two sharp corners
+     is refitted with cubic Beziers, subdivided until the curve stays inside the
+     tolerance of the original points. A corner sharper than 25° stays a corner, so a
+     panel outline does not round itself off. */
+  var smoothState = null;
+  function smoothTurn(P, i, closed) {
+    var n = P.length;
+    var a = P[(i - 1 + n) % n], b = P[i], c = P[(i + 1) % n];
+    var v1 = [b[0] - a[0], b[1] - a[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    var l1 = Math.hypot(v1[0], v1[1]), l2 = Math.hypot(v2[0], v2[1]);
+    if (l1 < 1e-9 || l2 < 1e-9) return 180;
+    var dot = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2);
+    dot = Math.max(-1, Math.min(1, dot));
+    return Math.acos(dot) * 180 / Math.PI;
+  }
+  function smoothBez(p0, c1, c2, p3, t) {
+    var mt = 1 - t, a = mt * mt * mt, b = 3 * mt * mt * t, c = 3 * mt * t * t, d = t * t * t;
+    return [a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1]];
+  }
+  function smoothPtSeg(p, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    var t = L > 1e-12 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - (a[0] + dx * t), p[1] - (a[1] + dy * t));
+  }
+  /* how far the new path moved from the old one, both ways: vertex-to-curve alone
+     reads 0.00 on a polygon whose vertices the curve passes through, while the curve
+     bulges between them — the number that matters is the furthest either path gets
+     from the other */
+  function smoothDev(Q, curve) {
+    var worst = 0, i, j, best;
+    for (i = 0; i < Q.length; i++) {
+      best = 1e9;
+      for (j = 0; j + 1 < curve.length; j++) best = Math.min(best, smoothPtSeg(Q[i], curve[j], curve[j + 1]));
+      if (best > worst) worst = best;
+    }
+    for (i = 0; i < curve.length; i++) {
+      best = 1e9;
+      for (j = 0; j + 1 < Q.length; j++) best = Math.min(best, smoothPtSeg(curve[i], Q[j], Q[j + 1]));
+      if (j + 1 === Q.length) best = Math.min(best, smoothPtSeg(curve[i], Q[Q.length - 1], Q[0]));
+      if (best > worst) worst = best;
+    }
+    return worst;
+  }
+  /* one cubic through Q[i0..i1], endpoints fixed, tangents from the chain ends */
+  function smoothFit(Q, i0, i1, tol, depth, out) {
+    var m = i1 - i0;
+    if (m < 2) { out.push({ a: Q[i0], c1: Q[i0], c2: Q[i1], b: Q[i1], line: true }); return; }
+    var P0 = Q[i0], P3 = Q[i1];
+    var t0 = [Q[i0 + 1][0] - P0[0], Q[i0 + 1][1] - P0[1]];
+    var t3 = [Q[i1 - 1][0] - P3[0], Q[i1 - 1][1] - P3[1]];
+    var l0 = Math.hypot(t0[0], t0[1]) || 1, l3 = Math.hypot(t3[0], t3[1]) || 1;
+    t0 = [t0[0] / l0, t0[1] / l0]; t3 = [t3[0] / l3, t3[1] / l3];
+    var d = Math.hypot(P3[0] - P0[0], P3[1] - P0[1]) || 1;
+    var a1 = d / 3, a2 = d / 3;
+    /* least squares for the two control lengths (Schneider) */
+    var C00 = 0, C01 = 0, C11 = 0, X0 = 0, X1 = 0, u = 0, acc = 0, tot = 0, kk2;
+    /* chord-length parameterisation: the fraction of the chain's length at each point */
+    for (kk2 = i0 + 1; kk2 <= i1; kk2++) tot += Math.hypot(Q[kk2][0] - Q[kk2 - 1][0], Q[kk2][1] - Q[kk2 - 1][1]);
+    if (tot < 1e-9) tot = 1;
+    for (var k = 1; k < m; k++) {
+      acc += Math.hypot(Q[i0 + k][0] - Q[i0 + k - 1][0], Q[i0 + k][1] - Q[i0 + k - 1][1]);
+      u = acc / tot;
+      var mt = 1 - u, b1 = 3 * mt * mt * u, b2 = 3 * mt * u * u;
+      var A1 = [t0[0] * b1, t0[1] * b1], A2 = [t3[0] * b2, t3[1] * b2];
+      C00 += A1[0] * A1[0] + A1[1] * A1[1];
+      C01 += A1[0] * A2[0] + A1[1] * A2[1];
+      C11 += A2[0] * A2[0] + A2[1] * A2[1];
+      var tmp = [Q[i0 + k][0] - (P0[0] * (mt * mt * mt + b1) + P3[0] * (b2 + u * u * u)),
+                 Q[i0 + k][1] - (P0[1] * (mt * mt * mt + b1) + P3[1] * (b2 + u * u * u))];
+      X0 += A1[0] * tmp[0] + A1[1] * tmp[1];
+      X1 += A2[0] * tmp[0] + A2[1] * tmp[1];
+    }
+    var det = C00 * C11 - C01 * C01;
+    if (Math.abs(det) > 1e-9) {
+      var na = (X0 * C11 - X1 * C01) / det, nb = (C00 * X1 - C01 * X0) / det;
+      if (isFinite(na) && isFinite(nb) && na > 1e-6 && nb > 1e-6) { a1 = na; a2 = nb; }
+    }
+    var c1 = [P0[0] + t0[0] * a1, P0[1] + t0[1] * a1], c2 = [P3[0] + t3[0] * a2, P3[1] + t3[1] * a2];
+    var curve = [], N = 200;
+    for (var q = 0; q <= N; q++) curve.push(smoothBez(P0, c1, c2, P3, q / N));
+    var dev = smoothDev(Q.slice(i0, i1 + 1), curve);
+    if (dev > tol && depth < 8 && m > 2) {
+      /* split where the fit is worst, not in the middle: the error tells you where the
+         curve cannot follow the points, and that is the useful place to cut */
+      var worstK = i0 + Math.max(1, Math.floor(m / 2)), worstD = -1;
+      for (var wi = i0 + 1; wi < i1; wi++) {
+        var bd = 1e9;
+        for (var wj = 0; wj < curve.length; wj++) bd = Math.min(bd, smoothPtSeg(Q[wi], curve[wj], curve[Math.min(wj + 1, curve.length - 1)]));
+        if (bd > worstD) { worstD = bd; worstK = wi; }
+      }
+      smoothFit(Q, i0, worstK, tol, depth + 1, out);
+      smoothFit(Q, worstK, i1, tol, depth + 1, out);
+      return;
+    }
+    out.push({ a: P0, c1: c1, c2: c2, b: P3 });
+  }
+  function smoothBuild(pts, closed, tol) {
+    var Q = [], i;
+    for (i = 0; i + 1 < pts.length; i += 2) Q.push([pts[i], pts[i + 1]]);
+    if (Q.length < 4) return null;
+    /* the corner list: sharp turns stay sharp */
+    var marks = [];
+    for (i = 0; i < Q.length; i++) {
+      if (!closed && (i === 0 || i === Q.length - 1)) { marks.push(i); continue; }
+      if (smoothTurn(Q, i, closed) > 25) marks.push(i);
+    }
+    if (!marks.length) marks = [0];
+    if (marks[0] !== 0) marks.unshift(0);
+    if (closed) {
+      /* a ring cannot be one cubic: its two ends would be the same point. Split the
+         loop into quarters so every chain has two different ends to fit between. */
+      for (var q4 = 1; q4 <= 3; q4++) {
+        var at = Math.round(Q.length * q4 / 4);
+        if (at > 0 && at < Q.length && marks.indexOf(at) < 0) marks.push(at);
+      }
+      marks.sort(function (a, b) { return a - b; });
+      marks.push(Q.length);
+    }
+    var segs = [];
+    for (i = 0; i + 1 < marks.length; i++) smoothFit(Q.concat(closed ? [Q[0]] : []), marks[i], marks[i + 1], tol, 0, segs);
+    if (!segs.length) return null;
+    var nodes = [], flat = [];
+    for (i = 0; i < segs.length; i++) {
+      var sg = segs[i];
+      if (!nodes.length) nodes.push({ p: sg.a, c1: sg.a, c2: sg.c1 });
+      nodes[nodes.length - 1].c2 = sg.c1;
+      nodes.push({ p: sg.b, c1: sg.c2, c2: sg.b });
+      if (sg.line) flat.push(sg.a[0], sg.a[1]);
+    }
+    var nC = nodes.length;
+    if (closed) {
+      /* the closing segment comes back to the first node */
+      nodes[0].c1 = nodes[nC - 1].c1;
+      nodes.pop();
+    } else {
+      nodes[nC - 1].c2 = nodes[nC - 1].p;
+    }
+    flat = flattenNodes(nodes, closed, 0.01);
+    return { nodes: nodes, pts: flat };
+  }
+  function smoothCompute() {
+    if (!smoothState) return;
+    var c = result && result.contours ? result.contours[smoothState.i] : null;
+    if (!c) return;
+    var tol = parseFloat($('smoothTol').value) || 0.5;
+    $('smoothTolLbl').textContent = fmt(tol, 2) + ' مم';
+    var built = smoothBuild(c.pts, c.closed !== false, tol);
+    if (!built) { $('smoothInfo').textContent = 'الشكل ده مش محتاج تنعيم.'; smoothState.preview = null; smoothState.out = null; render(); return; }
+    var Q = [];
+    for (var i = 0; i + 1 < c.pts.length; i += 2) Q.push([c.pts[i], c.pts[i + 1]]);
+    /* the number he reads is measured on the geometry that will be exported, both
+       directions, on a dense sampling — not on the control points */
+    /* flattened at the same tolerance the DXF writer uses, so the panel number is the
+       number in the file he gets, not a kinder one from a finer sampling */
+    var dense = flattenNodes(built.nodes, c.closed !== false, flatTol()), dp = [];
+    for (var dk = 0; dk + 1 < dense.length; dk += 2) dp.push([dense[dk], dense[dk + 1]]);
+    var dev = smoothDev(Q, dp);
+    smoothState.out = built;
+    smoothState.preview = built.pts;
+    smoothState.dev = dev;
+    var before = Math.round(c.pts.length / 2), after = built.nodes.length;
+    /* a tool that reports success over an unchanged shape is worse than no tool: if the
+       fit came back with as many nodes as it started with, say so and refuse to apply */
+    smoothState.noop = (after >= before) || (dev > tol + 1e-6);
+    if ($('smoothApply')) $('smoothApply').disabled = smoothState.noop;
+    $('smoothInfo').textContent = smoothState.noop
+      ? 'مفيش تحسين ممكن عند ' + fmt(tol, 2) + ' مم (' + before + ' نقطة) — أوسّع السماحية شوية.'
+      : before + ' نقطة → ' + after + ' عقدة · أقصى بُعد عن الأصل ' + fmt(dev, 2) + ' مم';
+    window.__smoothLast = { before: before, after: after, dev: dev, tol: tol };
+    render();
+  }
+  function smoothStart() {
+    window.__offToolName = 'تنعيم';
+    /* one contour in the object: clicking anywhere inside it is enough */
+    if (result && result.contours && result.contours.length === 1 && (sel < 0)) sel = 0;
+    if (!result || !result.contours || sel < 0 || !result.contours[sel]) {
+      $('editHint').textContent = 'تنعيم: كليك على الخط نفسه في اللوحة الأول، وبعدين افتح الأداة.';
+      return;
+    }
+    if (editTool !== 'select' && $('tSel')) $('tSel').click();
+    smoothState = { i: sel, out: null, preview: null };
+    $('smoothBox').hidden = false;
+    lightTool('tSmooth');
+    smoothCompute();
+  }
+  function smoothApply() {
+    if (smoothState && smoothState.noop) { $('editHint').textContent = 'مفيش تحسين — الشكل زي ما هو، ومفيش حاجة اتغيّرت.'; return; }
+    if (!smoothState || !smoothState.out) { $('smoothBox').hidden = true; smoothState = null; render(); return; }
+    var c = result.contours[smoothState.i];
+    var built = smoothState.out, dev = smoothState.dev;
+    pushUndo();
+    c.pts = built.pts;
+    c.nodes = built.nodes;
+    delete c.segs;
+    c.stats = CNCEngine.polyStats(c.pts, c.closed !== false);
+    smoothState = null; $('smoothBox').hidden = true; if ($('tSmooth')) $('tSmooth').className = 'ltool';
+    sel = -1; refresh(); render(); autoSaveSoon();
+    $('editHint').textContent = 'اتنعّم: أقصى بُعد عن المسار الأصلي ' + fmt(dev, 2) + ' مم. Ctrl+Z يرجّع.';
+  }
+  function smoothCancel() {
+    smoothState = null; $('smoothBox').hidden = true;
+    if ($('tSmooth')) $('tSmooth').className = 'ltool';
+    render();
+  }
+  if (document.getElementById('tSmooth')) document.getElementById('tSmooth').addEventListener('click', function () { smoothStart(); });
+  if (document.getElementById('smoothApply')) document.getElementById('smoothApply').addEventListener('click', smoothApply);
+  if (document.getElementById('smoothCancel')) document.getElementById('smoothCancel').addEventListener('click', smoothCancel);
+  if (document.getElementById('smoothTol')) document.getElementById('smoothTol').addEventListener('input', function () { smoothCompute(); });
   function filletStart() {
     window.__offToolName = 'تدوير الأركان';
     if (!result || !result.contours || sel < 0 || !result.contours[sel]) {
@@ -17386,7 +17622,7 @@ return restoreContour(c);
   /* ---------- contextual options bar ---------- */
   var LABEL = {
     select: 'اختيار وتحريك', draw: 'رسم', arc: 'قوس', text: 'نص لمسارات', import: 'استيراد',
-    offset: 'إزاحة', fillet: 'تدوير الأركان', array: 'مصفوفة', mirror: 'عكس', bool: 'عمليات على الأشكال', node: 'تحرير النقط',
+    offset: 'إزاحة', fillet: 'تدوير الأركان', smooth: 'تنعيم', array: 'مصفوفة', mirror: 'عكس', bool: 'عمليات على الأشكال', node: 'تحرير النقط',
     join: 'وصل و إغلاق'
   };
   var FALLBACK = {
@@ -17410,6 +17646,7 @@ return restoreContour(c);
   // the context comes from the app's own state: a command box that is open wins,
   // then the lit rail tool, then the loaded kind. No guessing from the label.
   function currentCtx() {
+    if ($('smoothBox') && !$('smoothBox').hidden) return 'smooth';
     if ($('offBox') && !$('offBox').hidden) return 'offset';
     if ($('filletBox') && !$('filletBox').hidden) return 'fillet';
     if ($('arrayBox') && !$('arrayBox').hidden) return 'array';
@@ -17423,6 +17660,7 @@ return restoreContour(c);
     if (id === 'tLine' || id === 'tRect' || id === 'tCircle' || id === 'tEll' || id === 'tPen') return 'draw';
     if (id === 'tNode') return 'node';
     if (id === 'tJoin') return 'join';
+    if (id === 'tSmooth') return 'smooth';
     if ($('textBox') && $('textBox').open) return 'text';
     if (st && st.kind === 'image' && !drawn) return 'import';
     return 'select';
