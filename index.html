@@ -3018,29 +3018,37 @@
 
   /* ---------- what kind of input is this: line art (2D) or shaded (3D) ---------- */
   function classifyInput(gray, w, h) {
+    /* Two colours or a spread of tones, measured on the histogram rather than guessed:
+       find the two busiest levels of the used range, count how much of the picture sits
+       within a few levels of either, and let that share decide. Nearly all of it on two
+       colours is line art and belongs in a cut; a picture with tones in between is a
+       relief. The numbers go back with the decision, so the line under it can say why. */
     var hist = new Uint32Array(256), n = 0, i, step = Math.max(1, Math.floor((w * h) / 200000));
     for (i = 0; i < w * h; i += step) { hist[gray[i]]++; n++; }
-    // stretch to the used range so a dark photo is not called 3D just for being dark
     var lo = 0, hi = 255, acc = 0;
     for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
     acc = 0;
     for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.02) { hi = i; break; } }
-    var span = Math.max(1, hi - lo), mid = 0, dark = 0;
-    for (i = 0; i < 256; i++) {
-      if (!hist[i]) continue;
-      var v = (i - lo) / span;
-      if (v < 0.28) dark += hist[i];
-      else if (v > 0.72) { /* paper */ }
-      else mid += hist[i];
+    var mid0 = Math.round((lo + hi) / 2), pLo = lo, pHi = hi, i2;
+    for (i2 = lo; i2 <= mid0; i2++) if (hist[i2] > hist[pLo]) pLo = i2;
+    for (i2 = mid0; i2 <= hi; i2++) if (hist[i2] > hist[pHi]) pHi = i2;
+    if (pHi - pLo < 8) { pHi = hi; pLo = lo; }
+    var TOL = 10, onTwo = 0, midTones = 0;
+    for (i2 = lo; i2 <= hi; i2++) {
+      if (!hist[i2]) continue;
+      if (Math.abs(i2 - pLo) <= TOL || Math.abs(i2 - pHi) <= TOL) onTwo += hist[i2];
+      else midTones += hist[i2];
     }
-    var midFrac = mid / n, darkFrac = dark / n;
-    var kind = midFrac > 0.22 ? '3d' : '2d';
+    var flatFrac = onTwo / n, midFrac = midTones / n;
+    var kind = flatFrac >= 0.85 ? '2d' : '3d';
     return {
-      kind: kind, midFrac: Math.round(midFrac * 1000) / 1000, darkFrac: Math.round(darkFrac * 1000) / 1000,
-      range: [lo, hi],
-      why: kind === '3d'
-        ? 'الصورة فيها ' + Math.round(midFrac * 100) + '% درجات نصية (ظلال)، فدي صورة مجسّمة مش خطوط'
-        : 'الصورة أبيض وأسود بنسبة ' + Math.round((1 - midFrac) * 100) + '%، فدي خطوط (2D)'
+      kind: kind, flatFrac: Math.round(flatFrac * 1000) / 1000, midFrac: Math.round(midFrac * 1000) / 1000,
+      peaks: [pLo, pHi], range: [lo, hi],
+      why: kind === '2d'
+        ? ('الصورة ' + Math.round(flatFrac * 100) + '% على لونين (' + pLo + ' و ' + pHi +
+           ') — دي خطوط، فالقص هو الصح. غيّرها لو عايز تحفرها بارز.')
+        : ('الصورة فيها ' + Math.round(midFrac * 100) + '% درجات نصية بين الفاتح والغامق — دي صورة بظلال، ' +
+           'فالحفر البارز هو الصح. غيّرها لو دي خطوط.')
     };
   }
 
@@ -4772,7 +4780,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='00d848254dba26be';</script>
+<script>window.__BUILD='1a2f92abb17dce9d';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -7355,9 +7363,23 @@ return restoreContour(c);
     if (r.notes && r.notes.length) {
       html += r.notes.map(function (n) { return '<div class="note">' + n + '</div>'; }).join('');
     }
+    /* a customer's drawing in inches read as millimetres is a ruined piece of MDF, so the
+       unit warning goes at the TOP of the result, with the number it would be the other
+       way, not in a tooltip he can scroll past */
+    if (r.isDXF && (r.unitsCode === 0 || r.unitsCode == null || r.units === 'unitless')) {
+      var w0 = r.srcSize ? r.srcSize[0] : 0, h0 = r.srcSize ? r.srcSize[1] : 0;
+      html = '<div class="note" style="border:1px solid #c0392b;color:#c0392b"><b>الملف مش بيقول وحدته.</b> ' +
+        'الأرقام دي مبنية على إن الرسمة بالمليمتر (' + fmt(w0, 1) + ' × ' + fmt(h0, 1) + ' مم). ' +
+        'لو الرسمة بالبوصة تبقى ' + fmt(w0 * 25.4, 1) + ' × ' + fmt(h0 * 25.4, 1) + ' مم — ' +
+        'راجع المقاس قبل ما تنزّل أي ملف.</div>' + html;
+    }
+    if (r.isDXF && r.unsupported && r.unsupported.HATCH) {
+      html += '<div class="note">اتخطّى <b>' + r.unsupported.HATCH + ' HATCH</b> — دي تظليل جوه الشكل، مش حدود، ' +
+        'فمش بتتحوّل لخطوط ومش هتتقص. لو محتاجها حدود، اعمل Explode في الكاد وبعدين حمّل الملف تاني.</div>';
+    }
     if (r.isDXF && r.unsupported && Object.keys(r.unsupported).length) {
-      var names = Object.keys(r.unsupported).join(' و');
-      html += '<div class="note">الملف فيه ' + names + ' مش بتتحول لخطوط. لو محتاجها، اعمل Explode في الكاد الأول وبعدين حمّل الملف هنا تاني.</div>';
+      var names = Object.keys(r.unsupported).filter(function (k) { return k !== 'HATCH'; }).join(' و');
+      if (names) html += '<div class="note">الملف فيه ' + names + ' مش بتتحول لخطوط. لو محتاجها، اعمل Explode في الكاد الأول وبعدين حمّل الملف هنا تاني.</div>';
     }
     if (r.isDXF && r.linesChained) {
       html += '<div class="note">' + r.linesChained + ' خط LINE اتوصلوا مع بعض في أشكال مقفولة.</div>';
@@ -7377,6 +7399,21 @@ return restoreContour(c);
       }).join('');
       html += '<div class="note">عشان كل التفاصيل تعدي بنطة ' + bit + ' مم، التصميم لازم يكون عرضه ' +
         fmt(needW, 0) + ' مم على الأقل (أوسع من الحالي ×' + fmt(need, 2) + '). تحته كده الخطوط هتطلع أتخن من رسمتها.</div>';
+    }
+    /* the block above rebuilds html from the rows when the design is too small for the
+       bit, which threw away the two warnings he must not miss: put them back if they are
+       gone, whatever path the rows took */
+    if (r.isDXF && (r.unitsCode === 0 || r.unitsCode == null || r.units === 'unitless') &&
+        html.indexOf('مش بيقول وحدته') < 0) {
+      var wq = r.srcSize ? r.srcSize[0] : 0, hq = r.srcSize ? r.srcSize[1] : 0;
+      html = '<div class="note" style="border:1px solid #c0392b;color:#c0392b"><b>الملف مش بيقول وحدته.</b> ' +
+        'الأرقام دي مبنية على إن الرسمة بالمليمتر (' + fmt(wq, 1) + ' × ' + fmt(hq, 1) + ' مم). ' +
+        'لو الرسمة بالبوصة تبقى ' + fmt(wq * 25.4, 1) + ' × ' + fmt(hq * 25.4, 1) + ' مم — ' +
+        'راجع المقاس قبل ما تنزّل أي ملف.</div>' + html;
+    }
+    if (r.isDXF && r.unsupported && r.unsupported.HATCH && html.indexOf('اتخطّى') < 0) {
+      html += '<div class="note">اتخطّى <b>' + r.unsupported.HATCH + ' HATCH</b> — دي تظليل جوه الشكل، مش حدود، ' +
+        'فمش بتتحوّل لخطوط ومش هتتقص. لو محتاجها حدود، اعمل Explode في الكاد وبعدين حمّل الملف تاني.</div>';
     }
     html += html_extra;
     if ((r.mode || 'cut') === 'relief' && (!r.contours || !r.contours.length)) {
@@ -10156,6 +10193,9 @@ return restoreContour(c);
   }
   function nodeReflatten(c) {
     c.pts = flattenNodes(c.nodes, c.closed !== false, flatTol());
+    /* the segments described the curve before he moved a node; after it they describe a
+       curve that no longer exists, and the export must not resurrect it */
+    c.segs = null;
     geomRefresh(c);
   }
   function nodeHit(wx, wy, tolPx) {
@@ -10231,7 +10271,7 @@ return restoreContour(c);
   window.__nodeToggle = function (i) { pushUndo(); var r = nodeToggleCorner(i); if (r) { nodeReflatten(nodeCur()); refresh(); } return r; };
   function dropNodes(c, why) {
     if (!c || (!c.nodes && !c.shape)) return false;
-    c.nodes = null; c.shape = null;
+    c.nodes = null; c.shape = null; c.segs = null;
     $('editHint').textContent = (why || 'اتعدّل يدوي') + ' — الشكل بقى خط عادي، والعقد اتشالت. Ctrl+Z يرجّع.';
     return true;
   }
@@ -11075,8 +11115,18 @@ return restoreContour(c);
       if (c.shape && (c.shape.kind === 'circle' || c.shape.kind === 'arc')) return c;   /* exact, written as bulges */
       if (c.segs && c.segs.length > 1) {
         if (segsMatch(c)) return c;                       /* arcs still describe the points */
+        /* The points and the segments disagree. The segments are what he drew and what
+           the machine has to cut, so the points are rebuilt from them — the other way
+           round, a file with four bulges went out as four straight chords (c15). A
+           contour whose points were genuinely edited has no segments left to disagree
+           with: the edit clears them. */
+        var sp0 = segsPts(c.segs, c.closed !== false, tol);
+        if (sp0.length >= 4) {
+          return { pts: sp0, closed: c.closed, layer: c.layer, widthMM: c.widthMM || 0,
+                   stats: CNCEngine.polyStats(sp0), segs: c.segs, nodes: c.nodes };
+        }
         return { pts: c.pts, closed: c.closed, layer: c.layer, widthMM: c.widthMM || 0,
-                 stats: c.stats, nodes: c.nodes };        /* he edited them: write what he sees */
+                 stats: c.stats, nodes: c.nodes };
       }
       if (!c.nodes || !c.nodes.length) return c;
       var pts = flattenNodes(c.nodes, c.closed !== false, tol);
@@ -13811,8 +13861,34 @@ return restoreContour(c);
        the same bit, normalised back to the 0..1 the writer takes. Built here rather than
        reused, so a bit he changed after opening the preview cannot leave the file showing
        one surface and the screen another. */
-    var stlSrc = null, stlPx = 0, stlCut = null, stlFacts = null;
-    if (P3.field && P3.field.w && P3.field.data && P3.field.thickness) {
+    var stlSrc = null, stlPx = 0, stlCut = null, stlFacts = null, stlWhich = '';
+    /* the piece on its own, not the board: a 240 × 160 piece on a 1350 × 3000 board was
+       coming out as a 45 MB model of the board. The board is used only when the piece IS
+       the board, or when there is no piece field to build from. */
+    var pieceField = (result && result.field && result.field.f && result.field.w) ? result.field : null;
+    var boardSized = false;
+    try {
+      var e0 = extentOf(activeObj() || { result: result });
+      boardSized = Math.abs((e0[2] - e0[0]) - doc.board.w) < 1 && Math.abs((e0[3] - e0[1]) - doc.board.h) < 1;
+    } catch (e) { boardSized = false; }
+    if (pieceField && !boardSized) {
+      var w1 = pieceField.w, h1 = pieceField.h, d1 = new Float32Array(w1 * h1), i1;
+      for (i1 = 0; i1 < w1 * h1; i1++) {
+        var gg = pieceField.f[i1]; if (!(gg >= 0)) gg = 0; if (gg > 1) gg = 1;
+        d1[i1] = thick - gg * relDepth;
+      }
+      var mmF = { w: w1, h: h1, px: result.pxMMExact || result.pxMM || 0.2, thickness: thick, data: d1 };
+      stlCut = p3CutRelief(mmF, bitMM);
+      stlPx = mmF.px;
+      var g1 = new Float32Array(w1 * h1);
+      for (i1 = 0; i1 < w1 * h1; i1++) {
+        var gv1 = (thick - stlCut.cut[i1]) / relDepth;
+        g1[i1] = gv1 < 0 ? 0 : (gv1 > 1 ? 1 : gv1);
+      }
+      stlSrc = { w: w1, h: h1, f: g1 };
+      stlFacts = p3Facts(mmF, stlCut, bitMM);
+      stlWhich = 'القطعة لوحدها';
+    } else if (P3.field && P3.field.w && P3.field.data && P3.field.thickness) {
       stlCut = p3CutRelief(P3.field, bitMM);
       stlPx = P3.field.px || 0.2;
       var w0 = P3.field.w, h0 = P3.field.h, g0 = new Float32Array(w0 * h0), i0;
@@ -13822,6 +13898,7 @@ return restoreContour(c);
       }
       stlSrc = { w: w0, h: h0, f: g0 };
       stlFacts = p3Facts(P3.field, stlCut, bitMM);
+      stlWhich = 'اللوح كله';
     } else {
       /* no preview built yet: derive the millimetre surface from the field the picture
          produced, then close it the same way */
@@ -13840,6 +13917,7 @@ return restoreContour(c);
       }
       stlSrc = { w: w1, h: h1, f: g1 };
       stlFacts = p3Facts(mmField, stlCut, bitMM);
+      stlWhich = 'القطعة لوحدها';
     }
     window.__stlFacts = stlFacts;
     var out = CNCEngine.buildSTL({ field: stlSrc, pxMM: stlPx,
@@ -13849,6 +13927,7 @@ return restoreContour(c);
     $('editHint').textContent = 'STL: ' + out.triangles.toLocaleString('en-US') + ' مثلث · ' +
       fmt(out.sizeMM[0], 1) + ' × ' + fmt(out.sizeMM[1], 1) + ' مم · عمق ' + fmt(out.depthMM, 1) +
       ' مم · القاعدة عند Z 0 والسطح على ' + fmt(thick, 1) + ' مم · ' + Math.round(performance.now() - t0) + ' م.ث' +
+      (stlWhich ? (' · ' + stlWhich) : '') +
       (stlFacts ? (' · نفس سطح المعاينة: أعمق نقطة ' + fmt(stlFacts.deepest, 2) + ' مم، أشد ميل ' +
         fmt(stlFacts.steepDeg, 1) + '°، ' + stlFacts.pockets + ' جيب أضيق من بنطة ' + fmt(bitMM, 2) + ' مم') : '');
   });
@@ -14087,6 +14166,165 @@ return restoreContour(c);
     return { cut: ero, data: mask, mask: mask, count: count, areaMM2: count * px * px,
              bit: bit, worst: worst, kernel: 2 * k + 1 };
   }
+  /* ---------- the piece as the machine leaves it, for a cut ----------
+     A 3 mm bit cannot follow a sharp inner corner: it leaves its radius there, and a slot
+     narrower than the bit is not cut at all, it is taken out. The machined piece is the
+     drawing eroded by the bit's radius and grown back (an opening), and what the opening
+     does not cover is material that comes off the machine without being in the drawing.
+     The drawing itself is never touched: this is a view of what the machine will do. */
+  function p3Filter(src, w, h, k, horiz, isMax) {
+    var out = new Uint8Array(w * h), x, y, d;
+    if (horiz) {
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        var best = src[y * w + x];
+        for (d = -k; d <= k; d++) {
+          var xx = x + d; if (xx < 0 || xx >= w) continue;
+          var v = src[y * w + xx];
+          if (isMax ? (v > best) : (v < best)) best = v;
+        }
+        out[y * w + x] = best;
+      }
+    } else {
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        var best2 = src[y * w + x];
+        for (d = -k; d <= k; d++) {
+          var yy = y + d; if (yy < 0 || yy >= h) continue;
+          var v2 = src[yy * w + x];
+          if (isMax ? (v2 > best2) : (v2 < best2)) best2 = v2;
+        }
+        out[y * w + x] = best2;
+      }
+    }
+    return out;
+  }
+  /* distance from every cell to the nearest cell that is zero, in millimetres */
+  function p3DistField(mask, w, h, px) {
+    var d = new Float32Array(w * h), INF = 1e9, i, x, y, a = px, b = px * Math.SQRT2;
+    for (i = 0; i < w * h; i++) d[i] = mask[i] ? INF : 0;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = y * w + x; if (!d[i]) continue;
+      var m = d[i];
+      if (x > 0) m = Math.min(m, d[i - 1] + a);
+      if (y > 0) m = Math.min(m, d[i - w] + a);
+      if (x > 0 && y > 0) m = Math.min(m, d[i - w - 1] + b);
+      if (x < w - 1 && y > 0) m = Math.min(m, d[i - w + 1] + b);
+      d[i] = m;
+    }
+    for (y = h - 1; y >= 0; y--) for (x = w - 1; x >= 0; x--) {
+      i = y * w + x; if (!d[i]) continue;
+      var m2 = d[i];
+      if (x < w - 1) m2 = Math.min(m2, d[i + 1] + a);
+      if (y < h - 1) m2 = Math.min(m2, d[i + w] + a);
+      if (x < w - 1 && y < h - 1) m2 = Math.min(m2, d[i + w + 1] + b);
+      if (x > 0 && y < h - 1) m2 = Math.min(m2, d[i + w - 1] + b);
+      d[i] = m2;
+    }
+    return d;
+  }
+  function p3CutPreview(field, bit) {
+    var w = field.w, h = field.h, px = field.px || 0.1, thick = field.thickness || 1, i, x, y;
+    var k = Math.max(1, Math.round((bit / 2) / px));
+    /* In a cut the field is the board with the kerf cut to zero along the drawing, so the
+       piece is the material the kerf closes off from the outside. Flood the outside over
+       the material and what the flood never reaches is the piece — no second rasteriser,
+       and the piece is exactly what the file says it is. */
+    var src = new Uint8Array(w * h), out = new Uint8Array(w * h), q = [];
+    for (i = 0; i < w * h; i++) src[i] = field.data[i] > thick * 0.5 ? 1 : 0;
+    for (i = 0; i < w; i++) { if (src[i]) { out[i] = 1; q.push(i); } if (src[(h - 1) * w + i]) { out[(h - 1) * w + i] = 1; q.push((h - 1) * w + i); } }
+    for (i = 0; i < h; i++) { if (src[i * w]) { out[i * w] = 1; q.push(i * w); } if (src[i * w + w - 1]) { out[i * w + w - 1] = 1; q.push(i * w + w - 1); } }
+    while (q.length) {
+      var j0 = q.pop(), jx0 = j0 % w, jy0 = (j0 - jx0) / w;
+      for (var oy0 = -1; oy0 <= 1; oy0++) for (var ox0 = -1; ox0 <= 1; ox0++) {
+        var nx0 = jx0 + ox0, ny0 = jy0 + oy0;
+        if (nx0 < 0 || ny0 < 0 || nx0 >= w || ny0 >= h) continue;
+        var k0 = ny0 * w + nx0;
+        if (src[k0] && !out[k0]) { out[k0] = 1; q.push(k0); }
+      }
+    }
+    for (i = 0; i < w * h; i++) src[i] = (src[i] && !out[i]) ? 1 : 0;
+    /* a bit is round, not square: the opening has to be by a DISC, or an axis-aligned
+       inner corner would come out square and the preview would promise a corner the
+       machine cannot make. Two distance transforms do it exactly and in one pass each. */
+    var r = bit / 2;
+    var dIn = p3DistField(src, w, h, px), op = new Uint8Array(w * h), j1;
+    /* The opening is decided exactly, not by growing a binary set: a cell belongs to the
+       machined piece when SOME disc of radius r that fits inside the piece covers it.
+       Only the band within r of the edge can fail, so the search runs there and the cost
+       stays small. A corner the bit cannot follow falls out of it with no tolerance band
+       to swallow it — that band is what made the first version report zero corners. */
+    var kk = Math.ceil(r / px) + 1;
+    for (var yy1 = 0; yy1 < h; yy1++) for (var xx1 = 0; xx1 < w; xx1++) {
+      j1 = yy1 * w + xx1;
+      if (!src[j1]) continue;
+      if (dIn[j1] >= r) { op[j1] = 1; continue; }
+      var cov = 0;
+      for (var cy1 = -kk; cy1 <= kk && !cov; cy1++) {
+        var ny1 = yy1 + cy1; if (ny1 < 0 || ny1 >= h) continue;
+        for (var cx1 = -kk; cx1 <= kk; cx1++) {
+          var nx1 = xx1 + cx1; if (nx1 < 0 || nx1 >= w) continue;
+          if (cx1 * cx1 + cy1 * cy1 > kk * kk) continue;
+          var c1 = ny1 * w + nx1;
+          if (dIn[c1] >= r && (cx1 * cx1 + cy1 * cy1) * px * px <= r * r) { cov = 1; break; }
+        }
+      }
+      op[j1] = cov;
+    }
+    var lost = new Uint8Array(w * h), count = 0, data = new Float32Array(w * h);
+    for (i = 0; i < w * h; i++) {
+      data[i] = op[i] ? 0 : thick;          /* the machined piece, cut away */
+      if (src[i] && !op[i]) { lost[i] = 255; count++; }
+    }
+    /* how deep into the drawing each lost cell is: the deepest one is the worst corner */
+    var dep = new Float32Array(w * h), INF = 1e9, a = px, b2 = px * Math.SQRT2;
+    for (i = 0; i < w * h; i++) dep[i] = lost[i] ? INF : 0;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = y * w + x; if (!dep[i]) continue;
+      var m = dep[i];
+      if (x > 0) m = Math.min(m, dep[i - 1] + a);
+      if (y > 0) m = Math.min(m, dep[i - w] + a);
+      if (x > 0 && y > 0) m = Math.min(m, dep[i - w - 1] + b2);
+      if (x < w - 1 && y > 0) m = Math.min(m, dep[i - w + 1] + b2);
+      dep[i] = m;
+    }
+    for (y = h - 1; y >= 0; y--) for (x = w - 1; x >= 0; x--) {
+      i = y * w + x; if (!dep[i]) continue;
+      var m2 = dep[i];
+      if (x < w - 1) m2 = Math.min(m2, dep[i + 1] + a);
+      if (y < h - 1) m2 = Math.min(m2, dep[i + w] + a);
+      if (x < w - 1 && y < h - 1) m2 = Math.min(m2, dep[i + w + 1] + b2);
+      if (x > 0 && y < h - 1) m2 = Math.min(m2, dep[i + w - 1] + b2);
+      dep[i] = m2;
+    }
+    /* the lost places, split into corners the bit rounds and places it cannot enter */
+    var seen = new Uint8Array(w * h), corners = 0, unreach = 0, worst = 0, stack = [];
+    for (i = 0; i < w * h; i++) {
+      if (!lost[i] || seen[i]) continue;
+      stack.length = 0; stack.push(i); seen[i] = 1;
+      var cells = 0, deep = 0;
+      while (stack.length) {
+        var j = stack.pop(); cells++;
+        if (dep[j] > deep) deep = dep[j];
+        var jx = j % w, jy = (j - jx) / w;
+        for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+          var nx = jx + ox, ny = jy + oy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          var k2 = ny * w + nx;
+          if (lost[k2] && !seen[k2]) { seen[k2] = 1; stack.push(k2); }
+        }
+      }
+      if (cells < 4) continue;      /* a one-pixel sliver at a square corner is the grid, not the bit */
+      /* a corner the bit rounds loses at most r(1 - 1/√2) ≈ 0.29 r; a slot narrower than
+         the bit is lost to a depth of its own half width, so it goes past 0.4 of the bit */
+      if (deep > bit * 0.4) unreach++; else corners++;
+      if (deep > worst) worst = deep;
+    }
+    var pc = 0, oc = 0, jj;
+    for (jj = 0; jj < w * h; jj++) { if (src[jj]) pc++; if (op[jj]) oc++; }
+    return { cut: data, data: lost, mask: lost, count: count, areaMM2: count * px * px,
+             bit: bit, corners: corners, unreach: unreach, worst: worst, kernel: 2 * k + 1,
+             pieceCells: pc, opCells: oc };
+  }
+  window.__cutPreview = p3CutPreview;
   /* the numbers he needs before he spends an hour cutting, all read from the surface the
      bit leaves: the deepest point, the steepest wall, and every pocket the bit cannot get
      into, counted and measured */
@@ -14377,9 +14615,17 @@ return restoreContour(c);
   function p3FactsShow() {
     var el = $('p3facts'), fa = P3.facts;
     if (!el) return;
-    if (!fa || (P3.field && P3.field.mode === 'cut')) { el.hidden = true; return; }
+    if (!fa) { el.hidden = true; return; }
     el.hidden = false;
     var bits = [];
+    if (P3.field && P3.field.mode === 'cut') {
+      bits.push('<span class="f"><b>أركان هتطلع مدوّرة</b> ' + fa.corners + ' ركن' +
+        ' <span class="at">خسارة ' + fmt(fa.cutArea, 1) + ' مم²</span></span>');
+      bits.push('<span class="f"><b>أماكن البنطة مش هتدخلها</b> ' + fa.pockets + ' مكان' +
+        ' <span class="at">أعمق خسارة ' + fmt(fa.cutDrop, 2) + ' مم</span></span>');
+      el.innerHTML = bits.join('');
+      return;
+    }
     bits.push('<span class="f"><b>أعمق نقطة</b> ' + fmt(fa.deepest, 2) + ' مم' +
       ' <span class="at">X ' + fmt(fa.at[0], 0) + ' · Y ' + fmt(fa.at[1], 0) + '</span></span>');
     bits.push('<span class="f"><b>أشد ميل</b> ' + fmt(fa.steepDeg, 1) + '°' +
@@ -14410,7 +14656,16 @@ return restoreContour(c);
     setTimeout(function () {
       var t0 = performance.now();
       try {
-        var whole = doc.objects.length > 1;
+        /* the preview follows the piece he is working on, not the whole sheet: a 240 × 160
+           piece on a 1350 × 3000 board was being rasterised at 1.2 mm a pixel, which is
+           coarser than the bit and hides the very corners he needs to see. The sheet is
+           shown only when the piece IS the sheet. */
+        var whole = doc.objects.length > 1 && (function () {
+          try {
+            var eo = extentOf(activeObj() || { result: result });
+            return Math.abs((eo[2] - eo[0]) - doc.board.w) < 1 && Math.abs((eo[3] - eo[1]) - doc.board.h) < 1;
+          } catch (e) { return false; }
+        })();
         /* build the preview from the exported file, not from the session: export, read it
            back, and shape the board from what the reader got. Then what he is looking at
            is what ArtCAM will open, and a fault in the writer shows up in the picture
@@ -14462,16 +14717,24 @@ return restoreContour(c);
            so every cell near it would light up and the warning would mean nothing */
         try {
           var bitMM = parseFloat($('bit').value) || 3;
-          P3.unreach = (mode === 'cut') ? null
+          /* a cut is shown as the machined piece too: the bit's radius in every inner
+             corner, and a slot narrower than the bit taken out altogether */
+          P3.unreach = (mode === 'cut') ? p3CutPreview(f, bitMM)
             : (mode === 'relief' ? p3CutRelief(f, bitMM) : p3Unreachable(f, bitMM));
         } catch (e) { P3.unreach = null; }
         window.__unreach = P3.unreach;
         /* what the preview shows: the surface the bit leaves, not the one he asked for */
-        P3.cut = (mode === 'relief' && P3.unreach && P3.unreach.cut) ? P3.unreach : null;
+        P3.cut = ((mode === 'relief' || mode === 'cut') && P3.unreach && P3.unreach.cut) ? P3.unreach : null;
         P3.view = P3.cut
           ? { w: f.w, h: f.h, px: f.px, thickness: f.thickness, data: P3.cut.cut, f: f.f }
           : f;
-        try { P3.facts = p3Facts(f, P3.cut, parseFloat($('bit').value) || 3); } catch (e) { P3.facts = null; }
+        try {
+          var bmm = parseFloat($('bit').value) || 3;
+          P3.facts = (mode === 'cut' && P3.unreach)
+            ? { cutMode: true, corners: P3.unreach.corners, pockets: P3.unreach.unreach,
+                cutArea: P3.unreach.areaMM2, cutDrop: P3.unreach.worst, kernel: P3.unreach.kernel }
+            : p3Facts(f, P3.cut, bmm);
+        } catch (e) { P3.facts = null; }
         if (P3.gl) {
           p3Upload(P3.view); p3UploadUnreachable();
           p3BitInit(); p3BitBuild(P3.view, parseFloat($('bit').value) || 3);
