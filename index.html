@@ -868,6 +868,7 @@
           <input id="joinTol" type="number" step="0.1" min="0.01" value="0.2" title="سماحية الوصل بالمليمتر">
           <span class="ob-lbl">مم</span>
           <button class="mini" id="joinAll">اوصل واقفل</button>
+          <button class="mini" id="explodeSel">تفكيك</button>
           <span class="hintline" id="joinInfo"></span>
         </div>
       </div>
@@ -5545,7 +5546,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='21b309e263e564d2';</script>
+<script>window.__BUILD='4ed5b1237876cd12';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -14069,12 +14070,35 @@ return restoreContour(c);
      by more than the tolerance, so the gap closes instead of the shape moving. A
      contour whose own two ends are that close gets closed. Each stitched contour
      keeps its own layer; the one that gives up its place disappears. */
-  function joinAll(tol) {
+  /* the closest two open ends that the tolerance cannot bridge, so a refusal can name
+     them instead of saying "nothing joined" */
+  function closestOpenPair(ends, dead) {
+    var best = null, i, j, a, b, d;
+    for (i = 0; i < ends.length; i++) {
+      a = ends[i];
+      if (dead[a.ci] === 1) continue;
+      for (j = i + 1; j < ends.length; j++) {
+        b = ends[j];
+        if (dead[b.ci] === 1 || b.ci === a.ci) continue;
+        d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!best || d < best.d) best = { a: a, b: b, d: d };
+      }
+    }
+    return best;
+  }
+  function endPairText(pr, T) {
+    if (!pr) return '';
+    return 'أقرب طرفين عند X ' + fmt(pr.a.x, 1) + ' · Y ' + fmt(pr.a.y, 1) + ' و X ' + fmt(pr.b.x, 1) +
+      ' · Y ' + fmt(pr.b.y, 1) + ' بعاد ' + fmt(pr.d, 2) + ' مم، والسماحية ' + fmt(T, 2) + ' مم.';
+  }
+  function joinAll(tol, scopeSet) {
     if (!result || !result.contours || result.contours.length < 1) { if ($('joinInfo')) $('joinInfo').textContent = 'مفيش خطوط.'; return false; }
     var cs = result.contours, T = Math.abs(parseFloat(tol) || 0.2);
-    var ends = [], i, j;
+    var ends = [], i, j, scoped = {};
     cs.forEach(function (c, ci) {
+      if (scopeSet && !scopeSet[ci]) return;
       if (c.closed !== false) return;
+      scoped[ci] = 1;
       var p = c.pts, n = p.length / 2;
       if (n < 2) return;
       ends.push({ ci: ci, end: 0, x: p[0], y: p[1] });
@@ -14161,7 +14185,10 @@ return restoreContour(c);
     var crossNote = crossN ? (' · ' + crossN + ' طرف قريب من طبقة تانية وما اتوصلش، الطبقات مختلفة') : '';
     if (!changed) {
       undoStack.pop(); updBtns();     /* nothing moved: no undo step for a refusal */
-      var none = 'مفيش أطراف جوه ' + fmt(T, 2) + ' مم — مفيش حاجة اتوصلت.' + crossNote;
+      var prNone = closestOpenPair(ends, dead);
+      var none = (prNone
+        ? 'مرفوض: مفيش طرفين جوه السماحية. ' + endPairText(prNone, T)
+        : 'مفيش أطراف مفتوحة جوه السماحية ' + fmt(T, 2) + ' مم — مفيش حاجة اتوصلت.') + crossNote;
       if ($('joinInfo')) $('joinInfo').textContent = none;
       $('editHint').textContent = none;
       return false;
@@ -14174,6 +14201,7 @@ return restoreContour(c);
     var closedNow = 0;
     keep.forEach(function (c) {
       if (c.closed !== false) return;
+      if (scopeSet && !scoped[keep.indexOf(c)]) return;
       var p = c.pts, n = p.length / 2;
       if (n < 3) return;
       if (Math.hypot(p[0] - p[(n - 1) * 2], p[1] - p[(n - 1) * 2 + 1]) <= T) {
@@ -14182,16 +14210,81 @@ return restoreContour(c);
         closedNow++;
       }
     });
-    var openLeft = 0;
-    keep.forEach(function (c) { if (c.closed === false) openLeft++; });
+    var openLeft = 0, openEnds = [];
+    keep.forEach(function (c) {
+      if (c.closed !== false) return;
+      openLeft++;
+      var pp = c.pts, nn = pp.length / 2;
+      if (nn >= 2) {
+        openEnds.push({ x: pp[0], y: pp[1], ci: keep.indexOf(c), end: 0 });
+        openEnds.push({ x: pp[(nn - 1) * 2], y: pp[(nn - 1) * 2 + 1], ci: keep.indexOf(c), end: 1 });
+      }
+    });
+    /* what is still open gets named the same way a refusal is: the two ends that are
+       nearest each other and still too far apart are the gap he has to look at */
+    var gapPair = null;
+    for (var oi = 0; oi < openEnds.length; oi++) {
+      for (var oj = oi + 1; oj < openEnds.length; oj++) {
+        var ea = openEnds[oi], eb = openEnds[oj];
+        if (ea.ci === eb.ci && ea.end === eb.end) continue;
+        var gd = Math.hypot(ea.x - eb.x, ea.y - eb.y);
+        if (!gapPair || gd < gapPair.d) gapPair = { a: ea, b: eb, d: gd };
+      }
+    }
     sel = -1; selNode = -1;
     if (result.contours.length) geomRefresh(result.contours[0]);
     refresh(); showSel(); render();
-    var msg = 'اتوصل ' + joins + ' طرف واتقفل ' + (closedCount + closedNow) + ' خط — فاضل ' + openLeft + ' خط مفتوح.' + crossNote;
+    var msg = 'اتوصل ' + joins + ' طرف واتقفل ' + (closedCount + closedNow) + ' خط — فاضل ' + openLeft + ' خط مفتوح.' + crossNote +
+      (gapPair && gapPair.d > T ? ' أوسع فتحة: ' + endPairText(gapPair, T) : '');
     if ($('joinInfo')) $('joinInfo').textContent = msg;
     $('editHint').textContent = msg + ' Ctrl+Z يرجّع.';
     return true;
   }
+  /* ---------- تفكيك: a piece or a polyline becomes its own segments ----------
+     An imported drawing arrives as a contour the importer guessed at; the fix for a
+     wrong guess is to break it into the lines it is actually made of, then join the
+     ones that belong together. Each segment keeps its layer, and an arc segment keeps
+     its bulge, so exploding a filleted corner does not turn the arc into a chord. */
+  function explodeSel() {
+    var say = function (t) { if ($('joinInfo')) $('joinInfo').textContent = t; $('editHint').textContent = t; };
+    if (!result || !result.contours || !result.contours.length) { say('مفيش شكل يتفكك.'); return false; }
+    var scope = selList();
+    var all = !scope.length;
+    if (all) scope = result.contours.map(function (_, i) { return i; });
+    var out = [], nseg = 0, k, i;
+    pushUndo();
+    result.contours.forEach(function (c, ci) {
+      if (scope.indexOf(ci) < 0) { out.push(c); return; }
+      var P = [], B = null;
+      if (c.segs && c.segs.length > 2) {
+        c.segs.forEach(function (sg) { P.push([sg.x, sg.y]); });
+        B = c.segs.map(function (sg) { return sg.b || 0; });
+      } else {
+        P = openPts(c).P;
+      }
+      var n = P.length, closed = c.closed !== false, last = closed ? n : n - 1;
+      if (n < 2 || last < 1) { out.push(c); return; }
+      for (k = 0; k < last; k++) {
+        var a = P[k], b = P[(k + 1) % n];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-9) continue;
+        var seg = { pts: [a[0], a[1], b[0], b[1]], closed: false, layer: c.layer };
+        if (B) seg.segs = [{ x: a[0], y: a[1], b: B[k] || 0 }, { x: b[0], y: b[1], b: 0 }];
+        seg.stats = CNCEngine.polyStats(seg.pts, false);
+        out.push(seg); nseg++;
+      }
+    });
+    if (!nseg) { undoStack.pop(); updBtns(); say('مفيش حاجة اتفككت.'); return false; }
+    result.contours = out;
+    result.points = out.reduce(function (a, x) { return a + (x.stats ? x.stats.n : 0); }, 0);
+    sel = -1; selNode = -1; selAll = false; selSet.length = 0;
+    if (typeof idxInvalidate === 'function') idxInvalidate();
+    if (typeof computeDiag === 'function') computeDiag();
+    refresh(); showSel(); render();
+    say('اتفكك ' + nseg + ' جزء' + (all ? ' من كل الشكل' : ' من ' + scope.length + ' شكل مختار') +
+        ' — كل جزء على طبقته. Ctrl+Z يرجّع.');
+    return true;
+  }
+  window.__explode = function () { return explodeSel(); };
   /* ---------- remove duplicate vectors ----------
      Two contours are duplicates when their points match to 0.001 mm, in the same
      layer, whichever way round they run and wherever the list starts. Repeated
@@ -15222,7 +15315,14 @@ return restoreContour(c);
   window.__fitCurves = function (t) { return fitCurves(t); };
   window.__removeDuplicates = function () { return removeDuplicates(); };
   window.__joinAll = function (t) { return joinAll(t); };
-  if ($('joinAll')) $('joinAll').addEventListener('click', function () { joinAll($('joinTol') ? $('joinTol').value : 0.2); });
+  if ($('joinAll')) $('joinAll').addEventListener('click', function () {
+    /* the selection is the scope when there is one: "join these lines" has to mean these
+       lines, not every open line in the drawing */
+    var sc = selList(), set = null, i;
+    if (sc.length) { set = {}; for (i = 0; i < sc.length; i++) set[sc[i]] = 1; }
+    joinAll($('joinTol') ? $('joinTol').value : 0.2, set);
+  });
+  if ($('explodeSel')) $('explodeSel').addEventListener('click', function () { explodeSel(); });
   if ($('dupBtn')) $('dupBtn').addEventListener('click', function () { removeDuplicates(); });
   if ($('fitBtn')) $('fitBtn').addEventListener('click', function () { fitCurves($('fitTol') ? $('fitTol').value : 0.1); });
   if ($('loopBtn')) $('loopBtn').addEventListener('click', function () { removeSelfLoops(); });
