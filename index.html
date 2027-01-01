@@ -842,6 +842,11 @@
           <input id="zH" type="number" step="1" value="0" title="ارتفاع الشكل بالمليمتر: موجب = نافخ فوق السطح، سالب = حفر جوه الخشب">
           <button class="mini" id="zApply">طبّق</button>
           <button class="mini" id="v3Btn">3D</button>
+          <span class="ttl">تصدير النفخ</span>
+          <input id="ballR" type="number" step="1" value="6" title="قطر بنطة الكرة بالمليمتر (6 أو 8 أو 12)">
+          <button class="mini" id="pngBtn">خريطة PNG</button>
+          <button class="mini" id="stlBtn">STL</button>
+          <button class="mini" id="numBtn">أرقام</button>
           <span class="hintline" id="mvInfo"></span>
           <span class="hintline" id="zInfo"></span>
         </div>
@@ -5577,7 +5582,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='d4178f29d3ba9604';</script>
+<script>window.__BUILD='c292325c7d81020d';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -6917,6 +6922,9 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   if ($('mvApply')) $('mvApply').addEventListener('click', function () { moveByNumbers(); });
   if ($('zApply')) $('zApply').addEventListener('click', function () { setHeightOnSelection(); });
   if ($('v3Btn')) $('v3Btn').addEventListener('click', function () { if (V3.on) v3Close(); else v3Open(); });
+  if ($('pngBtn')) $('pngBtn').addEventListener('click', function () { exportHeightPNG(); });
+  if ($('stlBtn')) $('stlBtn').addEventListener('click', function () { exportSTL(); });
+  if ($('numBtn')) $('numBtn').addEventListener('click', function () { reliefNumbers(); });
   if ($('v3dClose')) $('v3dClose').addEventListener('click', function () { v3Close(); });
   (function () {
     var cv = $('cv3d');
@@ -12251,6 +12259,239 @@ return restoreContour(c);
     }
     return verts;
   }
+  /* ---------- relief export: a 16-bit height map and an STL ----------
+     Both come from the same surface the 3D view draws, so what he sees is what he exports.
+     The PNG is a real 16-bit greyscale file written by hand (stored deflate blocks, no
+     library), because a browser cannot make a 16-bit canvas and an 8-bit map would throw
+     away most of his relief. */
+  function surfEnsure() { if (!SURF) surfBuild(); return SURF; }
+  function surfRange() {
+    var S = surfEnsure(); if (!S) return null;
+    var lo = Infinity, hi = -Infinity, at = null, i;
+    for (i = 0; i < S.z.length; i++) {
+      if (S.z[i] < lo) lo = S.z[i];
+      if (S.z[i] > hi) { hi = S.z[i]; at = [S.x0 + (i % S.nx) * S.step, S.y0 + Math.floor(i / S.nx) * S.step]; }
+    }
+    return { lo: lo, hi: hi, at: at };
+  }
+  function crc32(buf) {
+    var T = crc32.T;
+    if (!T) {
+      T = crc32.T = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        T[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) crc = T[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function adler32(buf) {
+    var a = 1, b = 0;
+    for (var i = 0; i < buf.length; i++) { a = (a + buf[i]) % 65521; b = (b + a) % 65521; }
+    return ((b << 16) | a) >>> 0;
+  }
+  function zlibStore(raw) {
+    var out = [0x78, 0x01], i = 0;
+    while (i < raw.length) {
+      var n = Math.min(65535, raw.length - i);
+      var last = (i + n >= raw.length) ? 1 : 0;
+      out.push(last, n & 255, (n >> 8) & 255, (~n) & 255, ((~n) >> 8) & 255);
+      for (var j = 0; j < n; j++) out.push(raw[i + j]);
+      i += n;
+    }
+    var ad = adler32(raw);
+    out.push((ad >>> 24) & 255, (ad >>> 16) & 255, (ad >>> 8) & 255, ad & 255);
+    return new Uint8Array(out);
+  }
+  function pngChunk(type, data) {
+    var len = data.length, out = new Uint8Array(12 + len);
+    out[0] = (len >>> 24) & 255; out[1] = (len >>> 16) & 255; out[2] = (len >>> 8) & 255; out[3] = len & 255;
+    for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(data, 8);
+    var crc = crc32(out.subarray(4, 8 + len));
+    out[8 + len] = (crc >>> 24) & 255; out[9 + len] = (crc >>> 16) & 255; out[10 + len] = (crc >>> 8) & 255; out[11 + len] = crc & 255;
+    return out;
+  }
+  function downloadBytes(name, bytes, mime) {
+    var blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function exportHeightPNG() {
+    var S = surfEnsure(); if (!S) { $('editHint').textContent = 'مفيش سطح يتصدّر.'; return false; }
+    var R = surfRange(), span = (R.hi - R.lo) || 1;
+    var raw = new Uint8Array(S.ny * (1 + S.nx * 2)), p = 0;
+    for (var iy = 0; iy < S.ny; iy++) {
+      raw[p++] = 0;
+      for (var ix = 0; ix < S.nx; ix++) {
+        var v = Math.round((S.z[iy * S.nx + ix] - R.lo) / span * 65535);
+        raw[p++] = (v >>> 8) & 255; raw[p++] = v & 255;
+      }
+    }
+    var ihdr = new Uint8Array(13);
+    ihdr[0] = (S.nx >>> 24) & 255; ihdr[1] = (S.nx >>> 16) & 255; ihdr[2] = (S.nx >>> 8) & 255; ihdr[3] = S.nx & 255;
+    ihdr[4] = (S.ny >>> 24) & 255; ihdr[5] = (S.ny >>> 16) & 255; ihdr[6] = (S.ny >>> 8) & 255; ihdr[7] = S.ny & 255;
+    ihdr[8] = 16; ihdr[9] = 0; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;   /* 16-bit greyscale */
+    var parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr),
+                 pngChunk('IDAT', zlibStore(raw)), pngChunk('IEND', new Uint8Array(0))];
+    var total = 0; parts.forEach(function (x) { total += x.length; });
+    var all = new Uint8Array(total), off = 0;
+    parts.forEach(function (x) { all.set(x, off); off += x.length; });
+    downloadBytes('relief_height_' + S.nx + 'x' + S.ny + '.png', all, 'image/png');
+    var msg = 'خريطة الارتفاع: ' + S.nx + ' × ' + S.ny + ' بكسل، 16 بت، من ' + fmt(R.lo, 2) + ' إلى ' + fmt(R.hi, 2) +
+      ' مم، وخطوة ' + fmt(S.step, 2) + ' مم.';
+    if ($('zInfo')) $('zInfo').textContent = msg;
+    $('editHint').textContent = msg;
+    return true;
+  }
+  function exportSTL() {
+    var S = surfEnsure(); if (!S) return false;
+    var tris = (S.nx - 1) * (S.ny - 1) * 2, out = new DataView(new ArrayBuffer(84 + tris * 50));
+    var hdr = 'relief ' + S.nx + 'x' + S.ny + ' step ' + S.step + 'mm';
+    for (var i = 0; i < Math.min(79, hdr.length); i++) out.setUint8(i, hdr.charCodeAt(i));
+    out.setUint32(80, tris, true);
+    var p = 84;
+    function put(a, b, c) {
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      out.setFloat32(p, nx, true); out.setFloat32(p + 4, ny, true); out.setFloat32(p + 8, nz, true);
+      var pts = [a, b, c];
+      for (var i2 = 0; i2 < 3; i2++) {
+        out.setFloat32(p + 12 + i2 * 12, pts[i2][0], true);
+        out.setFloat32(p + 16 + i2 * 12, pts[i2][1], true);
+        out.setFloat32(p + 20 + i2 * 12, pts[i2][2], true);
+      }
+      out.setUint16(p + 48, 0, true);
+      p += 50;
+    }
+    function P(ix, iy) { return [S.x0 + ix * S.step, S.z[iy * S.nx + ix], S.y0 + iy * S.step]; }
+    for (var iy = 0; iy + 1 < S.ny; iy++) {
+      for (var ix = 0; ix + 1 < S.nx; ix++) {
+        var p00 = P(ix, iy), p10 = P(ix + 1, iy), p01 = P(ix, iy + 1), p11 = P(ix + 1, iy + 1);
+        put(p00, p10, p11); put(p00, p11, p01);
+      }
+    }
+    downloadBytes('relief.stl', new Uint8Array(out.buffer), 'model/stl');
+    var msg = 'STL: ' + tris.toLocaleString('en-US') + ' مثلث، ' + (Math.round((84 + tris * 50) / 1024)) + ' كيلوبايت.';
+    if ($('zInfo')) $('zInfo').textContent = msg;
+    $('editHint').textContent = msg;
+    return true;
+  }
+  /* the two numbers he needs before a file leaves: the highest point, and the tightest
+     valley against the ball nose he actually owns */
+  function reliefNumbers() {
+    var S = surfEnsure(); if (!S) return null;
+    var R = surfRange();
+    var ball = parseFloat($('ballR') ? $('ballR').value : '');
+    var D = isFinite(ball) && ball > 0 ? ball : 6;          /* the diameter he types, default his smallest */
+    var Rad = D / 2;
+    /* the tightest valley: the closest two cut lines get to each other, which is the
+       opening the ball has to pass through */
+    var segs = [], i, j;
+    doc.objects.forEach(function (o) {
+      if (o.visible === false || !o.result || !o.result.contours) return;
+      o.result.contours.forEach(function (c, ci) {
+        if (!layerVisible(c.layer) || !(effH(c) < 0)) return;
+        var n = c.pts.length / 2, closed = c.closed !== false;
+        for (var k = 0; k + 1 < n + (closed ? 1 : 0); k++) {
+          var a = objPoint(o, c.pts[k * 2], c.pts[k * 2 + 1]);
+          var b2 = objPoint(o, c.pts[((k + 1) % n) * 2], c.pts[((k + 1) % n) * 2 + 1]);
+          segs.push({ a: a, b: b2, ci: ci, k: k, n: n, oid: o.id });
+        }
+      });
+    });
+    function ptSeg(px, py, ax, ay, bx, by) {
+      if (!isFinite(px) || !isFinite(py) || !isFinite(ax) || !isFinite(ay) || !isFinite(bx) || !isFinite(by)) return Infinity;
+      var vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy;
+      var t = L > 0 ? ((px - ax) * vx + (py - ay) * vy) / L : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      return Math.hypot(px - (ax + vx * t), py - (ay + vy * t));
+    }
+    function segDist(p, q) {
+      var d = Infinity, t;
+      t = ptSeg(p.a[0], p.a[1], q.a[0], q.a[1], q.b[0], q.b[1]); if (t < d) d = t;
+      t = ptSeg(p.b[0], p.b[1], q.a[0], q.a[1], q.b[0], q.b[1]); if (t < d) d = t;
+      t = ptSeg(q.a[0], q.a[1], p.a[0], p.a[1], p.b[0], p.b[1]); if (t < d) d = t;
+      t = ptSeg(q.b[0], q.b[1], p.a[0], p.a[1], p.b[0], p.b[1]); if (t < d) d = t;
+      return d;
+    }
+    /* a bucket of 4 mm cells: his drawings have thousands of segments, and a pair loop
+       over all of them would never finish. Two grooves a millimetre apart land in the
+       same cell, so the nearest neighbour is always found. */
+    var best = null, CELL = 4, buckets = {}, keys = [], gaps = [];
+    function bkey(ix, iy) { return ix + ',' + iy; }
+    for (i = 0; i < segs.length; i++) {
+      var sg = segs[i];
+      var ax0 = Math.floor(Math.min(sg.a[0], sg.b[0]) / CELL), ax1 = Math.floor(Math.max(sg.a[0], sg.b[0]) / CELL);
+      var ay0 = Math.floor(Math.min(sg.a[1], sg.b[1]) / CELL), ay1 = Math.floor(Math.max(sg.a[1], sg.b[1]) / CELL);
+      for (var gx = ax0; gx <= ax1; gx++) {
+        for (var gy = ay0; gy <= ay1; gy++) {
+          var kk = bkey(gx, gy);
+          if (!buckets[kk]) { buckets[kk] = []; keys.push(kk); }
+          buckets[kk].push(i);
+        }
+      }
+    }
+    var seen = {};
+    for (var b1 = 0; b1 < keys.length; b1++) {
+      var cell = buckets[keys[b1]];
+      for (var m = 0; m < cell.length; m++) {
+        for (var q = m + 1; q < cell.length; q++) {
+          i = cell[m]; j = cell[q];
+          var pk = i < j ? (i + ':' + j) : (j + ':' + i);
+          if (seen[pk]) continue;
+          seen[pk] = 1;
+          if (segs[i].oid === segs[j].oid && segs[i].ci === segs[j].ci) {
+            var dk = Math.abs(segs[i].k - segs[j].k);
+            if (dk <= 1 || dk === segs[i].n - 1) continue;
+          }
+          var d2 = segDist(segs[i], segs[j]);
+          /* two lines that touch are a join, not a valley: the gap has to be a gap */
+          if (isFinite(d2) && d2 >= 0.05) {
+            if (!best || d2 < best.d) best = { d: d2, a: segs[i], b: segs[j] };
+            if (d2 < 6 && gaps.length < 400000) gaps.push(d2);
+          }
+        }
+      }
+    }
+    /* the tightest valley alone is not the whole story: a hand-drawn leaf has spikes where
+       two curves nearly touch, and one of those would read as "the groove". The count and
+       the median are what tell him how much of his drawing the ball cannot enter. */
+    gaps.sort(function (p2, q2) { return p2 - q2; });
+    var med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : null;
+    var tooNarrow = gaps.filter(function (v) { return v < D; }).length;
+    var out = { hi: R.hi, at: R.at, lo: R.lo, ball: D, width: best ? best.d : null, median: med,
+                narrowCount: tooNarrow, gapCount: gaps.length, where: best ? best.a.a : null, segs: segs.length };
+    var msg;
+    if (!best) {
+      msg = 'أعلى نقطة ' + fmt(R.hi, 2) + ' مم عند X ' + fmt(R.at[0], 1) + ' · Y ' + fmt(R.at[1], 1) +
+        '. مفيش خطوط حفر كفاية لقياس أضيق وادي.';
+    } else {
+      var w = best.d;
+      var fits = (2 * Rad) <= w + 1e-6;
+      var th = (bitAngleDeg() / 2) * Math.PI / 180;
+      var shortfall = Rad * (1 / Math.max(0.01, Math.sin(th)) - 1);
+      msg = 'أعلى نقطة ' + fmt(R.hi, 2) + ' مم عند X ' + fmt(R.at[0], 1) + ' · Y ' + fmt(R.at[1], 1) +
+        '. أضيق وادي ' + fmt(w, 2) + ' مم عند X ' + fmt(best.a.a[0], 1) + ' · Y ' + fmt(best.a.a[1], 1) +
+        (med != null ? (' · الوسيط ' + fmt(med, 2) + ' مم، و' + tooNarrow + ' فتحة من ' + gaps.length + ' أضيق من بنطة ' + fmt(D, 1) + ' مم') : '') +
+        '. بنطة ' + fmt(D, 1) + ' مم: ' +
+        (fits ? ('تدخل أوسعهم، وتسيب ' + fmt(shortfall, 2) + ' مم من قاع V مش مقصوصة.')
+              : ('مش داخلة — أصغر قطر يدخل أضيق وادي ' + fmt(w, 2) + ' مم، وعندك 6 و8 و12.'));
+    }
+    if ($('zInfo')) $('zInfo').textContent = msg;
+    $('editHint').textContent = msg;
+    return out;
+  }
+  window.__exportPNG = function () { return exportHeightPNG(); };
+  window.__exportSTL = function () { return exportSTL(); };
+  window.__reliefNumbers = function () { return reliefNumbers(); };
   window.__surf = function (step) { surfBuild(step); return SURF ? { nx: SURF.nx, ny: SURF.ny, step: SURF.step, angle: SURF.angle, min: Math.min.apply(null, Array.prototype.slice.call(SURF.z, 0, 5000)), max: Math.max.apply(null, Array.prototype.slice.call(SURF.z, 0, 5000)) } : null; };
   window.__surfAt = function (x, y) {
     var S = SURF; if (!S) return null;
