@@ -1391,6 +1391,17 @@
     <label>أقل مسافة <input id="roGap" type="number" step="0.5" value="6" style="width:56px"></label>
     <button class="mini" id="roGo">ارسم</button>
   </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #2a313c;padding-top:8px">
+    <span>ورقة</span>
+    <label>الطول <input id="leLen" type="number" step="10" value="200" style="width:64px" title="طول الورقة من القاعدة للطرف"></label>
+    <label>العرض <input id="leWid" type="number" step="5" value="60" style="width:56px"></label>
+    <label>الفصوص <input id="leLobes" type="number" step="1" value="4" style="width:56px" title="عدد الفصوص على كل جانب"></label>
+    <label>عمق الفص <input id="leDepth" type="number" step="2" value="16" style="width:56px" title="قد إيه الفص بارز برة الساق"></label>
+    <label>التواء الساق° <input id="leCurl" type="number" step="5" value="15" style="width:56px" title="قد إيه الساق بتلتوي"></label>
+    <label>التفاوت % <input id="leJit" type="number" step="5" value="0" style="width:56px" title="0 = منتظمة تمامًا. كبّره يبقى الشكل أقل انتظامًا، زي رسمة اليد"></label>
+    <label>أقل مسافة <input id="leGap" type="number" step="0.5" value="6" style="width:56px"></label>
+    <button class="mini" id="leGo">ارسم</button>
+  </div>
   <div style="font-weight:400;opacity:.8;line-height:1.45">الشكل بيتولد من الأرقام دي، فهو منتظم بطبيعته.
     رسمتك انت فيها عدم انتظام هو اللي بيديها طابع اليد — لو عايز شكلك بالظبط، تتبّع رسمتك أو عدّل النقط بعد التوليد.</div>
 </div>
@@ -5625,7 +5636,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='568d5647bb67d604';</script>
+<script>window.__BUILD='b0816d8cb5a965ef';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -6981,6 +6992,7 @@ var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ba
   });
   if ($('voGo')) $('voGo').addEventListener('click', function () { genVolute(); });
   if ($('roGo')) $('roGo').addEventListener('click', function () { genRosette(); });
+  if ($('leGo')) $('leGo').addEventListener('click', function () { genLeaf(); });
   if ($('voClose')) $('voClose').addEventListener('click', function () { var b2 = $('genPanel'); if (b2) b2.hidden = true; });
   if ($('fxThick')) $('fxThick').addEventListener('click', function () { fixThicken(); });
   if ($('fxDrop')) $('fxDrop').addEventListener('click', function () { fixDrop(); });
@@ -13418,6 +13430,141 @@ return restoreContour(c);
     return true;
   }
   window.__rosette = function () { return genRosette(); };
+
+  /* ---------- ورقة: ساق ملتوية، فصوص على الجانبين، ومقاس تفاوت ----------
+     One way to build any closed ribbon, so the cap rule and the loop order are in one place:
+     a spine, a half-width at each spine point, and a round cap at each end whose radius is
+     half the ribbon arriving at it. The loop is walked piece by piece and each piece's
+     direction is chosen by which end meets the previous point, so it can never jump across
+     an end and touch itself. */
+  function ribbonLoop(spine, halfAt) {
+    var n = spine.length, left = [], right = [], hws = [], i;
+    for (i = 0; i < n; i++) {
+      var a = spine[Math.max(0, i - 1)], b = spine[Math.min(n - 1, i + 1)];
+      var dx = b[0] - a[0], dy = b[1] - a[1], LL = Math.hypot(dx, dy) || 1;
+      var nx = -dy / LL, ny = dx / LL, hw = Math.max(0.05, halfAt(i / (n - 1)));
+      hws.push(hw);
+      left.push([spine[i][0] + nx * hw, spine[i][1] + ny * hw]);
+      right.push([spine[i][0] - nx * hw, spine[i][1] - ny * hw]);
+    }
+    var capAt = function (p, q, r) {
+      var A = Math.atan2(p[1] - q[1], p[0] - q[0]), out = [], k;
+      for (k = 0; k <= 8; k++) {
+        var th = A - Math.PI / 2 + Math.PI * k / 8;
+        out.push([p[0] + Math.cos(th) * r, p[1] + Math.sin(th) * r]);
+      }
+      return out;
+    };
+    var capT = capAt(spine[n - 1], spine[n - 2], capRadius(hws[n - 1] * 2));
+    var capB = capAt(spine[0], spine[1], capRadius(hws[0] * 2));
+    var d2 = function (p, q) { return (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]); };
+    var out2 = [];
+    var pushPt = function (p) {
+      if (out2.length) { var L2 = out2[out2.length - 1]; if (Math.hypot(p[0] - L2[0], p[1] - L2[1]) < 0.02) return; }
+      out2.push(p);
+    };
+    var runPts = function (arr, rev) {
+      var aa = rev ? arr.slice().reverse() : arr;
+      for (var ii = 0; ii < aa.length; ii++) pushPt(aa[ii]);
+    };
+    var sCap = d2(capB[0], right[0]) <= d2(capB[0], left[0]) ? capB : capB.slice().reverse();
+    runPts(sCap, false);
+    var fromBase = sCap[sCap.length - 1];
+    var sideA = d2(fromBase, right[0]) <= d2(fromBase, left[0]) ? right : left;
+    var sideB = (sideA === right) ? left : right;
+    runPts(sideA, false);
+    var sideEnd = sideA[sideA.length - 1];
+    var tCap = d2(capT[0], sideEnd) <= d2(capT[capT.length - 1], sideEnd) ? capT : capT.slice().reverse();
+    runPts(tCap, false);
+    runPts(sideB, true);
+    if (out2.length > 1 && Math.hypot(out2[0][0] - out2[out2.length - 1][0], out2[0][1] - out2[out2.length - 1][1]) < 0.02) out2.pop();
+    return out2;
+  }
+
+  function genLeaf() {
+    var L = parseFloat($('leLen') ? $('leLen').value : '') || 200;
+    var W = parseFloat($('leWid') ? $('leWid').value : '') || 60;
+    var lobes = Math.max(1, parseInt($('leLobes') ? $('leLobes').value : '', 10) || 4);
+    var lobeD = parseFloat($('leDepth') ? $('leDepth').value : '') || 12;
+    var curl = (parseFloat($('leCurl') ? $('leCurl').value : '') || 15) * Math.PI / 180;
+    var jit = Math.max(0, Math.min(45, parseFloat($('leJit') ? $('leJit').value : '') || 0));
+    var gap = parseFloat($('leGap') ? $('leGap').value : '') || 6;
+    if (!(L > 20) || !(W > 4) || !(lobeD > 0) || !(gap > 0)) {
+      $('editHint').textContent = 'اكتب الطول والعرض وعمق الفص وأقل مسافة — كلهم أكبر من صفر.';
+      return false;
+    }
+    if (lobeD * 2 >= W) {
+      $('editHint').textContent = 'عمق الفص ' + fmt(lobeD, 1) + ' مم أكبر من نص عرض الورقة ' + fmt(W / 2, 1) +
+        ' مم، يعنى الفص هيطلع أعمق من الورقة نفسها. يا تقلّل عمق الفص لـ ' + fmt(Math.max(1, W / 2 - 1), 1) +
+        ' مم، يا تكبّر عرض الورقة لـ ' + fmt(lobeD * 2 + 2, 0) + ' مم.';
+      return false;
+    }
+    if (L / lobes < lobeD * 2) {
+      $('editHint').textContent = 'الفصوص ' + lobes + ' على طول ' + fmt(L, 0) + ' مم يعنى كل فص ' + fmt(L / lobes, 1) +
+        ' مم بس، وهو عايز ' + fmt(lobeD * 2, 1) + ' مم. يا تقلّل الفصوص لـ ' + Math.max(1, Math.floor(L / (lobeD * 2))) +
+        '، يا تطوّل الورقة لـ ' + fmt(lobes * lobeD * 2, 0) + ' مم.';
+      return false;
+    }
+    var halfAt = function (u) {
+      /* العرض اللي بيكتبه هو أوسع مكان في الورقة كلها، مش عرض الساق لوحدها،
+         فالفص بياخد من العرض مش بيزوّد عليه */
+      var base = Math.max(0.5, W / 2 - lobeD) * (0.30 + 0.70 * Math.sin(Math.PI * Math.pow(u, 0.65)));
+      return base + lobeD * env(u) * lobe(u);
+    };
+    /* seeded, so the same dial gives the same shape every time he presses ارسم */
+    var seed = Math.round(jit * 1000) + 1, jitAmp = [], jitPh = [], k;
+    var rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (k = 0; k < lobes; k++) {
+      jitAmp.push(1 + (rnd() * 2 - 1) * jit / 100);
+      jitPh.push((rnd() * 2 - 1) * jit / 100 * 0.35);
+    }
+    var lobe = function (u) {
+      var x = u * lobes, best = 0;
+      for (var kk = 0; kk < lobes; kk++) {
+        var s = x - kk - 0.5 - jitPh[kk];
+        if (s > -1 && s < 1) {
+          var v = Math.cos(Math.PI * s);
+          /* the lobe is broad and round on top and the notch between two lobes is narrow,
+             which is what makes it read as a lobe instead of a wave */
+          /* a real lobe is a rounded tooth with a rounded, shallower notch between two of
+             them, not a bead: the floor keeps the notch from cutting back to the spine */
+          best = Math.max(best, (0.30 + 0.70 * Math.pow(Math.max(0, v), 0.8)) * jitAmp[kk]);
+        }
+      }
+      return best;
+    };
+    var env = function (u) { return 1 - Math.pow(u, 6); };
+    var cx = cam ? (view.clientWidth / 2 - cam.tx) / cam.z : 0;
+    var cy = cam ? doc.board.h - (view.clientHeight / 2 - cam.ty) / cam.z : 0;
+    var p0 = [0, 0], p2 = [0, L], p1 = [L * Math.sin(curl) * 0.5, L * 0.5];
+    var spine = [], N = 60, i, t, mt;
+    for (i = 0; i <= N; i++) {
+      t = i / N; mt = 1 - t;
+      spine.push([mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0],
+                  mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1]]);
+    }
+    var loop = ribbonLoop(spine, halfAt);
+    if (!loop || loop.length < 4) { $('editHint').textContent = 'الشكل ده مش بيتقفل — قلّل عمق الفص أو زوّد الطول.'; return false; }
+    pushUndo();
+    ensureResult();
+    var flat = [];
+    loop.forEach(function (q) { flat.push(cx + q[0], cy + q[1]); });
+    var ci = addContour(flat, true);
+    if (result.contours[ci]) result.contours[ci].layer = doc.current;
+    sel = -1; selNode = -1;
+    if (typeof computeDiag === 'function') computeDiag();
+    refresh(); showSel(); render();
+    var widest = 0, wu = 0;
+    for (i = 0; i <= 40; i++) { var ww = halfAt(i / 40) * 2; if (ww > widest) { widest = ww; wu = i / 40; } }
+    var msg = 'ورقة: الطول ' + fmt(L, 0) + ' مم، العرض ' + fmt(W, 0) + ' مم، ' + lobes + ' فص على كل جانب، ' +
+      'عمق الفص ' + fmt(lobeD, 1) + ' مم، أوسع مكان ' + fmt(widest, 1) + ' مم عند ' + fmt(wu * 100, 0) + '% من الطول، ' +
+      'وطرفها دايرة نص قطرها ' + fmt(capRadius(halfAt(1) * 2), 1) + ' مم. ' +
+      (jit > 0 ? 'التفاوت ' + fmt(jit, 0) + '%.' : 'التفاوت صفر، يعنى الشكل منتظم تمامًا — رسمتك انت عدم انتظامها هو طابعها.');
+    if ($('zInfo')) $('zInfo').textContent = msg;
+    $('editHint').textContent = msg;
+    return true;
+  }
+  window.__leaf = function () { return genLeaf(); };
 
   window.__wDbg = function () {
     var data = widthData();
