@@ -790,20 +790,24 @@
       <div class="snappop obpanel" id="xformPop" hidden>
         <div class="row"><label class="ic" title="حرّك (مم)" aria-label="حرّك (مم)"><svg viewBox="0 0 16 16"><path d="M2.6 8h10.8M9.6 4.4L13.4 8l-3.8 3.6"/><path d="M2.6 5.2v5.6"/></svg></label><input id="mvDx" type="number" step="1" value="10" title="المسافة الأفقية بالمليمتر (سالب = شمال)"><input id="mvDy" type="number" step="1" value="0" title="المسافة الرأسية بالمليمتر (سالب = تحت)"><button class="mini ibm" id="mvApply" title="طبّق التحريك" aria-label="طبّق"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2 6.6-7"/></svg></button></div>
         <div class="row"><label class="ic" title="دوّر (درجات)" aria-label="دوّر (درجات)"><svg viewBox="0 0 16 16"><path d="M3.4 11.4a5 5 0 1 1 2.2 2.4"/><path d="M3 9.2v2.6h2.6"/></svg></label><input id="rotDeg" type="number" step="1" value="90" title="الزاوية بالدرجات، موجب = عكس عقارب الساعة"><button class="mini ibm" id="rotPick" title="اختار المحور" aria-label="اختار المحور"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.6"/><path d="M8 1.6v3.2M8 11.2v3.2M1.6 8h3.2M11.2 8h3.2"/></svg></button><button class="mini ibm" id="rotApply" title="دوّر" aria-label="دوّر"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2 6.6-7"/></svg></button></div>
-        <div class="row"><label class="ic" title="ارتفاع Z (مم)" aria-label="ارتفاع Z (مم)"><svg viewBox="0 0 16 16"><path d="M8 13.4V3.2M5.2 6L8 3.2 10.8 6"/><path d="M2.6 13.4h10.8"/></svg></label><input id="zH" type="number" step="1" value="0" title="ارتفاع الشكل بالمليمتر: موجب = نافخ فوق السطح، سالب = حفر جوه الخشب"><button class="mini ibm" id="zApply" title="طبّق الارتفاع" aria-label="طبّق"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2 6.6-7"/></svg></button></div>
+        <div class="row"><label class="ic" title="العمق (مم)" aria-label="العمق (مم)"><svg viewBox="0 0 16 16"><path d="M8 13.4V3.2M5.2 6L8 3.2 10.8 6"/><path d="M2.6 13.4h10.8"/></svg></label><input id="zH" type="number" step="1" min="0" value="0" title="العمق بالمليمتر — رقم موجب، والبرنامج يحفر لجوه من السطح"><button class="mini ibm" id="zApply" title="طبّق الارتفاع" aria-label="طبّق"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2 6.6-7"/></svg></button></div>
         <div class="hintline" id="mvInfo"></div>
         <div class="hintline" id="zInfo"></div>
       </div>
       <div class="snappop obpanel" id="exportPop" hidden>
         <div class="row"><label class="ic" title="DXF" aria-label="DXF"><svg viewBox="0 0 16 16"><path d="M8 2.6v8.8M5.2 8.6L8 11.4l2.8-2.8"/><path d="M2.6 13.4h10.8"/></svg></label><button class="pbtn" id="exDxf">DXF</button></div>
         <div class="row"><label class="ic" title="SVG" aria-label="SVG"><svg viewBox="0 0 16 16"><path d="M3 3h4.4l5.6 5.6-4.4 4.4L3 7.4z"/></svg></label><button class="pbtn" id="exSvg">SVG</button></div>
-        <div class="row"><label class="ic" title="PNG خريطة ارتفاع" aria-label="PNG خريطة ارتفاع"><svg viewBox="0 0 16 16"><rect x="2.6" y="2.6" width="10.8" height="10.8" rx="1"/><path d="M2.6 6.4h10.8M2.6 9.8h10.8M6.2 2.6v10.8M9.8 2.6v10.8"/></svg></label><button class="pbtn" id="pngBtn">PNG — خريطة ارتفاع</button></div>
+        <div class="row"><label class="ic" title="اقلب الخريطة" aria-label="اقلب الخريطة"><svg viewBox="0 0 16 16"><path d="M3 8h10"/><path d="M6.2 4.6L2.8 8l3.4 3.4"/><path d="M9.8 4.6L13.2 8l-3.4 3.4"/></svg></label><label class="chk" title="اقلب الأبيض والأسود في الصورة"><input type="checkbox" id="expInv"> اقلب</label></div>
+        <div class="row"><label class="ic" title="خريطة ارتفاع" aria-label="خريطة ارتفاع"><svg viewBox="0 0 16 16"><rect x="2.6" y="2.6" width="10.8" height="10.8" rx="1"/><path d="M2.6 6.4h10.8M2.6 9.8h10.8M6.2 2.6v10.8M9.8 2.6v10.8"/></svg></label><button class="pbtn" id="pngBtn">PNG — خريطة ارتفاع</button></div>
         <div class="row"><label class="ic" title="STL" aria-label="STL"><svg viewBox="0 0 16 16"><path d="M8 2.4l5.4 3.1v5l-5.4 3.1-5.4-3.1v-5z"/><path d="M2.6 5.5L8 8.6l5.4-3.1M8 8.6v5"/></svg></label><button class="pbtn" id="stlBtn">STL</button></div>
         <div class="row"><label class="ic" title="أرقام المسارات" aria-label="أرقام المسارات"><svg viewBox="0 0 16 16"><path d="M2.6 5.4h3l1.4-1.6h2l1.4 1.6h3v7.2H2.6z"/><path d="M6.6 9h2.8M8 7.6v2.8"/></svg></label><button class="pbtn" id="numBtn">أرقام المسارات</button></div>
         <div class="row"><label class="ic" title="قياس العرض" aria-label="قياس العرض"><svg viewBox="0 0 16 16"><path d="M2.6 5.4v-2h10.8v2M2.6 10.6v2h10.8v-2"/><path d="M8 3.4v9.2"/><path d="M6.2 5.2L8 3.4l1.8 1.8M6.2 10.8L8 12.6l1.8-1.8"/></svg></label><button class="pbtn" id="widBtn">قياس العرض</button></div>
         <div class="psep"></div>
         <div class="row"><label class="ic" title="قطر بنطة الكرة" aria-label="قطر بنطة الكرة"><svg viewBox="0 0 16 16"><path d="M8 2.8a5.2 5.2 0 1 1-5.2 5.2"/><path d="M8 5.4a2.6 2.6 0 1 1-2.6 2.6"/></svg></label><input id="ballR" type="number" step="1" value="6" title="قطر بنطة الكرة بالمليمتر (6 أو 8 أو 12)"><span class="ttl">مم بنطة الكرة</span></div>
         <div class="row"><label class="ic" title="فولوت" aria-label="فولوت"><svg viewBox="0 0 16 16"><path d="M8 13.2a5.2 5.2 0 1 0-4.6-2.8"/><path d="M3 7.2v3.4h3.4"/></svg></label><button class="pbtn" id="genBtn">فولوت (لولب)</button></div>
+        <div class="psep"></div>
+        <div class="snapnote" id="expPol">أبيض = السطح، أسود = أعمق نقطة.</div>
+        <div class="snapnote" id="expRes"></div>
       </div>
       <div class="snappop obpanel" id="gearPop" hidden>
         <div class="row thseg">
@@ -4480,21 +4484,31 @@
     var data = new Float32Array(gw * gh), i;
     for (i = 0; i < data.length; i++) data[i] = thick;
     var mode = o.mode || 'cut', notes = [];
+    /* the depth he set on a shape is the truth; the mode rule is only the fallback.
+       depths[i] is millimetres below the top surface, or null/0 for "use the rule". */
+    var depths = o.depths || null;
+    function depthFor(i) {
+      if (!depths) return null;
+      var d = depths[i];
+      return (typeof d === 'number' && isFinite(d) && d > 0.0001) ? Math.min(d, thick) : null;
+    }
     if (mode === 'engrave') {
       var ang = (o.bitAngle || 120) * Math.PI / 180, tanH = Math.tan(ang / 2);
       var tip = o.tipFlat > 0 ? o.tipFlat : 0.2;
       var maxD = o.depthMM > 0 ? o.depthMM : 3;
       var clamped = 0, carved = 0;
-      contours.forEach(function (c) {
+      contours.forEach(function (c, ci) {
         var pts = c.pts, ws = c.w;
+        var setD = depthFor(ci);
         for (var s2 = 0; s2 + 3 < pts.length; s2 += 2) {
           var w0 = ws ? (ws[s2 / 2] || 0) : (c.widthMM || 2);
           var w1 = ws ? (ws[s2 / 2 + 1] || w0) : w0;
           var w = Math.min(w0, w1);                  // the narrow end governs the depth
           var raw = (w - tip) / (2 * tanH);
           var d = raw > maxD ? maxD : raw;
+          if (setD != null) { d = setD; }             /* his number beats the V rule */
           if (d <= 0.002) continue;
-          if (raw > maxD) clamped++;
+          if (setD == null && raw > maxD) clamped++;
           carved++;
           (function (dd, rr) {
             stampSeg(data, gw, gh, px, pts[s2], pts[s2 + 1], pts[s2 + 2], pts[s2 + 3], rr, function (dist) {
@@ -4508,11 +4522,13 @@
     } else if (mode === 'cut') {
       var kerf = o.bit > 0 ? o.bit : 3;
       var cut = 0;
-      contours.forEach(function (c) {
+      contours.forEach(function (c, ci) {
         if (c.closed === false) return;
+        var setD = depthFor(ci);
+        var tgt = setD == null ? 0 : Math.max(0, thick - setD);   /* set depth = partial cut */
         for (var s3 = 0; s3 + 3 < c.pts.length; s3 += 2) {
           cut++;
-          stampSeg(data, gw, gh, px, c.pts[s3], c.pts[s3 + 1], c.pts[s3 + 2], c.pts[s3 + 3], kerf / 2, function () { return 0; });
+          stampSeg(data, gw, gh, px, c.pts[s3], c.pts[s3 + 1], c.pts[s3 + 2], c.pts[s3 + 3], kerf / 2, function () { return tgt; });
         }
       });
       notes.push('القطع: شق البنطة (' + kerf + ' مم) بيوصل لتحت خالص، فالقطعة بتنفصل عن اللوح زي ما هيحصل على الماكينة.');
@@ -5918,7 +5934,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='4ad2657c74d55133';</script>
+<script>window.__BUILD='4da85aa5bbc7bb8f';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -8271,6 +8287,23 @@ return restoreContour(c);
       (w && h ? (fits ? '  ·  التصميم داخل الماكينة' : '  ·  التصميم أكبر من الماكينة') : ''));
     window.__board = b;
   }
+  /* a drawn shape has no source picture to re-process, so switching the mode used to
+     leave the old result in place: he picked نقش and the 3D view and the height map went
+     on cutting straight through the piece. The result carries the mode, so the mode has
+     to be written onto it and the cached surfaces dropped. */
+  function applyModeToDrawn() {
+    if (!doc.objects || !doc.objects.length) return false;
+    var m = modeOf(), changed = false;
+    doc.objects.forEach(function (o) {
+      if (o.result && o.result.mode !== m) { o.result.mode = m; changed = true; }
+    });
+    if (!changed) return false;
+    SURF = null; surfxReset();
+    try { refresh(); } catch (e) { }
+    try { if ($('p3prog') && !$('p3').hidden) p3Build(); } catch (e) { }
+    return true;
+  }
+  window.__applyModeToDrawn = applyModeToDrawn;
   function updateModeUI() {
     var m = modeOf();
     var labs = $('modes').getElementsByTagName('label');
@@ -9126,10 +9159,28 @@ return restoreContour(c);
     $('editHint').textContent = 'لوح جديد — استورد رسمة أو ارسم.';
   }
   function selectAll() {
-    if (!result || !result.contours || !result.contours.length) return;
-    selAll = true; sel = -1;
-    $('editHint').textContent = 'اتحدد كل الخطوط (' + result.contours.length + ') — الحذف أو النسخ هيشتغل عليهم كلهم.';
-    render();
+    /* everything he can actually work on: every visible, unlocked piece and every line in
+       it. Hidden and locked pieces stay out, because selecting what he cannot touch makes
+       the next click a surprise, and open lines count the same as closed ones. */
+    var nObj = 0, nCon = 0, skipped = 0;
+    selIds.length = 0; selSet.length = 0; sel = -1;
+    doc.objects.forEach(function (o) {
+      var has = !!(o.result && o.result.contours && o.result.contours.length);
+      if (o.visible === false || o.locked) { if (has) skipped++; return; }
+      if (!has) return;
+      selIds.push(o.id); nObj++; nCon += o.result.contours.length;
+    });
+    if (!selIds.length) { selAll = false; $('editHint').textContent = 'مفيش حاجة ظاهرة ومفتوحة تختار.'; return; }
+    doc.activeId = selIds[selIds.length - 1];
+    var aoS = activeObj();
+    if (aoS && aoS.result) { result = aoS.result; if (typeof idxInvalidate === 'function') idxInvalidate(); }
+    selAll = (nObj === 1);
+    if (typeof updateObjList === 'function') updateObjList();
+    if (typeof updateProps === 'function') updateProps();
+    if (typeof showSel === 'function') showSel();
+    render(); if (typeof overlayNow === 'function') overlayNow();
+    $('editHint').textContent = 'اتختار ' + nObj + ' عنصر (' + nCon + ' شكل)' +
+      (skipped ? ' — ' + skipped + ' مخفي أو مقفول اتساب برا' : '') + '. Delete يمسحهم في خطوة واحدة.';
   }
   /* ---------- the clipboard ----------
      Copy takes what is selected: the lines picked inside a piece, the whole piece, or
@@ -11379,7 +11430,7 @@ return restoreContour(c);
     if (typeof sizeFillInputs === 'function') { try { sizeFillInputs(); } catch (e2) { } }
     var box = $('selPanel');
     var cnt = $('selCount');
-    if (cnt && selSet.length > 1) cnt.textContent = selSet.length + ' عنصر';
+    if (cnt) cnt.textContent = selIds.length > 1 ? (selIds.length + ' عنصر') : (selSet.length > 1 ? (selSet.length + ' عنصر') : '');
     if ($('alignRow')) $('alignRow').hidden = !(selSet.length > 1 || selAll || selIds.length > 1);
     if ($('arrangeRow')) $('arrangeRow').hidden = !(selSet.length > 1 || selAll || selIds.length >= 1);
     if ($('dtabSel')) $('dtabSel').textContent = selIds.length > 1 ? String(selIds.length) : (selSet.length > 1 ? String(selSet.length) : '');
@@ -11456,6 +11507,43 @@ return restoreContour(c);
   function delSel() {
     /* a shape that vanishes with no word reads like a crash: say what went and how to
        bring it back */
+    /* several pieces at once: his mirror is a dozen separate lines, and deleting them one
+       by one is the complaint this answers. One undo snapshot, so Ctrl+Z brings the whole
+       thing back in one press. */
+    if (selIds.length > 1) {
+      pushUndo('حذف عناصر');
+      var gone = 0;
+      selIds.slice().forEach(function (id) {
+        for (var i = 0; i < doc.objects.length; i++) {
+          if (doc.objects[i].id === id) { doc.objects.splice(i, 1); gone++; break; }
+        }
+      });
+      selIds.length = 0; selSet.length = 0; sel = -1; selNode = -1; selAll = false;
+      doc.activeId = doc.objects.length ? doc.objects[0].id : null;
+      var rest = activeObj();
+      result = rest && rest.result ? rest.result : null;
+      refresh(); if (typeof updateObjList === 'function') updateObjList();
+      if (typeof updateProps === 'function') updateProps();
+      /* the panel header kept saying «المختار · 5» after all five were gone: the count is
+         part of the selection, so it has to be redrawn with it */
+      if (typeof showSel === 'function') showSel();
+      render(); if (typeof overlayNow === 'function') overlayNow();
+      if (typeof autoSaveSoon === 'function') autoSaveSoon();
+      $('editHint').textContent = 'اتشال ' + gone + ' عنصر في خطوة واحدة. Ctrl+Z يرجّعهم كلهم.';
+      return;
+    }
+    /* many shapes inside one piece: same rule, one undo for the lot */
+    if (selSet.length > 1) {
+      pushUndo('حذف أشكال');
+      var nSet = 0;
+      selSet.slice().sort(function (a, b) { return b - a; }).forEach(function (i) {
+        if (result && result.contours && result.contours[i]) { result.contours.splice(i, 1); nSet++; }
+      });
+      selSet.length = 0; sel = -1;
+      ensureOuter(); refresh();
+      $('editHint').textContent = 'اتشال ' + nSet + ' شكل من الكائن في خطوة واحدة. Ctrl+Z يرجّعهم.';
+      return;
+    }
     if (selAll) {
       if (!result || !result.contours.length) return;
       var nAll = result.contours.length;
@@ -12618,7 +12706,7 @@ return restoreContour(c);
   function dragReadHide() { var el = $('dragRead'); if (el) el.hidden = true; }
   document.addEventListener('mousemove', function (e) {
     if (!drag) { dragReadHide(); return; }
-    if (drag.type === 'pan' || drag.type === 'marquee') { dragReadHide(); return; }
+    if (drag.type === 'pan' || drag.type === 'marquee' || drag.type === 'marq') { dragReadHide(); return; }
     if (!window.__dsW) { dragReadHide(); return; }
     var rr = view.getBoundingClientRect();
     var ww = screenToLocal(e.clientX - rr.left, e.clientY - rr.top);
@@ -12631,14 +12719,17 @@ return restoreContour(c);
   function layerH(name) { var L = layerDef(name); return (L && isFinite(L.h)) ? +L.h : 0; }
   function effH(c) { return (c && c.h != null && isFinite(c.h)) ? +c.h : layerH(c ? c.layer : doc.current); }
   function setHeightOnSelection() {
-    var v = parseFloat($('zH') ? $('zH').value : '');
-    if (!isFinite(v)) { if ($('zInfo')) $('zInfo').textContent = 'اكتب الارتفاع بالمليمتر (سالب = حفر جوه الخشب).'; return false; }
+    /* he thinks "six millimetres deep", not "minus six": the field takes a positive depth
+       and the stored contour keeps the signed convention (negative = carved) underneath */
+    var raw = parseFloat($('zH') ? $('zH').value : '');
+    var v = isFinite(raw) ? -Math.abs(raw) : NaN;
+    if (!isFinite(v)) { if ($('zInfo')) $('zInfo').textContent = 'اكتب العمق بالمليمتر — رقم موجب، والبرنامج بيحفر لجوه.'; return false; }
     var cs = targetContours();
     if (!cs.length) { if ($('zInfo')) $('zInfo').textContent = 'مفيش شكل مختار.'; return false; }
     pushUndo();
     cs.forEach(function (c) { c.h = v; });
     refresh(); showSel(); render();
-    var msg = 'الارتفاع ' + fmt(v, 2) + ' مم على ' + cs.length + ' شكل. Ctrl+Z يرجّع.';
+    var msg = 'العمق ' + fmt(Math.abs(v), 2) + ' مم على ' + cs.length + ' شكل. Ctrl+Z يرجّع.';
     if ($('zInfo')) $('zInfo').textContent = msg;
     $('editHint').textContent = msg;
     return true;
@@ -12671,6 +12762,31 @@ return restoreContour(c);
     var area = Math.max(1, spanX * spanY);
     var s = Math.sqrt(area / 26000);          /* about 52k cells: smooth enough to read, light enough to turn */
     return Math.max(1, Math.min(4, Math.round(s * 10) / 10));
+  }
+  /* the height map is the one surface that leaves the app as depth data, so its step is
+     not the preview's step: it follows the piece and the field's 2000 px ceiling on the
+     long side. The fixed 1 mm floor put a 2.4 mm stroke on two pixels of a 66 px leaf. */
+  var SURFX = null, SURFXKEY = '';
+  function surfExportStep(S) {
+    var sx = S.nx * S.step, sy = S.ny * S.step;
+    var long = Math.max(sx, sy) || 1;
+    var s = long / 2000;
+    var area = Math.max(1, sx * sy);
+    s = Math.max(s, Math.sqrt(area / 1.6e6));  /* a cell budget, so a big sheet still turns */
+    return Math.max(0.02, Math.min(S.step, Math.round(s * 1000) / 1000));
+  }
+  function surfxReset() { SURFX = null; SURFXKEY = ''; }
+  function surfExport() {
+    var base = surfEnsure(); if (!base) return null;
+    var want = surfExportStep(base);
+    if (Math.abs(want - base.step) < 0.004) return base;
+    var key = want.toFixed(4) + '|' + base.nx + ',' + base.ny + ',' + base.x0 + ',' + base.y0 + '|' + base.angle;
+    if (SURFX && SURFXKEY === key) return SURFX;
+    var keep = SURF;
+    var S2 = surfBuild(want);
+    SURF = keep;                               /* the preview keeps its own surface */
+    if (S2) { SURFX = S2; SURFXKEY = key; return S2; }
+    return base;
   }
   function surfBuild(step) {
     var objs = doc.objects.filter(function (o) {
@@ -12733,7 +12849,13 @@ return restoreContour(c);
         if (!layerVisible(c.layer)) return;
         var h = effH(c);
         if (!(h < 0)) return;
-        var D = -h, run = D * tanH, closed = c.closed !== false;
+        /* a closed line is a pocket only in cut mode. In engrave the V runs along the
+           line and the inside of the shape stays at the top surface: without this the
+           height map came out 89% black because every closed stroke was filled through. */
+        var cutMode = ((o.result && o.result.mode) || 'cut') === 'cut';
+        var D = -h;
+        if (!cutMode && c.w) { var wmm = +c.w; if (wmm > 0) D = Math.min(D, wmm / (2 * tanH)); }
+        var run = D * tanH, closed = cutMode && c.closed !== false;
         var P = [], i;
         for (i = 0; i + 1 < c.pts.length; i += 2) { var w = objPoint(o, c.pts[i], c.pts[i + 1]); P.push(w); }
         var n = P.length; if (n < 2) return;
@@ -12907,13 +13029,15 @@ return restoreContour(c);
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   function exportHeightPNG() {
-    var S = surfEnsure(); if (!S) { $('editHint').textContent = 'مفيش سطح يتصدّر.'; return false; }
+    var S = surfExport(); if (!S) { $('editHint').textContent = 'مفيش سطح يتصدّر.'; return false; }
+    var inv = !!($('expInv') && $('expInv').checked);
     var R = surfRange(), span = (R.hi - R.lo) || 1;
     var raw = new Uint8Array(S.ny * (1 + S.nx * 2)), p = 0;
     for (var iy = 0; iy < S.ny; iy++) {
       raw[p++] = 0;
       for (var ix = 0; ix < S.nx; ix++) {
         var v = Math.round((S.z[iy * S.nx + ix] - R.lo) / span * 65535);
+        if (inv) v = 65535 - v;                  /* if ArtCAM wants it the other way round */
         raw[p++] = (v >>> 8) & 255; raw[p++] = v & 255;
       }
     }
@@ -12928,11 +13052,27 @@ return restoreContour(c);
     parts.forEach(function (x) { all.set(x, off); off += x.length; });
     downloadBytes('relief_height_' + S.nx + 'x' + S.ny + '.png', all, 'image/png');
     var msg = 'خريطة الارتفاع: ' + S.nx + ' × ' + S.ny + ' بكسل، 16 بت، من ' + fmt(R.lo, 2) + ' إلى ' + fmt(R.hi, 2) +
-      ' مم، وخطوة ' + fmt(S.step, 2) + ' مم.';
+      ' مم، وخطوة ' + fmt(S.step, 2) + ' مم. ' + (inv ? 'مقلوبة: الأبيض هو الأعمق.' : 'أبيض = السطح، أسود = أعمق نقطة.');
     if ($('zInfo')) $('zInfo').textContent = msg;
     $('editHint').textContent = msg;
     return true;
   }
+  /* what the panel says about the map, before he exports it: the polarity in one line and
+     the resolution in millimetres per pixel, because a big piece cannot hold fine detail */
+  function expInfo() {
+    var pol = $('expPol'), res = $('expRes');
+    if (!pol || !res) return;
+    var inv = !!($('expInv') && $('expInv').checked);
+    pol.textContent = inv ? 'أبيض = أعمق نقطة، أسود = السطح (مقلوبة).' : 'أبيض = السطح، أسود = أعمق نقطة.';
+    var S = surfExport();
+    if (!S) { res.textContent = 'مفيش سطح يتصدّر — ارسم حاجة الأول.'; return; }
+    var R = surfRange(), span = (R.hi - R.lo) || 1;
+    var msg = 'خطوة الصورة ' + fmt(S.step, 2) + ' مم/بكسل · أعمق نقطة ' + fmt(span, 2) + ' مم · ' + S.nx + '×' + S.ny + ' بكسل';
+    if (S.step > 1.0) msg += ' — قطعة كبيرة: أي تفصيلة أصغر من ' + fmt(S.step, 2) + ' مم مش هتظهر في الخريطة.';
+    res.textContent = msg;
+  }
+  window.__expInfo = expInfo;
+  if ($('expInv')) $('expInv').addEventListener('change', function () { expInfo(); });
   function exportSTL() {
     var S = surfEnsure(); if (!S) { $('editHint').textContent = 'مفيش سطح يتصدّر — الـSTL بيتعمل من سطح الحفر.'; return false; }
     var tris = (S.nx - 1) * (S.ny - 1) * 2, out = new DataView(new ArrayBuffer(84 + tris * 50));
@@ -19071,6 +19211,28 @@ return restoreContour(c);
       if (!obAdd) { e.preventDefault(); return; }        /* empty space: nothing changes */
       /* the piece under the cursor joins the selection unless it is already in it and
          already active: only then do its own contours take the modifier */
+      /* shift-click on a piece that is already selected takes it out: that is the remove
+         half of the gesture, and it used to fall through to the lines and leave the piece
+         lit. Lines inside a piece keep the modifier for themselves (Alt also toggles a
+         single line), so the two never fight over one click. */
+      if (obAdd.id === doc.activeId && selIds.indexOf(obAdd.id) >= 0 && !selSet.length) {
+        var kOut = selIds.indexOf(obAdd.id);
+        selIds.splice(kOut, 1);
+        if (selIds.length) {
+          doc.activeId = selIds[selIds.length - 1];
+          var oKeep = null;
+          for (var qk = 0; qk < doc.objects.length; qk++) if (doc.objects[qk].id === doc.activeId) oKeep = doc.objects[qk];
+          result = oKeep && oKeep.result ? oKeep.result : null;
+        } else { doc.activeId = null; result = null; }
+        sel = -1; selNode = -1; selSet.length = 0; selAll = false;
+        if (typeof idxInvalidate === 'function') idxInvalidate();
+        updateObjList(); updateProps(); showSel(); render();
+        if (typeof overlayNow === 'function') overlayNow();
+        $('editHint').textContent = selIds.length
+          ? ('اتشال من الاختيار — فاضل ' + selIds.length + ' عنصر.')
+          : 'اتشال من الاختيار — مفيش حاجة مختارة.';
+        e.preventDefault(); return;
+      }
       if (obAdd.id !== doc.activeId || selIds.indexOf(obAdd.id) < 0) {
         selectObject(obAdd.id, true);
         /* the piece joins the selection, and the shape under the cursor is the one the
@@ -19392,7 +19554,7 @@ return restoreContour(c);
     var _cp = localPos(e), _cw = screenToLocal(_cp[0], _cp[1]);
     if (typeof setCursorReadout === 'function') setCursorReadout(_cw[0], _cw[1]);
     /* while anything is being dragged, the distance and the angle sit by the pointer */
-    if (drag && drag.type !== 'pan' && drag.type !== 'marquee' && window.__dsW) {
+    if (drag && drag.type !== 'pan' && drag.type !== 'marquee' && drag.type !== 'marq' && window.__dsW) {
       dragReadShow(e, _cw[0] - window.__dsW[0], _cw[1] - window.__dsW[1]);
     } else if (!drag) { dragReadHide(); }
     if (editTool === 'pen' && penDrag != null) {
@@ -19407,13 +19569,18 @@ return restoreContour(c);
       render();
       return;
     }
-    if (!result || !result.contours) return;
     var sp = localPos(e), w = screenToLocal(sp[0], sp[1]);
+    /* the band is drawn on the overlay canvas, so updating the corner and calling render()
+       left it in state and never on screen: it existed and he could not see it */
+    if (drag && drag.type === 'marq') {
+      drag.b = w.slice();
+      render();
+      if (typeof overlayNow === 'function') overlayNow();
+      return;
+    }
+    if (!result || !result.contours) return;
     if (drag) {
-      if (drag.type === 'marq') {
-        drag.b = w.slice();
-        render();
-      } else if (drag.type === 'scale') {
+      if (drag.type === 'scale') {
         var ho = drag.o, A = drag.a, P0 = drag.w0;
         var vx = P0[0] - A[0], vy = P0[1] - A[1];
         var rx = w[0] - A[0], ry = w[1] - A[1];
@@ -20009,7 +20176,7 @@ return restoreContour(c);
       /* his choice beats the classifier from now on: without this, pressing «حوّل الرسمة»
          re-classified the picture and quietly put the mode back to cut under him */
       kindOverride = true;
-      updateModeUI(); saveSettingsSoon(); if (srcKind) process();
+      updateModeUI(); saveSettingsSoon(); if (srcKind) process(); else applyModeToDrawn();
     });
   }
   try { loadSettings(); } catch (e) { }
@@ -20788,7 +20955,17 @@ return restoreContour(c);
           }
         } catch (e) { fromFile = false; }
         P3.fromFile = fromFile;
+        /* the depth he typed on each shape travels with the contour it belongs to. The
+           file read-back does not carry it (DXF has no depth), so it comes from the
+           session contours in the same order the writer walked them. */
+        var srcDepth = (function () {
+          var own = (result && result.contours) || [];
+          if (!own.length) return null;
+          if (own.length !== srcContours.length) return null;
+          return own.map(function (c) { var h = effH(c); return (h < 0) ? -h : 0; });
+        })();
         var f = CNCEngine.buildHeightField(srcContours, {
+          depths: srcDepth,
           mode: mode,
           widthMM: whole ? doc.board.w : (P3.fileBox ? P3.fileBox[0] : bboxW(result.bbox)),
           heightMM: whole ? doc.board.h : (P3.fileBox ? P3.fileBox[1] : bboxH(result.bbox)),
@@ -20980,7 +21157,12 @@ return restoreContour(c);
       }
     }
     var dl = $('dtabLayers'); if (dl) dl.textContent = doc.layers.length ? ('· ' + doc.layers.length) : '';
-    var ds = $('dtabSel'); if (ds) ds.textContent = (result && result.contours && (sel >= 0 || selAll)) ? ('· ' + (selAll ? n : 1)) : '';
+    /* the tab carried "· 1" through a marquee of ten shapes: it counted the active shape,
+       not what is selected */
+    var ds = $('dtabSel');
+    if (ds) ds.textContent = selIds.length > 1 ? ('· ' + selIds.length)
+      : ((result && result.contours && (selAll || selSet.length > 1)) ? ('· ' + (selAll ? n : selSet.length))
+      : ((result && result.contours && sel >= 0) ? '· 1' : ''));
     if ($('sbPaths')) $('sbPaths').textContent = n;
     if ($('sbPts')) $('sbPts').textContent = result ? (result.points || 0) : 0;
   }
@@ -21474,6 +21656,31 @@ return restoreContour(c);
       else if (e.key === 'Escape') { e.preventDefault(); palClose(); }
     });
   }
+  /* Ctrl+A: everything on the sheet he can actually work on. Hidden and locked pieces
+     stay out, because selecting what he cannot touch makes the next click a surprise. */
+  function selectAllVisible() {
+    var nObj = 0, nCon = 0;
+    selIds.length = 0; selSet.length = 0; selAll = false; sel = -1; selNode = -1;
+    doc.objects.forEach(function (o) {
+      if (o.visible === false || o.locked) return;
+      selIds.push(o.id); nObj++;
+      if (o.result && o.result.contours) nCon += o.result.contours.length;
+    });
+    if (selIds.length) {
+      doc.activeId = selIds[selIds.length - 1];
+      var aoA = activeObj();
+      if (aoA && aoA.result) { result = aoA.result; if (typeof idxInvalidate === 'function') idxInvalidate(); }
+    }
+    if (typeof updateObjList === 'function') updateObjList();
+    if (typeof updateProps === 'function') updateProps();
+    if (typeof showSel === 'function') showSel();
+    render(); if (typeof overlayNow === 'function') overlayNow();
+    $('editHint').textContent = selIds.length
+      ? ('اتختار كل اللي على الورقة: ' + nObj + ' عنصر، ' + nCon + ' شكل. Delete يمسحهم في خطوة واحدة.')
+      : 'مفيش حاجة ظاهرة ومفتوحة تختار.';
+    return selIds.length > 0;
+  }
+  window.__selectAllVisible = selectAllVisible;
   KEYA = function (e) {
     var mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
     if (mod && k === 'k') { e.preventDefault(); if ($('pal').hidden) palOpen(); else palClose(); return; }
@@ -21497,6 +21704,7 @@ return restoreContour(c);
         });
         if (hit) { e.preventDefault(); hit.el.click(); return; }
       }
+      if (mod && k === 'a') { e.preventDefault(); selectAllVisible(); return; }
       if (mod && k === 'i') { var imp = $('tImport'); if (imp) { e.preventDefault(); imp.click(); return; } }
     }
     if (e.key === 'F10') {
@@ -21513,8 +21721,13 @@ return restoreContour(c);
       if ($('dlg') && !$('dlg').hidden) { closeDialog(false); return; }
       if ($('pal') && !$('pal').hidden) { palClose(); return; }
       if ($('keys') && !$('keys').hidden) { keysClose(); return; }
-      if (selSet.length || sel >= 0 || selAll) {
+      if (selSet.length || sel >= 0 || selAll || selIds.length) {
         selSet.length = 0; sel = -1; selAll = false;
+        /* the pieces are part of the selection: Esc that left them lit in the list read
+           as a key that half works */
+        selIds.length = 0; selNode = -1;
+        if (typeof updateObjList === 'function') updateObjList();
+        if (typeof updateProps === 'function') updateProps();
         if (typeof showSel === 'function') showSel();
         if (typeof updateStatus === 'function') updateStatus();
         render(); return;
@@ -21557,7 +21770,7 @@ return restoreContour(c);
       var was = !p.hidden;
       obCloseAll(p);
       p.hidden = was;
-      if (!p.hidden) placePop(p, b);
+      if (!p.hidden) { placePop(p, b); if (x[0] === 'gExport') { try { expInfo(); } catch (e) { } } }
       obSync();
     });
   });
@@ -21646,23 +21859,61 @@ return restoreContour(c);
   window.__clearSelection = clearObjectSelection;
   function finishMarquee(d) {
     clearMarks();
-    if (!result || !result.contours) { showSel(); render(); return; }
     var r = marqueeRect(d);
     var wide = Math.abs(d.b[0] - d.a[0]) > 3 / cam.z, tall = Math.abs(d.b[1] - d.a[1]) > 3 / cam.z;
     if (!wide && !tall) {                      // a plain click on empty space clears
       if (!d.add) { clearObjectSelection('اتلغى الاختيار — مفيش كائن ولا شكل مختار.'); return; }
       showSel(); render(); return;
     }
+    /* every piece the box touches joins the selection, not only the one that happened to
+       be active: a drawing made of many separate lines was drawn as many objects, and a
+       marquee that only looked inside the active piece picked one line of it. */
+    var objs = 0;
+    if (!d.add) selIds.length = 0;
+    doc.objects.forEach(function (o) {
+      if (o.visible === false || o.locked) return;
+      var e = null;
+      try { e = extentOf(o); } catch (er) { e = null; }
+      if (!e || !isFinite(e[0])) return;
+      if (!(e[2] >= r[0] && e[0] <= r[2] && e[3] >= r[1] && e[1] <= r[3])) return;
+      if (selIds.indexOf(o.id) < 0) selIds.push(o.id);
+      objs++;
+    });
+    if (objs) {
+      doc.activeId = selIds[selIds.length - 1];
+      var aoM = activeObj();
+      if (aoM && aoM.result) { result = aoM.result; if (typeof idxInvalidate === 'function') idxInvalidate(); }
+    }
+    if (!result || !result.contours) {
+      if (selIds.length) { showSel(); render(); if (typeof overlayNow === 'function') overlayNow(); }
+      else { showSel(); render(); }
+      if (typeof overlayNow === 'function') overlayNow();
+      return;
+    }
     var cand = idxQuery(r[0], r[1], r[2], r[3]);
     var list = cand ? cand : result.contours.map(function (c, i) { return i; });
     list.forEach(function (i) {
       var c = result.contours[i];
       if (!c) return;
-      var b = c.stats.bbox;
+      /* open lines are shapes like any other: his acanthus is nine open strokes, and the
+         marquee used to take only the closed ones */
+      var b = c.stats && c.stats.bbox;
+      if (!b) {
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (var k = 0; k + 1 < c.pts.length; k += 2) {
+          if (c.pts[k] < x0) x0 = c.pts[k]; if (c.pts[k] > x1) x1 = c.pts[k];
+          if (c.pts[k + 1] < y0) y0 = c.pts[k + 1]; if (c.pts[k + 1] > y1) y1 = c.pts[k + 1];
+        }
+        b = [x0, y0, x1, y1];
+      }
       if (b[2] >= r[0] && b[0] <= r[2] && b[3] >= r[1] && b[1] <= r[3] && selSet.indexOf(i) < 0) selSet.push(i);
     });
     sel = selSet.length ? selSet[selSet.length - 1] : -1;
+    if (typeof updateObjList === 'function') updateObjList();
+    if (typeof updateProps === 'function') updateProps();
     showSel(); render();
+    var nSaid = Math.max(objs, selSet.length);
+    if (nSaid) $('editHint').textContent = 'اتختار ' + objs + ' عنصر و' + selSet.length + ' شكل في المربع — Delete يمسحهم مرة واحدة.';
   }
   window.__marquee = function () {
     if (!drag || drag.type !== 'marq') return null;
