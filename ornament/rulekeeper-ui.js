@@ -209,10 +209,30 @@
 
   /* --------------------------------------------------------------- stats */
   var lastBit = null;
+  /* how much clearance above the bit counts as a real margin (mm) */
+  var SAFE_MARGIN_MM = 0.5;
   function updateBit(geo) {
     var b = RK.bitReport(geo, S.rule.bit);
     lastBit = b;
     $('sGap').textContent = isFinite(b.gap) ? mm(b.gap) + ' مم' : 'مفيش';
+    if ($('fieldHint')) {
+      var fgv = (S.rule.fieldGap != null ? S.rule.fieldGap : 3.04);
+      var marg = fgv - S.rule.bit;
+      /* green means "go cut it". Anything this close to the bit is a rub, a
+         burn or a broken frame wall on MDF, so it is amber until the margin
+         is a real margin. One number, one place. */
+      var head = 'البنطة ' + mm(S.rule.bit) + ' مم · ';
+      if (marg < 0) {
+        $('fieldHint').textContent = head + 'الفراغ أقل من البنطة بـ ' + Math.abs(marg).toFixed(2) + ' مم';
+        $('fieldHint').style.color = css('--bad');
+      } else if (marg < SAFE_MARGIN_MM) {
+        $('fieldHint').textContent = head + 'على الحد (+' + marg.toFixed(2) + ' مم) — زوّد الفراغ قبل ما تقطع';
+        $('fieldHint').style.color = css('--warn');
+      } else {
+        $('fieldHint').textContent = head + 'الفرق +' + marg.toFixed(2) + ' مم';
+        $('fieldHint').style.color = css('--good');
+      }
+    }
     document.querySelectorAll('#segFill button').forEach(function (x) { x.classList.toggle('on', x.dataset.fill === S.rule.fillMode); });
     var msg = $('bitMsg'), fix = $('bitFix');
     if (isFinite(b.gap) && !b.ok) {
@@ -221,9 +241,12 @@
         ' مم بين ' + b.aName + ' و' + b.bName + ' عند (' + Math.round(b.at[0]) + ', ' + Math.round(b.at[1]) + ').';
       fix.hidden = false;
     } else {
-      msg.style.color = css('--good');
+      var edge = isFinite(b.gap) && (b.gap - S.rule.bit) < SAFE_MARGIN_MM;
+      msg.style.color = edge ? css('--warn') : css('--good');
       msg.innerHTML = isFinite(b.gap)
-        ? 'أضيق فراغ ' + mm(b.gap) + ' مم — البنطة تعدّي.'
+        ? (edge
+            ? 'أضيق فراغ ' + mm(b.gap) + ' مم — على الحد (+' + (b.gap - S.rule.bit).toFixed(2) + ' مم)، زوّد الفراغ قبل ما تقطع.'
+            : 'أضيق فراغ ' + mm(b.gap) + ' مم — البنطة تعدّي.')
         : 'مفيش فراغ بين خطين متوازيين أضيق من البنطة.';
       fix.hidden = true;
     }
@@ -406,6 +429,7 @@
     $('rkUnit').value = r.unitTarget; $('rkCount').value = r.count;
     $('rkStroke').value = r.stroke; $('rkMin').value = r.minFeature;
     $('rkBit').value = r.bit;
+    if ($('rkField')) $('rkField').value = (r.fieldGap != null ? r.fieldGap : 3.04);
     $('rkName').value = r.name || '';
     $('rowCount').hidden = r.countMode !== 'fixed';
     document.querySelectorAll('#segCount button').forEach(function (b) { b.classList.toggle('on', b.dataset.cm === r.countMode); });
@@ -421,10 +445,11 @@
     r.stroke = +$('rkStroke').value || 5.6;
     r.minFeature = +$('rkMin').value || 0.9;
     r.bit = +$('rkBit').value || 3;
+    if ($('rkField')) r.fieldGap = +$('rkField').value || 0;
     r.name = $('rkName').value || r.name;
   }
   function bind() {
-    ['rkW', 'rkH', 'rkBand', 'rkUnit', 'rkCount', 'rkStroke', 'rkMin', 'rkBit'].forEach(function (id) {
+    ['rkW', 'rkH', 'rkBand', 'rkUnit', 'rkCount', 'rkStroke', 'rkMin', 'rkBit', 'rkField'].forEach(function (id) {
       $(id).addEventListener('input', function () { readInputs(); render(); });
     });
     $('rkName').addEventListener('input', function () { S.rule.name = $('rkName').value; });
