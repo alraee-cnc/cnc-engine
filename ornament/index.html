@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>حافظ الزخرفة — الراعي ل CNC</title>
+<link rel="stylesheet" href="rulekeeper.css">
+</head>
+<body>
+<div class="rk">
+  <div class="top">
+    <div class="brand"><span class="dot"></span>حافظ الزخرفة<span class="tag">قاعدة، مش خطوط</span></div>
+    <div class="sp"></div>
+    <button class="btn" id="btnEdit">الرسم</button>
+    <button class="btn" id="btnCompare">مقارنة 60 / 90 / 120</button>
+    <button class="btn" id="btnTheme">غامق</button>
+    <button class="btn" id="btnHelp">؟</button>
+  </div>
+  <div class="body">
+    <div class="dock">
+      <div class="sec">
+        <h4>المقاس</h4>
+        <div class="row"><label>العرض</label><input type="number" id="rkW" min="40" max="4000" step="5"><span class="unit">مم</span></div>
+        <div class="row"><label>الارتفاع</label><input type="number" id="rkH" min="40" max="4000" step="5"><span class="unit">مم</span></div>
+        <div class="row" style="gap:4px">
+          <button class="btn" data-size="600" style="flex:1">60 سم</button>
+          <button class="btn" data-size="900" style="flex:1">90 سم</button>
+          <button class="btn" data-size="1200" style="flex:1">120 سم</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>الإطار والتكرار</h4>
+        <div class="row"><label>عرض الإطار</label><input type="number" id="rkBand" min="5" max="400" step="1"><span class="unit">مم</span></div>
+        <div class="row"><label>مقاس الوحدة</label><input type="number" id="rkUnit" min="20" max="600" step="5"><span class="unit">مم</span></div>
+        <div class="row"><label>عدد الوحدات</label>
+          <div class="seg" id="segCount">
+            <button data-cm="auto" class="on">تلقائي</button>
+            <button data-cm="fixed">ثابت</button>
+          </div>
+        </div>
+        <div class="row" id="rowCount" hidden><label>العدد</label><input type="number" id="rkCount" min="1" max="60" step="1"><span class="unit">وحدة</span></div>
+        <div class="row"><label>التماثل</label>
+          <div class="seg" id="segSym">
+            <button data-sym="mirror" class="on">مرايا</button>
+            <button data-sym="same">متطابق</button>
+            <button data-sym="mirror-side">نص الضلع</button>
+          </div>
+        </div>
+        <div class="row"><label>الأركان</label>
+          <div class="seg" id="segCorner">
+            <button data-corner="rosette" class="on">ركن</button>
+            <button data-corner="mitre">وصلة</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>الخط والتفاصيل</h4>
+        <div class="row"><label>سماكة الخط</label><input type="number" id="rkStroke" min="0.5" max="20" step="0.2"><span class="unit">مم</span></div>
+        <div class="row"><label>سماكة القلم</label><input type="range" id="rkBrush" min="0.3" max="1.8" step="0.05" value="1"></div>
+        <div class="row"><label>أرفع خط مقبول</label><input type="number" id="rkMin" min="0.2" max="5" step="0.1"><span class="unit">مم</span></div>
+        <div class="drop" id="dropList"></div>
+      </div>
+
+      <div class="sec">
+        <h4>الوحدة</h4>
+        <div class="row"><label>نموذج</label>
+          <select id="rkPreset">
+            <option value="palmette">بالميت</option>
+            <option value="guilloche">تعشيق</option>
+            <option value="thread">خيط</option>
+          </select>
+        </div>
+        <div class="row" style="gap:4px">
+          <button class="btn" id="btnUndo" style="flex:1">تراجع</button>
+          <button class="btn" id="btnClear" style="flex:1">امسح</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>المكتبة</h4>
+        <div class="row"><input type="text" id="rkName" placeholder="اسم الزخرفة" style="width:100%;text-align:start"></div>
+        <div class="row"><button class="btn pri" id="btnSave" style="width:100%">احفظ الزخرفة في المكتبة</button></div>
+        <div class="lib" id="lib"></div>
+      </div>
+
+      <div class="sec">
+        <h4>التصدير</h4>
+        <div class="stat"><span>عدد الوحدات</span><b id="sUnits">—</b></div>
+        <div class="stat"><span>عرض الوحدة</span><b id="sUnitW">—</b></div>
+        <div class="stat"><span>سماكة الخط الفعلية</span><b id="sStroke">—</b></div>
+        <div class="stat"><span>طول القص</span><b id="sCut">—</b></div>
+        <div class="stat"><span>عدد الخطوط المغلقة</span><b id="sCont">—</b></div>
+        <div class="row" style="margin-top:8px"><button class="btn pri" id="btnDXF" style="width:100%">نزّل DXF لـ ArtCAM</button></div>
+        <div class="row"><button class="btn" id="btnJSON" style="width:100%">احفظ القاعدة (JSON)</button></div>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="pane" id="paneUnit">
+        <div class="cap"><b>الوحدة</b><span class="hint" id="unitHint">ارسم هنا مرة واحدة — القلم بيتحرك بالمليمتر</span></div>
+        <canvas id="cvUnit"></canvas>
+      </div>
+      <div class="pane" id="paneBorder">
+        <div class="cap"><b>الإطار مشتق</b><span class="hint" id="borderHint"></span></div>
+        <canvas id="cvBorder"></canvas>
+      </div>
+      <div class="cmp hidden" id="cmp"></div>
+    </div>
+
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<div class="help hidden" id="help">
+  <div class="box">
+    <h3>الزخرفة هنا قاعدة، مش خطوط</h3>
+    <p>ترسم الوحدة مرة واحدة على الشمال. الأداة بتقرا منها القاعدة: الوحدة، عدد التكرار، التماثل، الركن، عرض الإطار، والفراغ.</p>
+    <p>لما تغيّر المقاس، الرسم بيتولّد من القاعدة من الأول: عدد الوحدات بيتغيّر علشان الوحدة تفضل بمقاسها، المسافات بتتحسب، وسماكة الخط بتفضل صح. التفصيلة اللي مابقاش ليها مكان بتتشال بقاعدة مكتوبة، مش بتتزحم.</p>
+    <p>الملف اللي بيطلع DXF بخطوط مغلقة، بالمليمتر، 2D على Z=0 — للـ ArtCAM. البنطة والمسار عندك إنت.</p>
+    <button class="btn" id="btnHelpClose">تمام</button>
+  </div>
+</div>
+<script src="rulekeeper.js"></script>
+<script src="rulekeeper-ui.js"></script>
+</body>
+</html>
