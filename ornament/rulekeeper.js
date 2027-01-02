@@ -98,7 +98,16 @@
       if (nl < 1e-9) { nx = nout[0]; ny = nout[1]; nl = 1; }
       nx /= nl; ny /= nl;
       var dot = nx * nout[0] + ny * nout[1];
-      var m = Math.min(dot > 0.25 ? 1 / dot : 4, 4);
+      if (dot < 0.25) {
+        /* a sharp turn (a leaf tip, a hook): bevel both sides instead of a
+           miter, or the offset spikes past itself and the outline crosses */
+        left.push([pts[i][0] + nin[0] * hw[i], pts[i][1] + nin[1] * hw[i]]);
+        left.push([pts[i][0] + nout[0] * hw[i], pts[i][1] + nout[1] * hw[i]]);
+        right.push([pts[i][0] - nin[0] * hw[i], pts[i][1] - nin[1] * hw[i]]);
+        right.push([pts[i][0] - nout[0] * hw[i], pts[i][1] - nout[1] * hw[i]]);
+        continue;
+      }
+      var m = Math.min(1 / dot, 2.2);
       var h = hw[i] * m;
       left.push([pts[i][0] + nx * h, pts[i][1] + ny * h]);
       right.push([pts[i][0] - nx * h, pts[i][1] - ny * h]);
@@ -166,9 +175,12 @@
     }
     return { pts: pts, w: wid, closed: false, kind: 'stroke', tier: 1, gap: 1.5, name: 'لولب' };
   }
+  var GRP = 0;
   function leafAt(cx, cy, len, wid, ang, bend, name, tier, lobes) {
+    GRP++;
     var out = [ring(leafPoly(cx, cy, len, wid, ang, bend, lobes || 0), 0.8, name || 'ورقة', tier == null ? 1 : tier, 1.5)];
     out.push(line([P(cx, cy), P(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len)], 0.7, 'عِرق', 2, 1.4));
+    out.forEach(function (q) { q.grp = 'L' + GRP; });
     return out;
   }
   function sineStem(A, phase, w) {
@@ -221,6 +233,27 @@
       out.push(line(circlePts(50, 6.6, 2.4), 0.7, 'حبّة', 2, 1.0));
       return out;
     },
+    /* شريط: موجتين متوازيتين بعيد عن بعض، وورقات بينهم من غير ما تلمس حد.
+       الفراغ بين الخطين واسع عن قصد، فالمقاس ده بيعدّي بنطة 3 مم. */
+    ribbon: function () {
+      var out = [], a = [], b = [], i;
+      for (i = 0; i <= 72; i++) {
+        var t = i / 72, y = 12 + 4.5 * Math.sin(t * Math.PI * 4);
+        a.push(P(t * 100, y)); b.push(P(t * 100, y + 19));
+      }
+      out.push(line(a, 1.15, 'موجة', 0));
+      out.push(line(b, 1.15, 'موجة', 0));
+      [10, 35, 60, 85].forEach(function (u, k) {
+        var y0 = 12 + 4.5 * Math.sin((u / 100) * Math.PI * 4) + 19;
+        var leaf = [];
+        for (var j = 0; j <= 12; j++) {
+          var t2 = j / 12;
+          leaf.push(P(u + 3.2 * Math.sin(Math.PI * t2) * (k % 2 ? -1 : 1), y0 + 3.4 - 6.4 * t2));
+        }
+        out.push(line(leaf, 0.9, 'ورقة', 0));
+      });
+      return out;
+    },
     /* تعشيق: شريطان متعاكسان بيعملوا سلسلة عدسات، وحبّات عند التقاطعات */
     guilloche: function () {
       var A = 10.2, out = [], a = [], b = [], i;
@@ -242,6 +275,19 @@
       return out;
     },
     /* بتلات: للركن — وردة بمقاس الإطار وحلقة تلمس منتصف الأضلاع */
+    /* ركن سادة: قوسين متباعدين 12 مم — بيتعدّوا بنطة 3 مم بسهولة */
+    cornerPlain: function () {
+      var out = [], k;
+      [26, 38].forEach(function (R, idx) {
+        var pts = [];
+        for (k = 0; k <= 28; k++) {
+          var a = (k / 28) * Math.PI / 2;
+          pts.push(P(22.5 - R * Math.cos(a), 22.5 - R * Math.sin(a)));
+        }
+        out.push(line(pts, 1.0, 'قوس', idx));
+      });
+      return out;
+    },
     rosette: function () {
       var out = [], i;
       for (i = 0; i < 6; i++) {
@@ -294,6 +340,194 @@
   }
   function area(p) { return Math.abs(signedArea(p)); }
 
+
+  /* ------------------------------------------------- self-crossing strokes
+     A hand stroke that crosses itself makes a ribbon whose outline crosses
+     itself too. ArtCAM would read that outline as two pockets, so any such
+     outline is cut into simple loops at the crossings before it is exported. */
+  function segInt(p1, p2, p3, p4) {
+    var d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]);
+    if (Math.abs(d) < 1e-12) return null;
+    var t = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d;
+    var u = ((p3[0] - p1[0]) * (p2[1] - p1[1]) - (p3[1] - p1[1]) * (p2[0] - p1[0])) / d;
+    if (t <= 1e-7 || t >= 1 - 1e-7 || u <= 1e-7 || u >= 1 - 1e-7) return null;
+    return { t: t, u: u, x: p1[0] + t * (p2[0] - p1[0]), y: p1[1] + t * (p2[1] - p1[1]) };
+  }
+  function selfCrosses(pts, closed) {
+    var n = pts.length, m = closed ? n : n - 1;
+    if (n < 4) return false;
+    for (var i = 0; i < m; i++) {
+      for (var j = i + 2; j < m; j++) {
+        if (closed && i === 0 && j === m - 1) continue;
+        if (segInt(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return true;
+      }
+    }
+    return false;
+  }
+  function splitLoops(poly) {
+    var n = poly.length, i, j, cuts = [], found = false;
+    if (n < 4) return [poly];
+    for (i = 0; i < n; i++) cuts.push([]);
+    for (i = 0; i < n; i++) {
+      for (j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        var r = segInt(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n]);
+        if (r) {
+          cuts[i].push({ t: r.t, p: [r.x, r.y] });
+          cuts[j].push({ t: r.u, p: [r.x, r.y] });
+          found = true;
+        }
+      }
+    }
+    if (!found) return [poly];
+    var V = [];
+    for (i = 0; i < n; i++) {
+      V.push({ p: poly[i], x: false });
+      cuts[i].sort(function (a, b) { return a.t - b.t; });
+      cuts[i].forEach(function (c) { V.push({ p: c.p, x: true }); });
+    }
+    var idx = [];
+    for (i = 0; i < V.length; i++) if (V[i].x) idx.push(i);
+    if (idx.length < 2) return [poly];
+    var loops = [];
+    for (var k = 0; k < idx.length; k++) {
+      var a = idx[k], b = idx[(k + 1) % idx.length], loop = [], cur = a, guard = 0;
+      do { loop.push(V[cur].p); cur = (cur + 1) % V.length; guard++; } while (cur !== b && guard <= V.length + 1);
+      loop.push(V[b].p);
+      if (loop.length > 3 && area(loop) > 0.02) loops.push(loop);
+    }
+    return loops.length ? loops : [poly];
+  }
+
+
+  /* ------------------------------------------------------------- the bit
+     His drawings are strokes, so the question a bit asks is one thing: how
+     narrow is the clear space between two strokes? If a gap is smaller than
+     the bit, the machine cannot get in, and the drawing is a lie. Measured on
+     the derived geometry, straight segment to straight segment. */
+  /* closest approach between two segments, and whether it happens away from
+     both ends. Strokes that run into each other converge through every
+     distance, so only an interior approach is a corridor width. */
+  function segGap(a, b, c, d) {
+    var ux = b[0] - a[0], uy = b[1] - a[1];
+    var vx = d[0] - c[0], vy = d[1] - c[1];
+    var A = ux * ux + uy * uy, C = vx * vx + vy * vy;
+    if (A < 1e-12 || C < 1e-12) return null;
+    var B = ux * vx + uy * vy, den = A * C - B * B;
+    var wx = a[0] - c[0], wy = a[1] - c[1];
+    var D = ux * wx + uy * wy, E = vx * wx + vy * wy;
+    var sc, tc;
+    if (Math.abs(den) < 1e-9 * A * C) {
+      /* parallel: the corridor is the overlap of the two runs, so take its
+         middle instead of an arbitrary end */
+      var t0 = (E) / C, t1 = (vx * (b[0] - c[0]) + vy * (b[1] - c[1])) / C;
+      var lo = Math.max(0, Math.min(t0, t1)), hi = Math.min(1, Math.max(t0, t1));
+      if (hi - lo < 0.05) return null;
+      tc = (lo + hi) / 2;
+      sc = ((c[0] + vx * tc - a[0]) * ux + (c[1] + vy * tc - a[1]) * uy) / A;
+      if (sc < 0.02 || sc > 0.98) return null;
+    } else {
+      sc = (B * E - C * D) / den;
+      tc = (A * E - B * D) / den;
+      if (sc < 0.04 || sc > 0.96 || tc < 0.04 || tc > 0.96) return null;
+    }
+    var px = a[0] + ux * sc, py = a[1] + uy * sc;
+    var qx = c[0] + vx * tc, qy = c[1] + vy * tc;
+    return { d: hypot(px - qx, py - qy), at: [(px + qx) / 2, (py + qy) / 2] };
+  }
+  function bitReport(geo, bitDia) {
+    var bit = Math.max(0.2, +bitDia || 3);
+    var cell = Math.max(4, bit * 2);
+    var grid = {}, best = { gap: Infinity, a: -1, b: -1, at: null };
+    /* a curve drawn twice (a repeat that lands on its own mirror, a corner
+       block that coincides with the band edge) is one stroke, not two with a
+       gap between them: compare bounding boxes to spot the duplicate */
+    var bbox = geo.contours.map(function (c) {
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      c.pts.forEach(function (p) {
+        if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
+        if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+      });
+      return [x0, y0, x1, y1];
+    });
+    function same(a, b) {
+      var A = bbox[a], B = bbox[b];
+      return Math.abs(A[0] - B[0]) < 0.05 && Math.abs(A[1] - B[1]) < 0.05 &&
+             Math.abs(A[2] - B[2]) < 0.05 && Math.abs(A[3] - B[3]) < 0.05;
+    }
+    function key(ix, iy) { return ix + ',' + iy; }
+    geo.contours.forEach(function (c, ci) {
+      for (var i = 0; i < c.pts.length; i++) {
+        var p = c.pts[i], q = c.pts[(i + 1) % c.pts.length];
+        if (hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) continue;
+        var x0 = Math.floor((Math.min(p[0], q[0]) - bit) / cell), x1 = Math.floor((Math.max(p[0], q[0]) + bit) / cell);
+        var y0 = Math.floor((Math.min(p[1], q[1]) - bit) / cell), y1 = Math.floor((Math.max(p[1], q[1]) + bit) / cell);
+        for (var ix = x0; ix <= x1; ix++) for (var iy = y0; iy <= y1; iy++) {
+          var k = key(ix, iy);
+          (grid[k] || (grid[k] = [])).push({ c: ci, i: i, p: p, q: q });
+        }
+      }
+    });
+    Object.keys(grid).forEach(function (k) {
+      var list = grid[k];
+      for (var i = 0; i < list.length; i++) {
+        for (var j = i + 1; j < list.length; j++) {
+          var A = list[i], B = list[j];
+          if (A.c === B.c && Math.abs(A.i - B.i) <= 2) continue;
+          var ca = geo.contours[A.c], cb = geo.contours[B.c];
+          /* two rings of one stroke are the groove width apart, not a gap
+             between strokes; the same element never counts against itself */
+          /* loops split out of one drawn stroke are still that stroke: they
+             are not two strokes with a gap between them */
+          if (ca.src && cb.src && ca.src.side === cb.src.side &&
+              (ca.src.path === cb.src.path || (ca.src.grp && ca.src.grp === cb.src.grp))) continue;
+          if (same(A.c, B.c)) continue;
+          var g2 = segGap(A.p, A.q, B.p, B.q);
+          if (g2 && g2.d < best.gap && g2.d > 0.05) {
+            best = { gap: g2.d, a: A.c, b: B.c, at: g2.at };
+          }
+        }
+      }
+    });
+    if (!isFinite(best.gap)) { best.gap = Infinity; best.at = null; }
+    /* anything closer than 0.6 mm is a meeting, not a gap: those strokes are
+       one groove once the cutter is in, so they are not counted against the bit */
+    best.bit = bit;
+    best.ok = best.gap >= bit;
+    best.aName = best.a >= 0 ? nameOf(geo, best.a) : '';
+    best.bName = best.b >= 0 ? nameOf(geo, best.b) : '';
+    return best;
+  }
+  /* Widening means drawing the unit bigger. That only helps when the tight
+     pair moves with the unit: a gap fixed inside the unit (motif to frame)
+     stays put. So try it for real at a few sizes and report what happens. */
+  function widenToClear(rule, bitDia) {
+    var bit = Math.max(0.2, +bitDia || 3);
+    var geo = derive(rule), b = bitReport(geo, bit);
+    if (b.ok) return { ok: true, already: true, gap: b.gap, unit: rule.unitTarget };
+    var base = Math.max(20, rule.unitTarget || 100);
+    var room = Math.max(10, Math.floor((rule.w - 2 * (rule.band || 45)) / 2));
+    var tries = [1.15, 1.3, 1.5, 1.8, 2.2, 3, 4];
+    for (var i = 0; i < tries.length; i++) {
+      var u = Math.round(base * tries[i]);
+      if (u > room) break;
+      var t = deep(rule); t.unitTarget = u;
+      var tb = bitReport(derive(t), bit);
+      if (tb.ok) return { ok: true, unit: u, gap: tb.gap, was: b.gap, a: b.aName, b: b.bName };
+    }
+    return { ok: false, gap: b.gap, room: room, need: Math.round(base * (bit / Math.max(0.01, b.gap)) * 1.06),
+             a: b.aName, b: b.bName };
+  }
+
+  function nameOf(geo, ci) {
+    var c = geo.contours[ci];
+    if (!c) return '';
+    if (c.layer === 'OUTER') return 'حد اللوحة';
+    if (c.layer === 'FIELD') return 'حد الفراغ';
+    var n = (c.src && c.src.name) || '';
+    return (c.layer === 'CORNER' ? 'ركن' : 'زخرفة') + (n ? ' · ' + n : '');
+  }
+
   /* ------------------------------------------------------------------ rule */
   var DEFAULT_RULE = {
     name: 'إطار البالميت',
@@ -301,6 +535,8 @@
     unitTarget: 100, countMode: 'auto', count: 6,
     symmetry: 'mirror',
     corner: 'rosette',
+    fillMode: 'spacing',      /* spacing | corner: who absorbs the remainder */
+    bit: 3.0,                 /* his 3 mm endmill */
     stroke: 1.4, minStroke: 0.9, maxStroke: 2.4,
     fillets: [{ v: 0.0756, w: 0.7, name: 'خط القاعدة' }],
     minFeature: 0.9,
@@ -320,18 +556,30 @@
     var runX = Math.max(1, w - 2 * band), runY = Math.max(1, h - 2 * band);
     var nX = r.countMode === 'auto' ? Math.max(1, Math.round(runX / Math.max(10, r.unitTarget))) : Math.max(1, Math.round(r.count));
     var uX = runX / nX;
-    /* the side uses that same unit width; the corner block stays square */
     var nY = r.countMode === 'auto'
       ? Math.max(1, Math.floor(runY / uX))
       : Math.max(1, Math.round(r.count));
-    if (nY * uX > runY) {
-      /* the side is shorter than one unit: compress rather than overflow */
-      nY = Math.max(1, Math.round(runY / uX));
-      uX = uX; /* keep the long side */
-    }
     var gapY = Math.max(0, (runY - nY * uX) / (nY + 1));
-    if (nY * uX > runY) { uY = runY / nY; gapY = 0; }
     var uY = uX;
+    /* corner length along each axis: the band by default, longer when the
+       corner is the thing that absorbs the remainder */
+    var ch = band, cv = band;
+    if (r.fillMode === 'corner') {
+      var target = Math.max(10, r.unitTarget);
+      var nx2 = r.countMode === 'auto' ? Math.max(1, Math.round((w - 2 * band) / target)) : nX;
+      var ny2 = r.countMode === 'auto' ? Math.max(1, Math.round((h - 2 * band) / target)) : nY;
+      uX = r.countMode === 'auto' ? target : (w - 2 * band) / nx2;
+      uY = r.countMode === 'auto' ? target : (h - 2 * band) / ny2;
+      ch = (w - nx2 * uX) / 2;
+      cv = (h - ny2 * uY) / 2;
+      /* a corner smaller than the band is not a corner: give a unit back */
+      while (ch < band && nx2 > 1) { nx2--; ch = (w - nx2 * uX) / 2; }
+      while (cv < band && ny2 > 1) { ny2--; cv = (h - ny2 * uY) / 2; }
+      if (ch < band) { ch = band; uX = (w - 2 * band) / nx2; }
+      if (cv < band) { cv = band; uY = (h - 2 * band) / ny2; }
+      nX = nx2; nY = ny2; gapY = 0;
+    }
+    if (nY * uY > runY) { uY = runY / nY; gapY = 0; }
 
     var kX = uX / r.nominalUnit, kY = uY / r.nominalUnit;
     var kB = band / r.nominalBand;
@@ -340,17 +588,27 @@
       return clamp(v, Math.min(r.minStroke, r.stroke), Math.max(r.maxStroke, r.stroke));
     }
     var sX = strokeFor(kX), sY = strokeFor(kY);
-
     var contours = [], dropped = [], cells = [];
 
-    function pushRibbon(outline, layer) {
+    function pushRibbon(outline, layer, src) {
       outline.forEach(function (ring) {
-        var c = clipRect(ring, 0, 0, w, h);
-        if (c.length > 2 && area(c) > 0.02) contours.push({ pts: c, closed: true, layer: layer });
+        var parts = selfCrosses(ring, true) ? splitLoops(ring) : [ring];
+        if (parts.length > 1) {
+          /* drop the slivers a split leaves behind (a leaf tip, a tight curl);
+             keep the lobes that carry the area */
+          var big = 0;
+          parts.forEach(function (q) { big = Math.max(big, area(q)); });
+          parts = parts.filter(function (q) { return area(q) >= big * 0.15; });
+        }
+        parts.forEach(function (part) {
+          var c = clipRect(part, 0, 0, w, h);
+          if (c.length > 2 && area(c) > 0.02) contours.push({ pts: c, closed: true, layer: layer, src: src });
+        });
       });
     }
     /* place one path of a motif inside a cell, through a mapping fn */
-    function place(path, map, kStroke, sDetail, layer, tag) {
+    function place(path, map, kStroke, sDetail, layer, tag, src) {
+      src = src || {}; src.name = path.name || ''; src.grp = path.grp || ('P' + (src.path || 0));
       /* a detail survives when its own cut line is still thick enough to cut
          cleanly at the derived size; otherwise it is dropped, not crushed */
       if (path.tier > 0) {
@@ -374,7 +632,7 @@
         return;
       }
       var widths = wmul.map(function (m) { return Math.max(0.3, m * kStroke); });
-      pushRibbon(strokeOutline(pts, widths, false, 6), layer);
+      pushRibbon(strokeOutline(pts, widths, false, 6), layer, src);
     }
 
     /* one run of cells along a side. The unit keeps the width the long side
@@ -388,11 +646,12 @@
         else if (r.symmetry === 'mirror-side') flip = (i >= n / 2);
         var map = makeMap(side, i, uW, flip, gap);
         cells.push({ side: side, i: i, uW: uW, flip: flip, gap: gap });
-        r.motif.forEach(function (path) { place(path, map, sX, Math.min(uW / r.nominalUnit, kB), 'MOTIF', side); });
+        r.motif.forEach(function (path, pi) { place(path, map, sX, Math.min(uW / r.nominalUnit, kB), 'MOTIF', side, { path: pi, side: side, i: i }); });
       }
     }
     function makeMap(side, i, uW, flip, gap) {
-      var b = band, off = b + gap + i * (uW + gap);
+      var b = (side === 'top' || side === 'bottom') ? ch : cv;
+      var off = b + gap + i * (uW + gap);
       return function (u, v) {
         if (flip) u = 1 - u;
         if (side === 'top') return [off + u * uW, h - b + v * b];
@@ -428,15 +687,16 @@
 
     /* corners */
     if (r.corner === 'rosette' && r.cornerMotif && r.cornerMotif.length) {
+      var x0 = (ch - band) / 2, y0 = (cv - band) / 2;
       var corners = [
-        function (u, v) { return [u * band, h - band + v * band]; },              /* TL */
-        function (u, v) { return [w - u * band, h - band + v * band]; },          /* TR */
-        function (u, v) { return [u * band, v * band]; },                         /* BL */
-        function (u, v) { return [w - u * band, v * band]; }                      /* BR */
+        function (u, v) { return [x0 + u * band, h - cv + y0 + v * band]; },          /* TL */
+        function (u, v) { return [w - x0 - u * band, h - cv + y0 + v * band]; },      /* TR */
+        function (u, v) { return [x0 + u * band, cv - y0 - v * band]; },              /* BL */
+        function (u, v) { return [w - x0 - u * band, cv - y0 - v * band]; }           /* BR */
       ];
       var kC = strokeFor(band / r.nominalBand), sC = Math.min(band / r.nominalBand, band / r.nominalBand);
       corners.forEach(function (map) {
-        r.cornerMotif.forEach(function (path) { place(path, map, kC, sC, 'CORNER', 'ركن'); });
+        r.cornerMotif.forEach(function (path, pi) { place(path, map, kC, sC, 'CORNER', 'ركن', { path: pi, side: 'corner', i: 0 }); });
       });
     }
 
@@ -454,7 +714,7 @@
       contours: contours,
       stats: {
         w: w, h: h, band: band, nX: nX, nY: nY, uX: uX, uY: uY,
-        strokeX: sX, strokeY: sY, cutLen: cutLen, gapY: gapY,
+        strokeX: sX, strokeY: sY, cutLen: cutLen, gapY: gapY, ch: ch, cv: cv, fillMode: r.fillMode,
         dropped: dropped, contours: contours.length,
         corner: r.corner, symmetry: r.symmetry, countMode: r.countMode
       },
@@ -521,6 +781,10 @@
     derive: derive,
     dxf: dxf,
     strokeOutline: strokeOutline,
+    bitReport: bitReport,
+    widenToClear: widenToClear,
+    selfCrosses: selfCrosses,
+    splitLoops: splitLoops,
     rdp: rdp,
     chaikin: chaikin,
     polyLen: polyLen,
