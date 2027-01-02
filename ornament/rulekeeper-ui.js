@@ -227,9 +227,15 @@
         : 'مفيش فراغ بين خطين متوازيين أضيق من البنطة.';
       fix.hidden = true;
     }
-    if (S.bitNote && Date.now() - S.bitNoteAt < 9000) {
-      msg.style.color = css('--warn');
-      msg.innerHTML = S.bitNote;
+    /* a repair message belongs to the drawing it was said about: show it only
+       while that drawing is still on screen */
+    if (S.bitNote) {
+      var sig = (isFinite(b.gap) ? b.gap.toFixed(3) : 'x') + '|' + geo.contours.length;
+      if (S.bitNoteArmed) { S.bitNoteSig = sig; S.bitNoteArmed = false; }
+      if (S.bitNoteSig === sig && Date.now() - S.bitNoteAt < 9000) {
+        msg.style.color = css('--warn');
+        msg.innerHTML = S.bitNote;
+      }
     }
   }
   function updateStats(geo) {
@@ -375,7 +381,7 @@
 
   /* ---------------------------------------------------------------- draw */
   var raf = null;
-  function note(html) { S.bitNote = html; S.bitNoteAt = Date.now(); }
+  function note(html) { S.bitNote = html; S.bitNoteAt = Date.now(); S.bitNoteArmed = true; }
   function render() {
     if (raf) cancelAnimationFrame(raf);
     raf = requestAnimationFrame(doRender);
