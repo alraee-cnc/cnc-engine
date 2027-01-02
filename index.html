@@ -1415,12 +1415,12 @@
     <label>أقل مسافة <input id="roGap" type="number" step="0.5" value="6" style="width:56px"></label>
     <button class="mini" id="roGo">ارسم</button>
   </div>
-  <div id="leafRow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #2a313c;padding-top:8px">
+  <div id="leafRow" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #2a313c;padding-top:8px">
     <span>ورقة</span>
     <label>الطول <input id="leLen" type="number" step="10" value="200" style="width:64px" title="طول الورقة من القاعدة للطرف"></label>
     <label>العرض <input id="leWid" type="number" step="5" value="60" style="width:56px"></label>
     <label>الفصوص <input id="leLobes" type="number" step="1" value="4" style="width:56px" title="عدد الفصوص على كل جانب"></label>
-    <label>عمق الفص <input id="leDepth" type="number" step="2" value="16" style="width:56px" title="قد إيه الفص بارز برة الساق"></label>
+    <label>عمق الفص <input id="leDepth" type="number" step="2" value="0" style="width:56px" title="0 = الفص بيوصل لعرض الورقة كامل. رقم أصغر يخلي الفص أقصر من العرض"></label>
     <label>التواء الساق° <input id="leCurl" type="number" step="5" value="15" style="width:56px" title="قد إيه الساق بتلتوي"></label>
     <label>التفاوت % <input id="leJit" type="number" step="5" value="0" style="width:56px" title="0 = منتظمة تمامًا. كبّره يبقى الشكل أقل انتظامًا، زي رسمة اليد"></label>
     <label>أقل مسافة <input id="leGap" type="number" step="0.5" value="6" style="width:56px" title="المسافة بين الخطوط — القص بيمشي عليها"></label>
@@ -5673,7 +5673,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='b7dd880b854f52a0';</script>
+<script>window.__BUILD='2b3e0cd8291199b2';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -13797,9 +13797,10 @@ return restoreContour(c);
 
   /* ---------- the leaf as engraving line-work ----------
      His own acanthus is strokes, not a silhouette: open lines the router carves along. So the
-     default output is one spine stroke and one stroke per lobe, each lobe a true arc (two
-     vertices and a bulge), so the file keeps its segments. The closed silhouette stays
-     available for profiling a shape instead of carving lines. */
+     default output is one spine stroke and one hook per lobe. A lobe is not a line from the
+     spine to the edge - it leaves the spine travelling ALONG it, sweeps outward and turns back
+     on itself through about 150 degrees, which is what makes it read as a leaf. Each hook is a
+     single circular arc (two vertices, one bulge), so the file keeps its segments. */
   function leafSpinePts(L, curl, N) {
     var p0 = [0, 0], p2 = [0, L], p1 = [L * Math.sin(curl) * 0.5, L * 0.5], out = [], i, t, mt;
     for (i = 0; i <= N; i++) {
@@ -13809,86 +13810,123 @@ return restoreContour(c);
     }
     return out;
   }
-  /* one lobe as an arc between two points on the spine, bulging out by depth. The chord sits
-     on the spine, so the stroke is narrow at its root and widest at its turn - which is what
-     makes it read as a lobe and not as a scallop. */
-  /* one lobe: a stroke that leaves the spine at its root, sweeps out to its turn and comes
-     back, so it is narrow at the root and widest at the turn. The chord is lifted off the
-     spine by `lift` so the stroke leaves the spine instead of hugging it, and the belly sits
-     `depth` beyond that. The bulge is 2*sagitta/chord, which is exact for a circular arc. */
-  function lobeArc(pA, pB, depth, side, back, lift) {
-    var dx = pB[0] - pA[0], dy = pB[1] - pA[1], d = Math.hypot(dx, dy);
-    if (!(d > 0.05)) return null;
-    var ux = dx / d, uy = dy / d, nx = -uy * side, ny = ux * side;
-    var shrink = Math.max(0.05, Math.min(0.95, back));
-    var L0 = Math.max(0, lift || 0);
-    /* root sits close to the spine, the far end lifts, so the lobe's mouth is at the root */
-    var chordA = [pA[0] + nx * L0 * 0.15, pA[1] + ny * L0 * 0.15];
-    var chordB = [pB[0] - ux * d * shrink * 0.5 + nx * L0, pB[1] - uy * d * shrink * 0.5 + ny * L0];
-    var cd = Math.hypot(chordB[0] - chordA[0], chordB[1] - chordA[1]);
-    if (!(cd > 0.05)) return null;
-    var sag = Math.max(0.05, depth);
-    var bulge = 2 * sag / cd;
-    if (!(bulge > 1e-9)) return null;
-    var cross = (chordB[0] - chordA[0]) * ny - (chordB[1] - chordA[1]) * nx;
-    var sgn = (cross >= 0 ? 1 : -1);
-    var mx = (chordA[0] + chordB[0]) / 2, my = (chordA[1] + chordB[1]) / 2;
-    var belly = [mx + nx * sag * sgn * (side > 0 ? 1 : -1) * 0 + 0, my];
-    /* the belly sits on the side the arc sweeps towards */
-    belly = [mx - uy * sag * sgn * side * 0 + nx * 0, my];
-    belly = [mx + nx * sag * (sgn > 0 ? 1 : -1), my + ny * sag * (sgn > 0 ? 1 : -1)];
-    return { a: chordA, b: chordB, bulge: sgn * bulge, belly: belly };
+  /* the leaf's half-width at a fraction of its length: widest at two thirds, tapering to the
+     base and to the tip. The width he types is the widest point, so this is where the hooks
+     get their reach from - the reach is not a separate number that can disagree with it. */
+  function leafHalfAt(u, W, cap) {
+    var up = 2 / 3, p;
+    if (u <= 0) return 0;
+    if (u >= 1) return 0;
+    p = (u <= up) ? Math.pow(u / up, 0.55) : Math.pow((1 - u) / (1 - up), 0.85);
+    return Math.min(W / 2, (cap > 0 ? cap : W / 2)) * p;
   }
-  /* how wide the drawn line-work leaf is at a fraction u of its length: the belly of the lobe
-     that owns that point, on both sides. This is the width the gate reports, so the number he
-     reads is the number the file actually has - not the silhouette's. */
-  function leafLineHalfAt(u, lobes, dep) {
-    var x = u * lobes, best = 0;
-    for (var k = 0; k < lobes; k++) {
-      var s = (x - k - 0.5) / 0.5;            /* -1..1 across one lobe slot */
-      if (s > -1 && s < 1) best = Math.max(best, Math.cos(Math.PI * s * 0.5));
-    }
-    return dep * best;
+  /* one hook: a circular arc that starts on the spine with its tangent along the spine, curls
+     outward and turns back. Radius is chosen so the arc's furthest point sits exactly `reach`
+     off the spine, and the bulge is tan(sweep/4) - exact for a circular arc. */
+  function leafHook(R, T, n, reach, sweepDeg) {
+    var th = Math.max(0.4, Math.min(Math.PI, sweepDeg * Math.PI / 180));
+    var r = reach / Math.max(1e-6, (1 - Math.cos(th)));
+    var C = [R[0] + n[0] * r, R[1] + n[1] * r];
+    var pt = function (phi) {
+      return [C[0] + r * (-n[0] * Math.cos(phi) + T[0] * Math.sin(phi)),
+              C[1] + r * (-n[1] * Math.cos(phi) + T[1] * Math.sin(phi))];
+    };
+    var E = pt(th), M = pt(th / 2);
+    var cross = (E[0] - R[0]) * (M[1] - R[1]) - (E[1] - R[1]) * (M[0] - R[0]);
+    return { a: R, b: E, bulge: Math.tan(th / 4) * (cross >= 0 ? 1 : -1), mid: M };
   }
   function genLeafLines(L, W, lobes, lobeD, curl, gap, back, tipKind) {
     var spine = leafSpinePts(L, curl, 48);
-    /* the width he types is the leaf's widest point, so the lobe belly is half of it. The
-       depth field caps it: he can make the lobes shallower than the leaf is wide, never deeper. */
-    var dep = Math.max(1, Math.min(lobeD, W / 2 - 0.5));
-    var strokes = [];                       /* {pts:[x,y,...], bulges:[...]}, all in local mm */
-    var extent = [];                        /* every point that the ink reaches, for centring */
+    var cap = (lobeD > 0 && lobeD < W / 2) ? lobeD : 0;   /* 0 = the width field rules */
+    var sweep = 120 + Math.max(0, Math.min(90, back * 100)) * 0.45;  /* 120..160 degrees */
+    var strokes = [], extent = [];
     var flat = [];
     spine.forEach(function (q) { flat.push(q[0], q[1]); extent.push([q[0], q[1]]); });
     strokes.push({ pts: flat, bulges: null });
     var at = function (u) { var f = u * (spine.length - 1), i2 = Math.floor(f), fr = f - i2;
       var p = spine[Math.min(spine.length - 1, i2)], q = spine[Math.min(spine.length - 1, i2 + 1)];
       return [p[0] + (q[0] - p[0]) * fr, p[1] + (q[1] - p[1]) * fr]; };
-    var put = function (arc) {
-      if (!arc) return;
-      strokes.push({ pts: [arc.a[0], arc.a[1], arc.b[0], arc.b[1]], bulges: [0, arc.bulge] });
-      extent.push(arc.a, arc.b, arc.belly);
+    var tanAt = function (u) { var p = at(Math.max(0, u - 0.012)), q = at(Math.min(1, u + 0.012));
+      var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
+    var nrmAt = function (u) { var t2 = tanAt(u); return [-t2[1], t2[0]]; };
+    /* one side is built, then reflected across the spine for the other: two independent
+       calculations are what made the two sides disagree before. */
+    /* one lobe: a lead-in at about thirty degrees to the spine that runs out to the leaf's edge
+       while barely widening, then a tight hook at the outer end sweeping 200..270 degrees, so
+       the tip comes back towards the base. The lead-in is four fifths of the stroke; all of the
+       curvature is in the hook. Two true arcs, two bulges. */
+    var bulgeThrough = function (a, b, m) {
+      var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+      if (!(d > 0.05)) return 0;
+      var cross = dx * (m[1] - a[1]) - dy * (m[0] - a[0]);
+      return (cross >= 0 ? 1 : -1) * 2 * (Math.abs(cross) / d) / d;
+    };
+    var arcR = function (R, T, n, r, th) {
+      var C = [R[0] + n[0] * r, R[1] + n[1] * r];
+      var pt = function (phi) { return [C[0] + r * (-n[0] * Math.cos(phi) + T[0] * Math.sin(phi)),
+                                        C[1] + r * (-n[1] * Math.cos(phi) + T[1] * Math.sin(phi))]; };
+      var E = pt(th), M = pt(th / 2);
+      var cross = (E[0] - R[0]) * (M[1] - R[1]) - (E[1] - R[1]) * (M[0] - R[0]);
+      return { b: E, bulge: Math.tan(th / 4) * (cross >= 0 ? 1 : -1), mid: M };
+    };
+    /* a spiral hook: a circle whose radius shrinks as it turns, so the end winds into itself
+       instead of closing a tight circle. Sampled and written as three true arcs. */
+    var spiralArc = function (E, T2, nn, r0, th, tighten, phi) {
+      var C = [E[0] + nn[0] * r0, E[1] + nn[1] * r0];
+      var rr = r0 * (1 - tighten * (phi / th));
+      return [C[0] + rr * (-nn[0] * Math.cos(phi) + T2[0] * Math.sin(phi)),
+              C[1] + rr * (-nn[1] * Math.cos(phi) + T2[1] * Math.sin(phi))];
+    };
+    var pushHook = function (u, reach, alongMm) {
+      if (!(reach > 0.3)) return;
+      var R = at(u), T = tanAt(u), n = nrmAt(u);
+      var ang = 30 * Math.PI / 180;                     /* lead-in angle to the spine */
+      var curl = Math.max(0.1, Math.min(0.9, back));
+      /* the hook's own loop is part of the leaf's width, not added to it */
+      var rh = Math.max(1.2, reach * 0.20);
+      var reachE = Math.max(1.5, reach - 2 * rh);
+      /* the lead-in runs past the next root so the lobes overlap, as a stack of scrolls does */
+      var Ls = Math.max(6, reachE / Math.tan(ang) * 1.25);
+      [n, [-n[0], -n[1]]].forEach(function (nn) {
+        var E = [R[0] + T[0] * Ls + nn[0] * reachE, R[1] + T[1] * Ls + nn[1] * reachE];
+        var T2 = [T[0] * Math.cos(ang) + nn[0] * Math.sin(ang), T[1] * Math.cos(ang) + nn[1] * Math.sin(ang)];
+        /* the lead-in is an arc too, a large radius bowing gently away from the spine */
+        var leadSweep = 26 * Math.PI / 180;
+        var th = (300 + 40 * curl) * Math.PI / 180;      /* the hook winds past three quarters */
+        var NP = 6, pts = [R[0], R[1]], bul = [0];
+        pts.push(E[0], E[1]);
+        bul.push(Math.tan(leadSweep / 4) * ((nn[0] * (E[1] - R[1]) - nn[1] * (E[0] - R[0])) >= 0 ? 1 : -1));
+        var prev = E;
+        for (var q = 0; q < NP; q++) {
+          var pA = spiralArc(E, T2, nn, rh, th, 0.55, th * (q + 1) / NP);
+          var pM = spiralArc(E, T2, nn, rh, th, 0.55, th * (q + 0.5) / NP);
+          pts.push(pA[0], pA[1]);
+          bul.push(bulgeThrough(prev, pA, pM));
+          prev = pA;
+        }
+        var P = [prev];
+        strokes.push({ pts: pts, bulges: bul });
+        extent.push(R, E);
+        for (var z = 0; z <= NP; z++) extent.push(spiralArc(E, T2, nn, rh, th, 0.55, th * z / NP));
+      });
     };
     for (var k = 0; k < lobes; k++) {
-      /* each lobe owns its own slot along the spine, with a notch between neighbours, and the
-         lobes get shallower towards the tip so the leaf tapers */
-      var u0 = 0.05 + (k + 0.04) / lobes * 0.88;
-      var u1 = 0.05 + (k + 0.94) / lobes * 0.88;
-      var uMid = (u0 + u1) / 2;
-      var taper = 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, uMid * 0.95 + 0.03));
-      var d = Math.max(0.8, dep * taper);
-      [-1, 1].forEach(function (side) {
-        put(lobeArc(at(u0), at(u1), d, side, back, d * 0.45));
-      });
+      var slot = 0.86 / lobes;
+      var u = 0.07 + (k + 0.05) * slot;
+      var reach = leafHalfAt(u + slot * 0.55, W, cap);
+      pushHook(u, reach, slot * 0.62 * L);
     }
     if (tipKind === 'curl') {
-      put(lobeArc(at(0.88), at(1), Math.max(2, dep * 0.5), 1, 0.55, dep * 0.2));
+      pushHook(0.93, Math.max(1.5, leafHalfAt(0.96, W, cap)), 0.07 * L);
     } else {
+      var tR = at(0.90), tT = tanAt(0.90), tN = nrmAt(0.90);
+      var rp = Math.max(1.2, leafHalfAt(0.93, W, cap) * 0.7);
       [-1, 1].forEach(function (side) {
-        put(lobeArc(at(0.86), at(1), Math.max(1.5, dep * 0.30), side, 0.2, dep * 0.05));
+        var hh = leafHook(tR, tT, [tN[0] * side, tN[1] * side], rp, 130);
+        strokes.push({ pts: [hh.a[0], hh.a[1], hh.b[0], hh.b[1]], bulges: [0, hh.bulge] });
+        extent.push(hh.mid, hh.b);
       });
     }
-    /* ONE offset for the whole leaf: centring each stroke on the sheet separately stacked every
-       lobe in the middle of the leaf instead of spreading them along the spine. */
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     extent.forEach(function (q) {
       if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0];
@@ -13903,9 +13941,11 @@ return restoreContour(c);
       }
       addContour(pts, false);
       var ci = result.contours.length - 1, cc = result.contours[ci];
-      if (st.bulges) cc.segs = pts.map(function (v, idx) {
-        return { x: pts[idx * 2], y: pts[idx * 2 + 1], b: st.bulges[idx] || 0 };
-      }).filter(function (g2, idx) { return idx < pts.length / 2; });
+      if (st.bulges) {
+        var segs = [];
+        for (var v = 0; v * 2 + 1 < pts.length; v++) segs.push({ x: pts[v * 2], y: pts[v * 2 + 1], b: st.bulges[v] || 0 });
+        cc.segs = segs;
+      }
       made++;
     });
     return made;
@@ -13914,14 +13954,15 @@ return restoreContour(c);
     var L = parseFloat($('leLen') ? $('leLen').value : '') || 200;
     var W = parseFloat($('leWid') ? $('leWid').value : '') || 60;
     var lobes = Math.max(1, parseInt($('leLobes') ? $('leLobes').value : '', 10) || 4);
-    var lobeD = parseFloat($('leDepth') ? $('leDepth').value : '') || 12;
+    var lobeD = parseFloat($('leDepth') ? $('leDepth').value : '');
+    if (!isFinite(lobeD)) lobeD = 0;
     var curl = (parseFloat($('leCurl') ? $('leCurl').value : '') || 15) * Math.PI / 180;
     var jit = Math.max(0, Math.min(45, parseFloat($('leJit') ? $('leJit').value : '') || 0));
     var gap = parseFloat($('leGap') ? $('leGap').value : '') || 6;
     var kind = ($('leKind') && $('leKind').value) || 'line';
     var tipKind = ($('leTip') && $('leTip').value) || 'curl';
     var back = Math.max(0, Math.min(90, parseFloat($('leBack') ? $('leBack').value : '') || 35)) / 100;
-    if (!(L > 20) || !(W > 4) || !(lobeD > 0) || !(gap > 0)) {
+    if (!(L > 20) || !(W > 4) || !(lobeD >= 0) || !(gap > 0)) {
       $('editHint').textContent = 'اكتب الطول والعرض وعمق الفص وأقل مسافة — كلهم أكبر من صفر.';
       return false;
     }
@@ -13929,6 +13970,14 @@ return restoreContour(c);
       $('editHint').textContent = 'عمق الفص ' + fmt(lobeD, 1) + ' مم أكبر من نص عرض الورقة ' + fmt(W / 2, 1) +
         ' مم، يعنى الفص هيطلع أعمق من الورقة نفسها. يا تقلّل عمق الفص لـ ' + fmt(Math.max(1, W / 2 - 1), 1) +
         ' مم، يا تكبّر عرض الورقة لـ ' + fmt(lobeD * 2 + 2, 0) + ' مم.';
+      return false;
+    }
+    if (L / lobes < W * 0.8) {
+      var maxLobes = Math.max(1, Math.floor(L / (W * 0.8)));
+      $('editHint').textContent = 'الورقة ' + fmt(L, 0) + '×' + fmt(W, 0) + ' مم بتدي كل فص ' + fmt(L / lobes, 1) +
+        ' مم من الساق، والفص محتاج ' + fmt(W * 0.8, 1) + ' مم على الأقل عند العرض ده وإلا يطلع زي الشتلة. ' +
+        'يا تقلّل الفصوص لـ ' + maxLobes + '، يا تكبّر العرض لـ ' + fmt(L / lobes / 0.8, 0) + ' مم، يا تطوّل الورقة لـ ' +
+        fmt(lobes * W * 0.8, 0) + ' مم.';
       return false;
     }
     if (L / lobes < lobeD * 2) {
@@ -13973,12 +14022,8 @@ return restoreContour(c);
        length the leaf has to be at least twice the stroke gap wide, or the lobes and the tip
        cap fight each other and the tip comes out wrong. It refuses and says which number to
        move - it never quietly produces a leaf that looks wrong at the tip. */
-    var lineDep = Math.max(1, Math.min(lobeD, W / 2 - 0.5));
-    var wAt75;
-    if (kind === 'line') {
-      wAt75 = 0;
-      for (var _s = 0; _s <= 8; _s++) wAt75 = Math.max(wAt75, leafLineHalfAt(0.70 + _s * 0.0125, lobes, lineDep) * 2);
-    } else { wAt75 = halfAt(0.75) * 2; }
+    var wAt75 = (kind === 'line') ? leafHalfAt(0.75, W, (lobeD > 0 && lobeD < W / 2) ? lobeD : 0) * 2
+                                  : halfAt(0.75) * 2;
     if (wAt75 < gap * 2 - 1e-9) {
       var needLobes = Math.max(1, Math.floor(lobes * wAt75 / (gap * 2)));
       $('editHint').textContent = 'الورقة عند 75% من طولها عرضها ' + fmt(wAt75, 1) + ' مم، وأقل مسافة ' +
