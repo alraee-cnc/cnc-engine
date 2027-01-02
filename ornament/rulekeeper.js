@@ -479,7 +479,7 @@
              between strokes; the same element never counts against itself */
           /* loops split out of one drawn stroke are still that stroke: they
              are not two strokes with a gap between them */
-          if (ca.src && cb.src && ca.src.side === cb.src.side &&
+          if (ca.src && cb.src && ca.src.side === cb.src.side && ca.src.i === cb.src.i &&
               (ca.src.path === cb.src.path || (ca.src.grp && ca.src.grp === cb.src.grp))) continue;
           if (same(A.c, B.c)) continue;
           var g2 = segGap(A.p, A.q, B.p, B.q);
@@ -517,6 +517,57 @@
     }
     return { ok: false, gap: b.gap, room: room, need: Math.round(base * (bit / Math.max(0.01, b.gap)) * 1.06),
              a: b.aName, b: b.bName };
+  }
+
+  /* Merging two strokes only helps when the tight pair is a junction: two
+     ends that nearly meet. Joined, they are one stroke and the gap is gone.
+     Two parallel strokes joined just make a narrow hairpin, so try the join,
+     measure it, and keep it only if the bit gets through. */
+  function mergeTight(rule, bitDia) {
+    var bit = Math.max(0.2, +bitDia || 3);
+    var geo = derive(rule), b = bitReport(geo, bit);
+    if (b.ok) return { ok: true, already: true, gap: b.gap };
+    if (b.a < 0 || b.b < 0) return { ok: false, why: 'none' };
+    var ca = geo.contours[b.a], cb = geo.contours[b.b];
+    if (!ca || !cb || !ca.src || !cb.src || ca.src.path === cb.src.path) {
+      return { ok: false, why: 'same', gap: b.gap, a: b.aName, b: b.bName };
+    }
+    var A = rule.motif[ca.src.path], B = rule.motif[cb.src.path];
+    if (!A || !B) return { ok: false, why: 'none' };
+    var a0 = A.pts[0], a1 = A.pts[A.pts.length - 1], b0 = B.pts[0], b1 = B.pts[B.pts.length - 1];
+    var d = [hypot(a0[0] - b0[0], a0[1] - b0[1]), hypot(a0[0] - b1[0], a0[1] - b1[1]),
+             hypot(a1[0] - b0[0], a1[1] - b0[1]), hypot(a1[0] - b1[0], a1[1] - b1[1])];
+    var best = 0, k;
+    for (k = 1; k < 4; k++) if (d[k] < d[best]) best = k;
+    var ptsA = A.pts.slice(), ptsB = B.pts.slice();
+    if (best === 1) ptsB.reverse();
+    else if (best === 2) ptsA.reverse();
+    else if (best === 3) { ptsA.reverse(); ptsB.reverse(); }
+    /* a join that doubles back is a fold: the two arms end up a gap apart
+       with no way in for the bit, so the flag would go green on a shape the
+       machine cannot cut. Only join when the strokes carry on from each other */
+    var pa = ptsA[ptsA.length - 1], pb1 = ptsA[ptsA.length - 2] || pa;
+    var pb = ptsB[1] || ptsB[0], pc = ptsB[0];
+    var v1 = [pa[0] - pb1[0], pa[1] - pb1[1]], v2 = [pc[0] - pb[0], pc[1] - pb[1]];
+    var l1 = hypot(v1[0], v1[1]), l2 = hypot(v2[0], v2[1]);
+    if (l1 > 1e-9 && l2 > 1e-9) {
+      var cosang = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2);
+      if (cosang < -0.5) {
+        return { ok: false, why: 'fold', gap: b.gap, a: b.aName, b: b.bName };
+      }
+    }
+    var wA = (A.w && A.w.length ? A.w[0] : 1), wB = (B.w && B.w.length ? B.w[0] : 1);
+    var joined = ptsA.concat(ptsB);
+    var m = deep(rule.motif);
+    m[ca.src.path] = {
+      pts: joined, w: joined.map(function () { return (wA + wB) / 2; }), closed: false,
+      kind: 'stroke', tier: 0, gap: 2, name: (A.name || 'خط') + ' + ' + (B.name || 'خط')
+    };
+    m.splice(cb.src.path, 1);
+    var t = deep(rule); t.motif = m;
+    var tb = bitReport(derive(t), bit);
+    if (tb.ok) return { ok: true, motif: m, gap: tb.gap, was: b.gap, a: b.aName, b: b.bName };
+    return { ok: false, why: 'narrow', gap: b.gap, after: tb.gap, a: b.aName, b: b.bName };
   }
 
   function nameOf(geo, ci) {
@@ -783,6 +834,7 @@
     strokeOutline: strokeOutline,
     bitReport: bitReport,
     widenToClear: widenToClear,
+    mergeTight: mergeTight,
     selfCrosses: selfCrosses,
     splitLoops: splitLoops,
     rdp: rdp,

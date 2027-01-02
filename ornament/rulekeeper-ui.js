@@ -492,6 +492,51 @@
         res.room + ' مم. ادمج الخطين أو اشطب واحد.';
     });
     $('fixMerge').addEventListener('click', function () {
+      var res = RK.mergeTight(S.rule, S.rule.bit);
+      if (res.already) { $('bitMsg').textContent = 'البنطة بتعدّي أصلاً.'; return; }
+      if (res.ok) {
+        S.undo.push(deep(S.rule.motif));
+        S.rule.motif = res.motif;
+        render();
+        $('bitMsg').innerHTML = 'اتدمجوا في خط واحد والفراغ بقى ' + res.gap.toFixed(1) + ' مم.';
+        return;
+      }
+      if (res.why === 'fold') {
+        $('bitMsg').innerHTML = 'الدمج مش هينفع هنا: ' + res.a + ' و' + res.b +
+          ' متوازيين، ولو اتدمجوا بيعملوا كوع مقفول (' + res.gap.toFixed(1) +
+          ' مم) البنطة مش هتدخله. وسّع أو اشطب.';
+      } else if (res.why === 'narrow') {
+        $('bitMsg').innerHTML = 'اتدمجوا وبقى الفراغ ' + res.after.toFixed(1) +
+          ' مم — لسه أقل من البنطة. اشطب أو وسّع.';
+      } else {
+        $('bitMsg').textContent = 'مفيش اتنين خطوط يتدمجوا.';
+      }
+    });
+    $('fixDrop').addEventListener('click', function () {
+      var b = lastBit; if (!b || b.a < 0) return;
+      var srcs = [S.lastGeo.contours[b.a].src, S.lastGeo.contours[b.b].src].filter(Boolean);
+      if (!srcs.length) return;
+      S.undo.push(deep(S.rule.motif));
+      var idx = srcs[0].path;
+      S.rule.motif.splice(idx, 1);
+      render();
+    });
+    $('fixWiden').addEventListener('click', function () {
+      var res = RK.widenToClear(S.rule, S.rule.bit);
+      if (res.already) { $('bitMsg').textContent = 'البنطة بتعدّي أصلاً.'; return; }
+      if (res.ok) {
+        S.undo.push(deep(S.rule.motif));
+        S.rule.unitTarget = res.unit;
+        syncInputs(); render();
+        $('bitMsg').innerHTML = 'اتوسّعت الوحدة لـ ' + res.unit + ' مم والفراغ بقى ' + res.gap.toFixed(1) + ' مم.';
+        return;
+      }
+      /* a gap inside the unit does not move when the unit grows */
+      $('bitMsg').innerHTML = 'التوسيع مش هينفع: الفراغ بين ' + res.a + ' و' + res.b +
+        ' ثابت جوه الوحدة (' + res.gap.toFixed(1) + ' مم)، والضلع مابيساعش وحدة أكبر من ' +
+        res.room + ' مم. ادمج الخطين أو اشطب واحد.';
+    });
+    $('fixMerge').addEventListener('click', function () {
       var b = lastBit; if (!b || b.a < 0 || b.b < 0) return;
       var ca = S.lastGeo.contours[b.a], cb = S.lastGeo.contours[b.b];
       if (!ca.src || !cb.src || ca.src.path === cb.src.path) return;
