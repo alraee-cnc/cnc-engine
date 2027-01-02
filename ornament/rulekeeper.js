@@ -477,8 +477,9 @@
           var ca = geo.contours[A.c], cb = geo.contours[B.c];
           /* two rings of one stroke are the groove width apart, not a gap
              between strokes; the same element never counts against itself */
-          /* loops split out of one drawn stroke are still that stroke: they
-             are not two strokes with a gap between them */
+          /* the two rings of one stroke are the groove width apart, not a gap
+             between strokes; but the two arms of a hairpin ARE a gap, so a
+             pair from the same stroke still counts unless it is the same ring */
           if (ca.src && cb.src && ca.src.side === cb.src.side && ca.src.i === cb.src.i &&
               (ca.src.path === cb.src.path || (ca.src.grp && ca.src.grp === cb.src.grp))) continue;
           if (same(A.c, B.c)) continue;
@@ -507,7 +508,11 @@
     if (b.ok) return { ok: true, already: true, gap: b.gap, unit: rule.unitTarget };
     var base = Math.max(20, rule.unitTarget || 100);
     var room = Math.max(10, Math.floor((rule.w - 2 * (rule.band || 45)) / 2));
-    var tries = [1.15, 1.3, 1.5, 1.8, 2.2, 3, 4];
+    /* try the size the ratio asks for first, then a ladder: a fixed ladder can
+       step over the one size that works */
+    var want = bit / Math.max(0.01, b.gap) * 1.06;
+    var tries = [want, 1.15, 1.3, 1.5, 1.8, 2.2, 3, 4].filter(function (f) { return f > 1.01; })
+      .sort(function (x, y) { return x - y; });
     for (var i = 0; i < tries.length; i++) {
       var u = Math.round(base * tries[i]);
       if (u > room) break;
@@ -582,7 +587,7 @@
   /* ------------------------------------------------------------------ rule */
   var DEFAULT_RULE = {
     name: 'إطار البالميت',
-    w: 600, h: 240, band: 45,
+    w: 600, h: 240, band: 45, fieldGap: 3.04,
     unitTarget: 100, countMode: 'auto', count: 6,
     symmetry: 'mirror',
     corner: 'rosette',
@@ -753,7 +758,11 @@
 
     /* the frame itself: outer cut and the field edge */
     contours.unshift({ pts: [[0, 0], [w, 0], [w, h], [0, h]], closed: true, layer: 'OUTER' });
-    contours.push({ pts: [[band, band], [w - band, band], [w - band, h - band], [band, h - band]], closed: true, layer: 'FIELD' });
+    /* the frame clearance is his to set: the model's own clearance is 3.04 mm,
+       so the field line only moves when he asks for more than that */
+    var fg = Math.max(0, (+r.fieldGap || 0) - 3.04);
+    var fb = Math.min(band + fg, Math.min(w, h) / 2 - 2);
+    contours.push({ pts: [[fb, fb], [w - fb, fb], [w - fb, h - fb], [fb, h - fb]], closed: true, layer: 'FIELD' });
 
     var cutLen = 0, xs = [], ys = [];
     contours.forEach(function (c) {
