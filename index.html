@@ -275,20 +275,25 @@
   #p3bar{position:absolute; top:calc(8 * var(--u)); right:calc(8 * var(--u)); display:flex; gap:calc(6 * var(--u)); align-items:center;
     background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:0 calc(8 * var(--u)); height:calc(26 * var(--u));
     font-size:calc(11 * var(--u)); color:var(--muted); z-index:9}
-  /* the three numbers he needs before he cuts, under the bar and over the surface */
-  #p3facts{position:absolute; top:calc(40 * var(--u)); right:calc(8 * var(--u)); display:flex; flex-wrap:wrap;
-    gap:calc(10 * var(--u)); align-items:center; background:var(--panel); border:1px solid var(--line);
-    border-radius:4px; padding:calc(5 * var(--u)) calc(8 * var(--u)); font-size:calc(11 * var(--u));
-    color:var(--ink); z-index:9; max-width:calc(560 * var(--u))}
+  /* the numbers he needs before he cuts: one strip along the bottom of the canvas, so the
+     object in the middle stays clear. Stacked boxes over the model covered a quarter of it. */
+  #p3facts{position:absolute; bottom:calc(8 * var(--u)); left:50%; transform:translateX(-50%); display:flex;
+    flex-wrap:nowrap; gap:calc(10 * var(--u)); align-items:center; background:var(--panel); border:1px solid var(--line);
+    border-radius:4px; padding:calc(4 * var(--u)) calc(10 * var(--u)); font-size:calc(11 * var(--u));
+    color:var(--ink); z-index:9; max-width:calc(96% ); overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
   #p3facts[hidden]{display:none}
   #p3facts .f b{font-weight:600; color:var(--muted); margin-inline-end:calc(3 * var(--u))}
   #p3facts .at{color:var(--muted)}
   #p3prog{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--panel);
     border:1px solid var(--line); border-radius:4px; padding:calc(10 * var(--u)) calc(14 * var(--u));
     font-size:calc(12 * var(--u)); display:flex; gap:calc(8 * var(--u)); align-items:center; z-index:10}
-  #p3note{position:absolute; bottom:calc(44 * var(--u)); left:calc(8 * var(--u)); max-width:calc(460 * var(--u)); background:var(--panel);
+  /* the long explanation lives behind the ⓘ in the bar. It used to be permanently on top of
+     the model: he reads it once and then it is in the way for good. */
+  #p3note{position:absolute; top:calc(40 * var(--u)); right:calc(8 * var(--u)); width:calc(360 * var(--u));
+    max-height:calc(60vh); overflow:auto; background:var(--panel);
     border:1px solid var(--line); border-radius:4px; padding:calc(8 * var(--u)) calc(10 * var(--u));
-    font-size:calc(11 * var(--u)); color:var(--muted); line-height:1.55; z-index:9}
+    font-size:calc(11 * var(--u)); color:var(--muted); line-height:1.55; z-index:11;
+    box-shadow:0 8px 24px rgba(0,0,0,.18)}
 
   /* ---------- right dock ---------- */
   .splitter{grid-column:3; cursor:col-resize; background:transparent; position:relative; z-index:5}
@@ -808,6 +813,7 @@
         <div class="psep"></div>
         <div class="snapnote" id="expPol">أبيض = السطح، أسود = أعمق نقطة.</div>
         <div class="snapnote" id="expRes"></div>
+        <div class="snapnote" id="expReach"></div>
       </div>
       <div class="snappop obpanel" id="gearPop" hidden>
         <div class="row thseg">
@@ -1128,6 +1134,7 @@
           <button class="mini" id="p3top">من فوق</button>
           <button class="mini" id="p3persp">منظور</button>
           <button class="mini" id="p3reset">إعادة الضبط</button>
+          <button class="mini" id="p3help" title="ليه السطح شكله كده" aria-label="ليه السطح شكله كده">ⓘ</button>
           <span id="p3info"></span>
         </div>
         <div id="p3facts" hidden></div>
@@ -5947,7 +5954,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='cf24e80239d1e395';</script>
+<script>window.__BUILD='b9ce969dcb445f8d';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -13162,6 +13169,24 @@ return restoreContour(c);
     if (asked > span + 0.01) msg += ' — كتبت ' + fmt(asked, 2) + ' مم، والخط بيسمح بـ ' + fmt(span, 2) + ' مم بس.';
     res.textContent = msg;
   }
+  /* what his bit can physically reach on this drawing, said in the tray next to the map:
+     a depth that fits is only half the question when the groove is narrower than the bit */
+  function expReach() {
+    var el = $('expReach'); if (!el) return;
+    if (!result || (result.mode || 'cut') !== 'relief') { el.textContent = ''; return; }
+    var r = null;
+    try { r = reliefNumbers(); } catch (e) { el.textContent = ''; return; }
+    if (!r || !r.grooveLen) { el.textContent = ''; return; }
+    var need = fmt(r.ballNeed, 2), pct = Math.round(r.reachPct);
+    var msg = 'أضيق فتحة ' + fmt(r.width, 2) + ' مم · بنطة ' + fmt(r.ball, 1) + ' مم محتاجة ' + need + ' مم عشان تنزل';
+    msg += pct >= 60
+      ? (' · البنطة توصل ' + pct + '% من المجرى (' + fmt(r.reachLen, 0) + ' مم من ' + fmt(r.grooveLen, 0) + ')، و' + fmt(r.deadLen, 0) + ' مم هتفضل مرفوعة.')
+      : (pct > 0
+        ? (' · البنطة توصل ' + pct + '% بس من المجرى (' + fmt(r.reachLen, 0) + ' مم من ' + fmt(r.grooveLen, 0) + ')، و' + fmt(r.deadLen, 0) + ' مم هتفضل مرفوعة — صغّر القطعة أو استخدم بنطة أصغر.')
+        : (' · البنطة مش داخلة ولا فتحة على المقاس ده — ' + fmt(r.deadLen, 0) + ' مم من المجرى هتفضل مرفوعة. صغّر القطعة أو استخدم بنطة أصغر.'));
+    el.textContent = msg;
+  }
+  window.__expReach = expReach;
   window.__expInfo = expInfo;
   if ($('expInv')) $('expInv').addEventListener('change', function () { expInfo(); });
   function exportSTL() {
@@ -13255,6 +13280,11 @@ return restoreContour(c);
       }
     }
     var seen = {};
+    /* the nearest gap each segment has to another stroke, so the answer can be a share of
+       the groove length and not only a single tightest number: a bit can be shallow enough
+       and still not get in, because the ball rides on the two rims. */
+    var near = new Array(segs.length);
+    for (i = 0; i < segs.length; i++) near[i] = Infinity;
     for (var b1 = 0; b1 < keys.length; b1++) {
       var cell = buckets[keys[b1]];
       for (var m = 0; m < cell.length; m++) {
@@ -13272,6 +13302,8 @@ return restoreContour(c);
           if (isFinite(d2) && d2 >= 0.05) {
             if (!best || d2 < best.d) best = { d: d2, a: segs[i], b: segs[j] };
             if (d2 < 6 && gaps.length < 400000) gaps.push(d2);
+            if (d2 < near[i]) near[i] = d2;
+            if (d2 < near[j]) near[j] = d2;
           }
         }
       }
@@ -13279,11 +13311,23 @@ return restoreContour(c);
     /* the tightest valley alone is not the whole story: a hand-drawn leaf has spikes where
        two curves nearly touch, and one of those would read as "the groove". The count and
        the median are what tell him how much of his drawing the ball cannot enter. */
+    /* a ball nose needs about 1.1 of its own diameter to descend into a groove: the ball
+       rides on the two rims and touches neither wall. Everything narrower than that stays
+       uncut, so the useful number is how many millimetres of groove the bit can enter. */
+    var ballNeed = 1.1 * D, reachLen = 0, deadLen = 0;
+    for (i = 0; i < segs.length; i++) {
+      var L2 = Math.hypot(segs[i].b[0] - segs[i].a[0], segs[i].b[1] - segs[i].a[1]);
+      if (!isFinite(L2)) continue;
+      if (near[i] >= ballNeed) reachLen += L2; else deadLen += L2;
+    }
+    var grooveLen = reachLen + deadLen;
+    var reachPct = grooveLen > 0 ? (100 * reachLen / grooveLen) : 0;
     gaps.sort(function (p2, q2) { return p2 - q2; });
     var med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : null;
     var tooNarrow = gaps.filter(function (v) { return v < D; }).length;
     var out = { hi: R.hi, at: R.at, lo: R.lo, ball: D, width: best ? best.d : null, median: med,
-                narrowCount: tooNarrow, gapCount: gaps.length, where: best ? best.a.a : null, segs: segs.length };
+                narrowCount: tooNarrow, gapCount: gaps.length, where: best ? best.a.a : null, segs: segs.length,
+                ballNeed: ballNeed, reachPct: reachPct, reachLen: reachLen, deadLen: deadLen, grooveLen: grooveLen };
     var msg;
     if (!best) {
       msg = 'أعلى نقطة ' + fmt(R.hi, 2) + ' مم عند X ' + fmt(R.at[0], 1) + ' · Y ' + fmt(R.at[1], 1) +
@@ -21087,7 +21131,6 @@ return restoreContour(c);
           p3BitInit(); p3BitBuild(P3.view, parseFloat($('bit').value) || 3);
         }
         p3FactsShow();
-        $('p3note').hidden = false;
         $('p3note').innerHTML = (P3.cut ? '<b>السطح اللي شايفه هو اللي البنطة هتسيبه</b> — مش الشكل اللي طلبته: البنطة ' +
             fmt(parseFloat($('bit').value) || 3, 2) + ' مم بتملا أي حاجة أضيق من نص قطرها، والشكل ده هو ناتج الملا.<br>' : '') +
           (fromFile
@@ -21135,6 +21178,12 @@ return restoreContour(c);
   $('p3top').addEventListener('click', function () { P3.pitch = Math.PI / 2 - 0.001; P3.yaw = 0; p3Render(); });
   $('p3persp').addEventListener('click', function () { P3.pitch = 0.95; P3.yaw = -0.55; p3Render(); });
   $('p3reset').addEventListener('click', function () { P3.zoom = 1; P3.pitch = 0.95; P3.yaw = -0.55; p3Render(); });
+  if ($('p3help')) $('p3help').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var n = $('p3note');
+    n.hidden = !n.hidden;
+    $('p3help').classList.toggle('on', !n.hidden);
+  });
   p3c.addEventListener('mousedown', function (e) { P3.drag = { x: e.clientX, y: e.clientY }; });
   window.addEventListener('mousemove', function (e) {
     if (!P3.drag || !P3.on) return;
@@ -21850,7 +21899,7 @@ return restoreContour(c);
       var was = !p.hidden;
       obCloseAll(p);
       p.hidden = was;
-      if (!p.hidden) { placePop(p, b); if (x[0] === 'gExport') { try { expInfo(); } catch (e) { } } }
+      if (!p.hidden) { placePop(p, b); if (x[0] === 'gExport') { try { expInfo(); } catch (e) { } try { expReach(); } catch (e) { } } }
       obSync();
     });
   });
