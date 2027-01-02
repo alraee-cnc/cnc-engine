@@ -227,6 +227,10 @@
         : 'مفيش فراغ بين خطين متوازيين أضيق من البنطة.';
       fix.hidden = true;
     }
+    if (S.bitNote && Date.now() - S.bitNoteAt < 9000) {
+      msg.style.color = css('--warn');
+      msg.innerHTML = S.bitNote;
+    }
   }
   function updateStats(geo) {
     var s = geo.stats;
@@ -371,6 +375,7 @@
 
   /* ---------------------------------------------------------------- draw */
   var raf = null;
+  function note(html) { S.bitNote = html; S.bitNoteAt = Date.now(); }
   function render() {
     if (raf) cancelAnimationFrame(raf);
     raf = requestAnimationFrame(doRender);
@@ -467,97 +472,52 @@
         S.sel = null; render();
       }
     });
-    $('fixDrop').addEventListener('click', function () {
-      var b = lastBit; if (!b || b.a < 0) return;
-      var srcs = [S.lastGeo.contours[b.a].src, S.lastGeo.contours[b.b].src].filter(Boolean);
-      if (!srcs.length) return;
-      S.undo.push(deep(S.rule.motif));
-      var idx = srcs[0].path;
-      S.rule.motif.splice(idx, 1);
-      render();
-    });
     $('fixWiden').addEventListener('click', function () {
       var res = RK.widenToClear(S.rule, S.rule.bit);
-      if (res.already) { $('bitMsg').textContent = 'البنطة بتعدّي أصلاً.'; return; }
+      if (res.already) { note('البنطة بتعدّي أصلاً.'); render(); return; }
       if (res.ok) {
         S.undo.push(deep(S.rule.motif));
         S.rule.unitTarget = res.unit;
-        syncInputs(); render();
-        $('bitMsg').innerHTML = 'اتوسّعت الوحدة لـ ' + res.unit + ' مم والفراغ بقى ' + res.gap.toFixed(1) + ' مم.';
+        syncInputs();
+        note('اتوسّعت الوحدة لـ ' + res.unit + ' مم والفراغ بقى ' + res.gap.toFixed(1) + ' مم.');
+        render();
         return;
       }
-      /* a gap inside the unit does not move when the unit grows */
-      $('bitMsg').innerHTML = 'التوسيع مش هينفع: الفراغ بين ' + res.a + ' و' + res.b +
+      note('التوسيع مش هينفع: الفراغ بين ' + res.a + ' و' + res.b +
         ' ثابت جوه الوحدة (' + res.gap.toFixed(1) + ' مم)، والضلع مابيساعش وحدة أكبر من ' +
-        res.room + ' مم. ادمج الخطين أو اشطب واحد.';
+        res.room + ' مم. ادمج الخطين أو اشطب واحد.');
+      render();
     });
     $('fixMerge').addEventListener('click', function () {
       var res = RK.mergeTight(S.rule, S.rule.bit);
-      if (res.already) { $('bitMsg').textContent = 'البنطة بتعدّي أصلاً.'; return; }
+      if (res.already) { note('البنطة بتعدّي أصلاً.'); render(); return; }
       if (res.ok) {
         S.undo.push(deep(S.rule.motif));
         S.rule.motif = res.motif;
+        note('اتدمجوا في خط واحد والفراغ بقى ' + res.gap.toFixed(1) + ' مم.');
         render();
-        $('bitMsg').innerHTML = 'اتدمجوا في خط واحد والفراغ بقى ' + res.gap.toFixed(1) + ' مم.';
         return;
       }
       if (res.why === 'fold') {
-        $('bitMsg').innerHTML = 'الدمج مش هينفع هنا: ' + res.a + ' و' + res.b +
+        note('الدمج مش هينفع هنا: ' + res.a + ' و' + res.b +
           ' متوازيين، ولو اتدمجوا بيعملوا كوع مقفول (' + res.gap.toFixed(1) +
-          ' مم) البنطة مش هتدخله. وسّع أو اشطب.';
+          ' مم) البنطة مش هتدخله. وسّع أو اشطب.');
       } else if (res.why === 'narrow') {
-        $('bitMsg').innerHTML = 'اتدمجوا وبقى الفراغ ' + res.after.toFixed(1) +
-          ' مم — لسه أقل من البنطة. اشطب أو وسّع.';
+        note('اتدمجوا وبقى الفراغ ' + res.after.toFixed(1) + ' مم — لسه أقل من البنطة. اشطب أو وسّع.');
       } else {
-        $('bitMsg').textContent = 'مفيش اتنين خطوط يتدمجوا.';
+        note('مفيش اتنين خطوط يتدمجوا.');
       }
+      render();
     });
     $('fixDrop').addEventListener('click', function () {
       var b = lastBit; if (!b || b.a < 0) return;
       var srcs = [S.lastGeo.contours[b.a].src, S.lastGeo.contours[b.b].src].filter(Boolean);
-      if (!srcs.length) return;
+      if (!srcs.length) { note('مفيش خط يتشال.'); render(); return; }
       S.undo.push(deep(S.rule.motif));
       var idx = srcs[0].path;
+      var nm = S.rule.motif[idx] && S.rule.motif[idx].name;
       S.rule.motif.splice(idx, 1);
-      render();
-    });
-    $('fixWiden').addEventListener('click', function () {
-      var res = RK.widenToClear(S.rule, S.rule.bit);
-      if (res.already) { $('bitMsg').textContent = 'البنطة بتعدّي أصلاً.'; return; }
-      if (res.ok) {
-        S.undo.push(deep(S.rule.motif));
-        S.rule.unitTarget = res.unit;
-        syncInputs(); render();
-        $('bitMsg').innerHTML = 'اتوسّعت الوحدة لـ ' + res.unit + ' مم والفراغ بقى ' + res.gap.toFixed(1) + ' مم.';
-        return;
-      }
-      /* a gap inside the unit does not move when the unit grows */
-      $('bitMsg').innerHTML = 'التوسيع مش هينفع: الفراغ بين ' + res.a + ' و' + res.b +
-        ' ثابت جوه الوحدة (' + res.gap.toFixed(1) + ' مم)، والضلع مابيساعش وحدة أكبر من ' +
-        res.room + ' مم. ادمج الخطين أو اشطب واحد.';
-    });
-    $('fixMerge').addEventListener('click', function () {
-      var b = lastBit; if (!b || b.a < 0 || b.b < 0) return;
-      var ca = S.lastGeo.contours[b.a], cb = S.lastGeo.contours[b.b];
-      if (!ca.src || !cb.src || ca.src.path === cb.src.path) return;
-      S.undo.push(deep(S.rule.motif));
-      var A = S.rule.motif[ca.src.path], B = S.rule.motif[cb.src.path];
-      if (!A || !B) return;
-      var a0 = A.pts[0], a1 = A.pts[A.pts.length - 1], b0 = B.pts[0], b1 = B.pts[B.pts.length - 1];
-      var d00 = Math.hypot(a0[0] - b0[0], a0[1] - b0[1]), d01 = Math.hypot(a0[0] - b1[0], a0[1] - b1[1]);
-      var d10 = Math.hypot(a1[0] - b0[0], a1[1] - b0[1]), d11 = Math.hypot(a1[0] - b1[0], a1[1] - b1[1]);
-      var best = Math.min(d00, d01, d10, d11);
-      var ptsA = A.pts.slice(), ptsB = B.pts.slice();
-      if (best === d01) ptsB.reverse();
-      else if (best === d10) { ptsA.reverse(); }
-      else if (best === d11) { ptsA.reverse(); ptsB.reverse(); }
-      var joined = ptsA.concat(ptsB);
-      var wsum = (A.w && A.w.length ? A.w[0] : 1) + (B.w && B.w.length ? B.w[0] : 1);
-      S.rule.motif[ca.src.path] = {
-        pts: joined, w: joined.map(function () { return wsum / 2; }), closed: false,
-        kind: 'stroke', tier: 0, gap: 2, name: (A.name || 'خط') + ' + ' + (B.name || 'خط')
-      };
-      S.rule.motif.splice(cb.src.path, 1);
+      note('اتشال ' + (nm || 'الخط') + '.');
       render();
     });
     $('btnUndo').addEventListener('click', undo);
