@@ -861,6 +861,7 @@
           <button class="mini" id="widBtn">قياس العرض</button>
           <span class="hintline" id="mvInfo"></span>
           <span class="hintline" id="zInfo"></span>
+          <span class="hintline" id="clearBanner" hidden style="color:#ff6b6b;font-weight:700"></span>
         </div>
       </div>
       <div class="ob-g" data-g="array">
@@ -2650,37 +2651,78 @@
       closedOf[i] = !!(ends[i] && ends[i][4]);
       nsegOf[i] = (ends[i] && ends[i][5]) || 0;
     }
+    var onPathCache = {};
+    var onPath = function (seg, other) {
+      /* is either end of `seg`'s stroke lying on the other stroke's path? */
+      var key = seg.c + ':' + seg.idx + ':' + other.c;
+      if (onPathCache[key] !== undefined) return onPathCache[key];
+      var e = ends[seg.c];
+      var px = (seg.idx === 0) ? e[0] : e[2], py = (seg.idx === 0) ? e[1] : e[3];
+      var hit = false, q;
+      for (q = 0; q < segs.length && !hit; q++) {
+        var S = segs[q];
+        if (S.c !== other.c) continue;
+        var d = segDist(px, py, px, py, S.ax, S.ay, S.bx, S.by);
+        if (d < 0.05) hit = true;
+      }
+      onPathCache[key] = hit;
+      return hit;
+    };
+    var crosses = function (A, B) {
+      var d1 = (B.bx - B.ax) * (A.ay - B.ay) - (B.by - B.ay) * (A.ax - B.ax);
+      var d2 = (B.bx - B.ax) * (A.by - B.ay) - (B.by - B.ay) * (A.bx - B.ax);
+      var d3 = (A.bx - A.ax) * (B.ay - A.ay) - (A.by - A.ay) * (B.ax - A.ax);
+      var d4 = (A.bx - A.ax) * (B.by - A.ay) - (A.by - A.ay) * (B.bx - A.ax);
+      return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+    };
+    /* a grid the size of the bit: only segments in neighbouring cells can be closer than
+       the bit, so a drawing with thousands of segments stays fast and the answer is the
+       same - this is a prune, not an approximation of the distance itself */
+    var cell = Math.max(1, bit), grid = {};
+    var cellKey = function (cx, cy) { return cx + ':' + cy; };
     for (i = 0; i < nSeg; i++) {
-      var A = segs[i];
+      var S0 = segs[i];
+      var cx0 = Math.floor((S0.ax + S0.bx) / 2 / cell), cy0 = Math.floor((S0.ay + S0.by) / 2 / cell);
+      var kk2 = cellKey(cx0, cy0);
+      if (!grid[kk2]) grid[kk2] = [];
+      grid[kk2].push(i);
+      S0._cx = cx0; S0._cy = cy0;
+    }
+    for (i = 0; i < nSeg; i++) {
+      var A = segs[i], B, k;
       var aminx = Math.min(A.ax, A.bx), amaxx = Math.max(A.ax, A.bx);
       var aminy = Math.min(A.ay, A.by), amaxy = Math.max(A.ay, A.by);
-      for (k = i + 1; k < nSeg; k++) {
-        var B = segs[k];
-        if (A.c === B.c) {
-          var d1 = Math.abs(A.idx - B.idx);
-          if (d1 <= 1) continue;                              /* its own immediate neighbour */
-          if (closedOf[A.c] && d1 === nsegOf[A.c] - 1) continue;   /* the wrap in a closed stroke */
-        } else {
-          /* a shared endpoint where two strokes actually meet is a contact, not a clearance */
-          var atA = (A.idx === 0 || A.idx === nsegOf[A.c] - 1);
-          var atB = (B.idx === 0 || B.idx === nsegOf[B.c] - 1);
-          if (atA && atB) {
-            var dAB = Math.min(Math.hypot(A.ax - B.ax, A.ay - B.ay), Math.hypot(A.bx - B.bx, A.by - B.by),
-                               Math.hypot(A.ax - B.bx, A.ay - B.by), Math.hypot(A.bx - B.ax, A.by - B.ay));
-            if (dAB < tol) continue;
+      for (var dx2 = -1; dx2 <= 1; dx2++) {
+        for (var dy2 = -1; dy2 <= 1; dy2++) {
+          var bucket = grid[cellKey(A._cx + dx2, A._cy + dy2)];
+          if (!bucket) continue;
+          for (var bi = 0; bi < bucket.length; bi++) {
+            k = bucket[bi];
+            if (k <= i) continue;
+            B = segs[k];
+            if (A.c === B.c) {
+              var d1 = Math.abs(A.idx - B.idx);
+              if (d1 <= 1) continue;
+              if (closedOf[A.c] && d1 === nsegOf[A.c] - 1) continue;
+            } else {
+              var aOn = (A.idx === 0 || A.idx === nsegOf[A.c] - 1) ? onPath(A, B) : false;
+              var bOn = (B.idx === 0 || B.idx === nsegOf[B.c] - 1) ? onPath(B, A) : false;
+              if (aOn || bOn) continue;
+              if (crosses(A, B)) continue;
+            }
+            var gx2 = Math.max(0, Math.max(aminx - Math.max(B.ax, B.bx), Math.min(B.ax, B.bx) - amaxx));
+            var gy2 = Math.max(0, Math.max(aminy - Math.max(B.ay, B.by), Math.min(B.ay, B.by) - amaxy));
+            if (gx2 * gx2 + gy2 * gy2 > bit * bit) continue;
+            var d = segDist(A.ax, A.ay, A.bx, A.by, B.ax, B.ay, B.bx, B.by);
+            if (d < bit) {
+              count++;
+              if (places.length < 400) places.push({ d: d, i: A.c, j: B.c, x: A.ax, y: A.ay });
+            }
+            if (d < best) {
+              best = d;
+              bestPair = { d: d, i: A.c, j: B.c, ax: A.ax, ay: A.ay, bx: B.ax, by: B.by };
+            }
           }
-        }
-        var gx = Math.max(0, Math.max(aminx - Math.max(B.ax, B.bx), Math.min(B.ax, B.bx) - amaxx));
-        var gy = Math.max(0, Math.max(aminy - Math.max(B.ay, B.by), Math.min(B.ay, B.by) - amaxy));
-        if (gx * gx + gy * gy > bit * bit && best < Infinity && gx * gx + gy * gy > best * best) continue;
-        var d = segDist(A.ax, A.ay, A.bx, A.by, B.ax, B.ay, B.bx, B.by);
-        if (d < bit) {
-          count++;
-          if (places.length < 200) places.push({ d: d, i: A.c, j: B.c, x: A.ax, y: A.ay });
-        }
-        if (d < best) {
-          best = d;
-          bestPair = { d: d, i: A.c, j: B.c, ax: A.ax, ay: A.ay, bx: B.ax, by: B.ay };
         }
       }
     }
@@ -2723,9 +2765,9 @@
     var closest = null;
     /* one measure for the whole drawing: everywhere a bit of this size cannot reach */
     var cr = clearanceReport(contours, bit);
-    var close = (cr.spots || []).map(function (p) { return [p.d, p.i, p.j]; });
+    var close = (cr.spots || []).map(function (p) { return { d: p.d, i: p.i, j: p.j, x: p.x, y: p.y }; });
     if (cr.pair) closest = { d: cr.pair.d, i: cr.pair.i, j: cr.pair.j, x: cr.pair.ax, y: cr.pair.ay };
-    close.sort(function (a, b) { return a[0] - b[0]; });
+    close.sort(function (a, b) { return a.d - b.d; });
     /* A V-bit has a point, not a diameter, so nothing is too narrow for it: the
        bit enters any width and what changes is the depth. A width w carves
        w / (2 tan(angle/2)) deep. Report that instead of an exclusion, and leave
@@ -3191,7 +3233,7 @@
   var API = {
     grayFromRGBA: grayFromRGBA, upscale: upscale, otsu: otsu, threshold: threshold,
     close1: close1, traceContours: traceContours, cleanPolygon: cleanPolygon,
-    fitAndFlatten: fitAndFlatten, buildDXF: buildDXF, layerNames: layerNames, processGray: processGray, detailFactor: detailFactor, defaultAnalyzer: defaultAnalyzer, isSpeck: isSpeck, inscribedWidth: inscribedWidth, polyStats: polyStats, bitReport: bitReport,
+    fitAndFlatten: fitAndFlatten, buildDXF: buildDXF, layerNames: layerNames, processGray: processGray, detailFactor: detailFactor, defaultAnalyzer: defaultAnalyzer, isSpeck: isSpeck, inscribedWidth: inscribedWidth, polyStats: polyStats, bitReport: bitReport, clearanceReport: clearanceReport,
     _internals: { findCorners: findCorners, resampleClosed: resampleClosed, dropCollinear: dropCollinear,
                   dedupe: dedupe, dpOpen: dpOpen, chaikinOpen: chaikinOpen, signedArea: signedArea,
                   perimeter: perimeter, gaussSmooth: gaussSmooth }
@@ -4097,8 +4139,12 @@
       var rep = E.bitReport(contours, bit);
       rep.thin.forEach(function (t) { narrow.push({ i: t.i, width: t.width, cx: t.cx, cy: t.cy }); });
       (rep.close || []).forEach(function (p) {
-        var loc = closestPoints(contours[p[1]].pts, contours[p[2]].pts);
-        closeList.push({ a: p[1], b: p[2], d: p[0], x: loc[0], y: loc[1] });
+        if (p && p.d != null && p.x != null) {
+          closeList.push({ a: p.i, b: p.j, d: p.d, x: p.x, y: p.y });
+        } else if (p && contours[p[1]] && contours[p[2]]) {
+          var loc = closestPoints(contours[p[1]].pts, contours[p[2]].pts);
+          closeList.push({ a: p[1], b: p[2], d: p[0], x: loc[0], y: loc[1] });
+        }
       });
       closeTotal = rep.closePairs;
       note = 'الشكل أضيق من البنطة في ' + narrow.length + ' مكان، وفيه ' + closeList.length + ' مكان المسافة بينه وبين اللي جنبه أقل من البنطة.';
@@ -4128,6 +4174,8 @@
       open: open, openCount: open.length,
       narrow: narrow, narrowCount: narrow.length,
       close: closeList, closeCount: closeTotal || closeList.length,
+      globalMin: (rep && rep.globalMin != null) ? rep.globalMin : (closeList.length ? closeList[0].d : Infinity),
+      globalCount: (rep && rep.globalCount != null) ? rep.globalCount : closeTotal,
       byLayer: byLayer, totalM: total,
       feedMMMin: feed, rapidMMMin: rapid, plungeSec: plungeSec,
       cutMin: cutMin, travelMin: travelMin, estMin: estMin,
@@ -5787,7 +5835,7 @@
   root.CNCBool = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>window.__BUILD='ba50b6725daf0cef';</script>
+<script>window.__BUILD='7c6880569b3f072a';</script>
 <script>
 var ART_LIB=[["Wood or Plastic",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 10 mm","flat",10.0,null,null],["End Mill 8 mm","flat",8.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 5 mm","flat",5.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["Ogee and Roundover",[["Ogee 6 mm","ogee",6.0,null,null],["Roman Ogee 6 mm","ogee",6.0,null,null],["Roundover 12 mm","ogee",12.0,null,null]]],["Raised Panel",[["Dished Panel Raiser 70mm","panel",70.0,null,null],["Dished Panel Raiser 32mm","panel",32.0,null,null],["Radiused Panel Raiser 50mm","panel",50.0,null,null],["Radiused Panel Raiser 45mm","panel",45.0,null,null],["Bevel Panel Raiser 70mm","panel",70.0,null,null],["Bevel Panel Raiser 45mm","panel",45.0,null,null],["Ogee Panel Raiser 50mm","ogee",50.0,null,null],["Ogee Panel Raiser 67mm","ogee",67.0,null,null],["Veining Tool 10mm","panel",10.0,null,null],["Veining Tool 14mm","panel",14.0,null,null],["Raised Panel Ogee 50 mm","ogee",50.0,null,null],["Raised Panel Cove 50 mm","panel",50.0,null,null],["Raised Panel Straight 50 mm","panel",50.0,null,null]]],["V Shaped Carving Bits",[["Small V-Bit 6 mm 90 degree","v",6.0,90.0,null],["V-Bit 32 mm 90 degree","v",32.0,90.0,null],["V-Bit 32 mm 100 degree","v",32.0,100.0,null],["V-Bit 32 mm 110 degree","v",32.0,110.0,null],["V-Bit 32 mm 120 degree","v",32.0,120.0,null],["V-Bit 32 mm 130 degree","v",32.0,130.0,null],["V-Bit 32 mm 140 degree","v",32.0,140.0,null],["V-Bit 32 mm 150 degree","v",32.0,150.0,null]]]]],["Aluminum",[["Ball Nosed End Mills",[["Ball Nose 180 mm","ball",180.0,null,null],["Ball Nose 30 mm","ball",30.0,null,null],["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 48mm","flat",48.0,null,null],["End Mill 24mm","flat",24.0,null,null],["End Mill 12mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical Rad 0.01 20deg","other",6.0,20.0,0.01],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["Steel",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V Shaped Flat Bottom and radiused bits.",[["Conical Flat 0.8 - 30deg","other",6.0,30.0,null],["Conical Flat 0.6 - 30deg","other",6.0,30.0,null],["Conical Flat 0.4 - 30deg","other",6.0,30.0,null],["Conical Flat 0.2 - 30deg","other",6.0,30.0,null],["Conical Flat 0.1 - 30deg","other",6.0,30.0,null],["Conical Flat 0.05 - 30deg","other",6.0,30.0,null],["Conical Flat 0.8 - 20deg","other",6.0,20.0,null],["Conical Flat 0.6 - 20deg","other",6.0,20.0,null],["Conical Flat 0.4 - 20deg","other",6.0,20.0,null],["Conical Flat 0.2 - 20deg","other",6.0,20.0,null],["Conical Flat 0.1 - 20deg","other",6.0,20.0,null],["Conical Flat 0.05 - 20deg","other",6.0,20.0,null],["Conical 0.25 Flat - 15 degrees","other",6.0,15.0,0.25],["Conical 0.125 Flat - 10 degrees","other",6.0,10.0,0.125],["Conical - Rad .75 - 10 degree","other",6.35,10.0,0.75],["V-Bit 6 mm 90 degree","other",6.0,90.0,null],["Conical 0.005 Flat - 10 degrees","other",0.25,10.0,0.005],["Conical 0.01 Flat - 15 degrees","other",0.25,15.0,0.01],["Conical Flat 0.03 - 30deg","other",0.25,30.0,null],["Conical Flat 0.02 - 30deg","other",0.25,30.0,null],["Conical Flat 0.01 - 30deg","other",0.25,30.0,null],["Conical Flat 0.07 - 30deg","other",0.25,30.0,null],["Conical Flat 0.003 - 30deg","other",0.25,30.0,null],["Conical Flat 0.002 - 30deg","other",0.25,30.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.02 - 20deg","other",0.25,20.0,null],["Conical Flat 0.01 - 20deg","other",0.25,20.0,null],["Conical Flat 0.07 - 20deg","other",0.25,20.0,null],["Conical Flat 0.03 - 20deg","other",0.25,20.0,null],["Conical Flat 0.002 - 20deg","other",0.25,20.0,null],["Conical 0.009 Flat - 15 degrees","other",0.25,15.0,0.009],["Conical 0.004 Flat - 10 degrees","other",0.25,10.0,0.004],["Conical - Rad 0.02 - 10 degree","other",0.25,10.0,0.02]]]]],["High Density Urethane (HDU)",[["Ball Nosed End Mills",[["Ball Nose 12 mm","ball",12.0,null,null],["Ball Nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 1.5 mm","ball",1.5,null,null]]],["End Mills",[["End Mill 12 mm","flat",12.0,null,null],["End Mill 6 mm","flat",6.0,null,null],["End Mill 3 mm","flat",3.0,null,null],["End Mill 1.5 mm","flat",1.5,null,null]]],["V-Shaped carving bits",[["V-Bit 32 mm 90 degree","other",32.0,90.0,null],["V-Bit 32 mm 100 degree","other",32.0,100.0,null],["V-Bit 32 mm 110 degree","other",32.0,110.0,null],["V-Bit 32 mm 120 degree","other",32.0,120.0,null],["V-Bit 32 mm 130 degree","other",32.0,130.0,null],["V-Bit 32 mm 140 degree","other",32.0,140.0,null],["V-Bit 32 mm 150 degree","other",32.0,150.0,null]]]]],["Jewellery Tools",[["Copper",[["End Mill 3 mm","flat",3.0,null,null],["Ball Nose 1 mm","ball",1.0,null,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .05 R","other",3.0,20.0,null]]],["Silver",[["20 deg incl .1 R","other",3.0,20.0,null],["20 deg incl .25 R","other",3.0,20.0,null],["20 deg incl .3 R","other",3.0,20.0,null],["20 deg incl .5 R","other",3.0,20.0,null],["10 deg incl .25 R","other",3.0,10.0,null],["10 deg incl .5 R","other",3.0,10.0,null],["3mm drill","other",3.0,null,null]]]]],["Wax",[["ModelMaster",[["0.13 Flat Conical  (Green)","other",3.18,null,0.13],["0.09 Flat Conical  (Red)","other",3.18,null,0.09],["0.06 Flat Conical  (Blue)","other",3.18,null,0.06],["0.04 Flat Conical  (Yellow)","other",3.18,null,0.04]]]]],["Alcami Wax",[["Ball nose",[["Ball nose 6 mm","ball",6.0,null,null],["Ball Nose 3 mm","ball",3.0,null,null],["Ball Nose 2 mm","ball",2.0,null,null],["Ball Nose 1 mm (collets)","ball",1.0,null,null],["Ball Nose 1 mm (Roughing)","ball",1.0,null,null],["Ball Nose 0.5 mm (Long Reach)","ball",0.5,null,null],["Ball Nose 0.5 mm","ball",0.5,null,null],["ball nose 0.3","ball",0.3,null,null]]],["Ball nose taper",[["Ball nose taper 1mm","ball",1.0,null,null],["Ball nose taper 0.5","ball",3.0,null,null]]],["Conical",[["Conical 40 deg","other",3.0,40.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 30 deg","other",3.0,30.0,null],["Conical 10 deg","other",3.0,10.0,null]]],["End mill",[["End Mill 6 mm","flat",6.0,null,null],["End mill 3 mm","flat",3.0,null,null],["End Mill 2 mm*","flat",2.0,null,null],["End Mill 1 mm*","flat",1.0,null,null],["End Mill 0.2 mm","flat",0.2,null,null],["End Mill 0.12 mm","flat",0.12,null,null]]],["Internal Mills",[["Burr O.8mm standard","other",8.0,null,null],["Burr conical fine","other",1.7,null,null]]],["iCarver - General Tool Kit 40-928",[["90 Degree V-Bit","other",0.5,90.0,null],["60 Degree V-Bit","other",0.5,60.0,null]]]]]];
 
@@ -10858,6 +10906,18 @@ return restoreContour(c);
         ctx.globalAlpha = 1;
       }
       var dg = result.diag;
+      /* the persistent line: stays on screen while the drawing has any place a bit of this
+         size cannot reach, so it cannot be missed the way a ten-second bubble can */
+      if ($('clearBanner')) {
+        var bitNow = (parseFloat($('bit').value) || 3);
+        var bad = dg ? ((dg.closePairs || 0) + (dg.narrowCount || 0) + ((result.mode || 'cut') === 'cut' ? (dg.openCount || 0) : 0)) : 0;
+        var thin = dg && dg.closest ? dg.closest.d : (dg && dg.narrowest < Infinity ? dg.narrowest : null);
+        if (bad > 0) {
+          $('clearBanner').hidden = false;
+          $('clearBanner').textContent = '⚠ ' + bad + ' مكان أضيق من البنطة ' + fmt(bitNow, 1) + ' مم' +
+            (thin != null ? ' — أضيقهم ' + fmt(thin, 2) + ' مم' : '') + ' — الملف هيتصدّر كده لو دُست تنزيل DXF.';
+        } else { $('clearBanner').hidden = true; }
+      }
       if (dg) {
         var drawC = function (pts, col, w, closed) {
           ctx.beginPath();
@@ -13824,6 +13884,7 @@ return restoreContour(c);
     ensureResult();
     addContour(pts, false);
     var ci = result.contours.length - 1;
+    if (typeof computeDiag === 'function') computeDiag();
     if (result.contours[ci]) {
       result.contours[ci].layer = doc.current;
       var segs = [];
@@ -14387,7 +14448,10 @@ return restoreContour(c);
       strokes = build(scale);
       st = stats(samplesOf(strokes));
     }
-    return { strokes: strokes, bbox: st.bbox, perp: st.perp * 2, perp75: st.perp75 * 2, hookCut: hookNote, hookDropped: hookDropped };
+    var clr = strokeClearance(strokes, Math.max(0.5, bit));
+    return { strokes: strokes, bbox: st.bbox, perp: st.perp * 2, perp75: st.perp75 * 2,
+             hookCut: hookNote, hookDropped: hookDropped,
+             clear: clr.min, clearPlaces: clr.places };
   }
   function leafEmit(strokes) {
     var extent = [];
@@ -14427,6 +14491,18 @@ return restoreContour(c);
     var g = leafBuild(L, W, lobes, lobeD || 0, (curlDeg || 15) * Math.PI / 180, back === undefined ? 0.35 : back, 'curl', bit === undefined ? bitMM() : bit);
     return minClearOf(g.strokes, bit === undefined ? bitMM() : bit);
   };
+  /* the leaf's own clearance check is the panel's measure, not a second one: same segments,
+     same exemptions, so the number he sees and the number the tool used cannot disagree */
+  function strokeClearance(strokes, bit) {
+    var cs = strokes.map(function (st) {
+      var segs = [];
+      if (st.bulges) {
+        for (var i2 = 0; i2 * 2 + 1 < st.pts.length; i2++) segs.push({ x: st.pts[i2 * 2], y: st.pts[i2 * 2 + 1], b: st.bulges[i2] || 0 });
+      }
+      return { pts: st.pts, segs: segs, closed: false };
+    });
+    return CNCEngine.clearanceReport(cs, bit);
+  }
   function genLeafLines(L, W, lobes, lobeD, curl, gap, back, tipKind) {
     var g = leafBuild(L, W, lobes, lobeD, curl, back, tipKind);
     var made = leafEmit(g.strokes);
@@ -14525,14 +14601,13 @@ return restoreContour(c);
          scales the piece up to keep the detail. So first find the smallest size at which the
          whole leaf comes out - nothing shortened, nothing dropped - and offer that. */
       var whole = function (pr) {
-        return pr.hookDropped === 0 && pr.hookCut < 0.5 &&
-               minClearOf(pr.strokes, bitMM()) >= bitMM() - 0.05;
+        return pr.hookDropped === 0 && pr.hookCut < 0.5 && pr.clear >= bitMM() - 0.05;
       };
       if (!whole(probe)) {
         var grow = null, sc;
         for (sc = 1.05; sc <= 2.51; sc += 0.05) {
           var prG = leafBuild(L * sc, W * sc, lobes, lobeD, curl, back, tipKind, bitMM());
-          if (whole(prG)) { grow = { L: Math.round(L * sc), W: Math.round(W * sc), clear: minClearOf(prG.strokes, bitMM()) }; break; }
+          if (whole(prG)) { grow = { L: Math.round(L * sc), W: Math.round(W * sc), clear: prG.clear }; break; }
         }
         if (grow) {
           /* an offer, never a gate: the drawing tool draws. He gets his leaf at the size he
@@ -14548,7 +14623,7 @@ return restoreContour(c);
         if ($('leGrow')) $('leGrow').hidden = true;
         offerNote = '';
       }
-      var clear = minClearOf(probe.strokes, bitMM());
+      var clear = probe.clear;
       /* Two different things, told apart. The parameters must hold the bit, and that is the
          refusal above (the gap rule). A shape can still come out with two strokes closer than
          the bit in one place - here the hook curls back towards the stem - and that is a
@@ -14565,15 +14640,15 @@ return restoreContour(c);
         var fixes = [], lb, wTry, lTry, pr2;
         for (lb = lobes - 1; lb >= 1; lb--) {
           pr2 = leafBuild(L, W, lb, lobeD, curl, back, tipKind, bitMM());
-          if (minClearOf(pr2.strokes, bitMM()) >= bitMM() - 0.05) { fixes.push('تقلّل الفصوص لـ ' + lb + ' أو أقل'); break; }
+          if (pr2.clear >= bitMM() - 0.05) { fixes.push('تقلّل الفصوص لـ ' + lb + ' أو أقل'); break; }
         }
         for (lTry = Math.ceil(L / 10) * 10 + 10; lTry <= L * 2.5; lTry += 10) {
           pr2 = leafBuild(lTry, W, lobes, lobeD, curl, back, tipKind, bitMM());
-          if (minClearOf(pr2.strokes, bitMM()) >= bitMM() - 0.05) { fixes.push('تطوّل الورقة لـ ' + lTry + ' مم أو أكتر'); break; }
+          if (pr2.clear >= bitMM() - 0.05) { fixes.push('تطوّل الورقة لـ ' + lTry + ' مم أو أكتر'); break; }
         }
         for (wTry = Math.ceil(W / 5) * 5 + 5; wTry <= W * 2.5; wTry += 5) {
           pr2 = leafBuild(L, wTry, lobes, lobeD, curl, back, tipKind, bitMM());
-          if (minClearOf(pr2.strokes, bitMM()) >= bitMM() - 0.05) { fixes.push('تكبّر العرض لـ ' + wTry + ' مم أو أكتر'); break; }
+          if (pr2.clear >= bitMM() - 0.05) { fixes.push('تكبّر العرض لـ ' + wTry + ' مم أو أكتر'); break; }
         }
         fixes.push('تصغّر البنطة لـ ' + fmt(Math.max(0.5, Math.floor(clear * 10) / 10), 1) + ' مم أو أقل');
         clearWarn = ' خد بالك: أقرب خطين في الورقة دي بينهم ' + fmt(clear, 2) + ' مم بس والبنطة ' +
@@ -19574,8 +19649,19 @@ return restoreContour(c);
     return 'rasm';
   }
   $('export').addEventListener('click', function () {
-    /* the board is the document, not the object he happens to have open: clicking off a
-       shape used to leave the button doing nothing at all */
+    /* he can always say yes - it is his drawing and his machine - but he has to choose
+       knowingly, so the question names how many places, where the worst is, and the bit */
+    if (result && result.diag) {
+      var dgE = result.diag, bitE = (parseFloat($('bit').value) || 3);
+      var badE = (dgE.closePairs || 0) + (dgE.narrowCount || 0) + ((result.mode || 'cut') === 'cut' ? (dgE.openCount || 0) : 0);
+      if (badE > 0) {
+        var thinE = dgE.closest ? dgE.closest.d : (dgE.narrowest < Infinity ? dgE.narrowest : null);
+        var whereE = dgE.closest ? ('أقرب مكان عند ' + fmt(dgE.closest.x, 1) + '، ' + fmt(dgE.closest.y, 1) + ' مم') : '';
+        if (!window.confirm('في ' + badE + ' مكان أضيق من البنطة ' + fmt(bitE, 1) + ' مم' +
+              (thinE != null ? '، وأضيقهم ' + fmt(thinE, 2) + ' مم' : '') + '. ' + whereE +
+              '\n\nهتصدّر الملف زي ما هو؟ (موافق = صدّر، إلغاء = رجّعني للرسمة)')) return;
+      }
+    }
     if (!(result && result.contours && result.contours.length) && !doc.objects.length) return;
     var plainOne = doc.objects.length <= 1 && objPlain(activeObj()) && !!(result && result.contours && result.contours.length);
     var layList = exportLayers();
